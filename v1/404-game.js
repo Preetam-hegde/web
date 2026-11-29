@@ -17,7 +17,8 @@
 	const FLIP_SPEED = 14; // sides per second, so a flip takes about 0.14s
 	const theme = getComputedStyle(document.documentElement);
 	const colour = (name) => theme.getPropertyValue(name).trim();
-	const colours = { field: colour('--field'), paper: colour('--paper'), ink: colour('--ink'), live: colour('--live'), error: '#ff8b7d' };
+	const colours = { field: colour('--color-accent'), paper: colour('--color-ink'), ink: colour('--color-paper'), live: colour('--color-live'), error: colour('--color-fault') };
+	const codeFont = colour('--font-outlier');
 
 	let width = 0;
 	let height = 0;
@@ -123,7 +124,7 @@
 			context.translate(block.x + block.width / 2, y + block.height / 2);
 			context.rotate(-Math.PI / 2);
 			context.fillStyle = colours.ink;
-			context.font = '700 12px "DM Mono", monospace';
+			context.font = `500 12px ${codeFont}`;
 			context.fillText(block.code, 0, 0);
 			context.restore();
 		});

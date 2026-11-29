@@ -1,4 +1,4 @@
-/* Home and 404 styles. Motion moves only transform and opacity (hover colour changes aside); no blend modes or filters, and canvas only for the 404 game. */
+/* Home styles. Motion moves only transform and opacity (hover colour changes aside); no blend modes, filters or canvas. */
 :root {
 	--field: #f2c230;
 	--ink: #14100f;

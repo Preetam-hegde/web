@@ -4,84 +4,62 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="robots" content="noindex">
-	<meta name="theme-color" content="#f2c230">
+	<meta name="theme-color" content="#14100f">
+	<meta name="description" content="That page does not exist. Head back, or play Lost packet.">
 	<title>404, page not found · Preetam Hegde</title>
 	<base href="/">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 	<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet"></noscript>
-	<link rel="stylesheet" href="v1/home.css">
+	<link rel="stylesheet" href="v1/404/404.css">
 	<link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 	<link rel="icon" type="image/svg+xml" href="v1/favicon.svg" sizes="any">
 	<link rel="apple-touch-icon" href="apple-touch-icon.png">
 	<link rel="manifest" href="site.webmanifest">
-	<style>
-		.nf-hero { justify-content: flex-start; gap: clamp(1.25rem, 3vh, 2rem); padding-top: clamp(5.5rem, 12vh, 7.5rem); padding-bottom: clamp(1.25rem, 4vh, 2.5rem); }
-		.nf-intro { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; align-items: end; justify-content: space-between; animation: rise .6s var(--ease) both; }
-		.nf-title { display: flex; flex-wrap: wrap; gap: .2em .35em; align-items: baseline; font: 600 clamp(min(2.2rem, 11vw), 5vw, 4.5rem)/1 var(--display); letter-spacing: -.04em; }
-		.nf-title strong { font-size: 2em; line-height: .8; }
-		.nf-intro p { max-width: 34rem; margin-top: .9rem; font-size: 1.1rem; line-height: 1.5; }
-		.nf-intro code { padding: .05rem .4rem; background: rgba(20, 16, 15, .12); font: .85em var(--mono); overflow-wrap: anywhere; }
-		.nf-intro .loom-actions { margin-top: 0; }
-		.nf-game { display: flex; flex: 1; flex-direction: column; min-height: 20rem; background: var(--panel); color: var(--paper); }
-		.nf-bar { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; justify-content: space-between; padding: .8rem 1rem; border-bottom: 1px solid var(--line); font-size: .9rem; }
-		.nf-bar h2 { font-size: inherit; }
-		.nf-bar p { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-		.nf-bar p span + span { margin-left: 1.25rem; }
-		.nf-board { position: relative; flex: 1; width: 100%; min-height: 15rem; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-		.nf-board[hidden] { display: none; }
-		.nf-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-		.nf-overlay { position: absolute; inset: auto 1rem 1rem; display: grid; gap: .3rem; justify-items: center; pointer-events: none; }
-		.nf-overlay strong { font: 600 1.5rem/1.2 var(--display); }
-		.nf-overlay span { color: var(--dim); font-size: .95rem; }
-		.nf-board.is-running .nf-overlay { display: none; }
-		.nf-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-		.nf-game noscript p { padding: 2rem 1rem; }
-		.nf-more .loom-grid { margin-top: 2rem; }
-	</style>
 	<script data-goatcounter="https://ptwo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="loom-page">
-	<header class="loom-header" data-site-header>
-		<a class="loom-mark" href="/" aria-label="Preetam Hegde, back to the home page"><span class="loom-mark-sigil" aria-hidden="true"></span><span>PH</span></a>
+<body>
+	<header class="container nav" data-site-header>
+		<a class="mark" href="/" aria-label="Preetam Hegde, back to the home page">PH</a>
 		<nav class="loom-nav" aria-label="Primary navigation">
 			<a href="/#projects">Selected work</a>
 			<a href="/#contact">Contact</a>
-			<a class="loom-nav-terminal" href="/index-classic.html" aria-label="Open the terminal portfolio"><span aria-hidden="true">&gt;_</span><span class="loom-nav-terminal-label">Terminal</span></a>
+			<a class="terminal" href="/index-classic.html" aria-label="Open the terminal portfolio"><span aria-hidden="true">&gt;_</span><span class="terminal-label">Terminal</span></a>
 		</nav>
 	</header>
 
 	<main>
-		<section class="loom-hero nf-hero" aria-labelledby="nf-title">
-			<div class="nf-intro">
-				<div>
-					<h1 class="nf-title" id="nf-title"><strong>404</strong> <span>Packet lost.</span></h1>
-					<p>Nothing lives at <code id="nf-path">this address</code>. Head back, or get this packet as far as you can.</p>
+		<section class="container hero" aria-labelledby="nf-title">
+			<div class="hero__head">
+				<h1 id="nf-title">404 <br>Packet lost.</h1>
+				<div class="hero__side">
+					<p class="lead">Head back, or carry this packet as far as you can.</p>
+					<div class="actions"><a class="btn" href="/">Back to the home page</a><a class="btn btn--quiet" href="/#projects">See selected work</a></div>
 				</div>
-				<div class="loom-actions"><a class="loom-button loom-button-primary" href="/">Back to the home page</a><a class="loom-button loom-button-quiet" href="/#projects">See selected work</a></div>
 			</div>
-			<div class="nf-game">
-				<div class="nf-bar">
-					<h2>Lost packet</h2>
-					<p><span>Score <output id="nf-score" aria-live="off">0</output></span><span>Best <output id="nf-best" aria-live="off">0</output></span></p>
-				</div>
-				<button type="button" class="nf-board" id="nf-board" aria-label="Play Lost packet. Press Space to flip the packet across the cable." aria-describedby="nf-rules" hidden>
+			<div class="console">
+				<p class="trace"><code class="trace__request">GET <span id="nf-path">this address</span></code><span class="trace__status">404 Not Found</span></p>
+				<button type="button" class="board" id="nf-board" aria-label="Play Lost packet. Press Space to flip the packet across the cable." aria-describedby="nf-rules" hidden>
 					<canvas id="nf-canvas" aria-hidden="true"></canvas>
-					<span class="nf-overlay"><strong id="nf-message">Flip past the errors.</strong><span id="nf-hint">Tap or press Space to start. Green dots add 20.</span></span>
+					<span class="board__prompt"><strong id="nf-message">Flip past the errors.</strong><span id="nf-hint">Tap or press Space to start. Green dots add 20.</span></span>
 				</button>
-				<p class="nf-sr" id="nf-rules">Error blocks sit above or below the cable. Switch sides with Space, a tap, or the up and down arrows.</p>
-				<p class="nf-sr" id="nf-status" role="status"></p>
 				<noscript><p>The game needs JavaScript.</p></noscript>
+				<div class="status-bar">
+					<h2>Lost packet</h2>
+					<p class="scores"><span>Score <output id="nf-score" aria-live="off">0</output></span><span>Best <output id="nf-best" aria-live="off">0</output></span></p>
+				</div>
+				<p class="visually-hidden" id="nf-rules">Error blocks sit above or below the cable. Switch sides with Space, a tap, or the up and down arrows.</p>
+				<p class="visually-hidden" id="nf-status" role="status"></p>
 			</div>
 		</section>
 
-		<section class="loom-work nf-more" aria-labelledby="nf-more-title">
+		<section class="container more" aria-labelledby="nf-more-title">
 			<h2 id="nf-more-title">Try one of these instead</h2>
 			<div class="loom-grid" id="nf-grid"></div>
 		</section>
 	</main>
-	<footer class="loom-footer"><p>Built by hand with HTML, CSS and a little JavaScript. <a href="/index-classic.html">Terminal version</a></p><p>© <span id="loom-year"></span> Preetam Hegde</p></footer>
+	<footer class="footer"><div class="container"><p>Built by hand with HTML, CSS and a little JavaScript. <a href="/index-classic.html">Terminal version</a></p><p>© <span id="loom-year"></span> Preetam Hegde</p></div></footer>
 
 	<script src="projects.js" defer></script>
 	<script src="v1/script.js" defer></script>
