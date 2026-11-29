@@ -36,6 +36,7 @@ const projects = [
 	{
 		name: "Wyrdboard",
 		shot: "apps/wyrdboard/assets/preview.png",
+		thumb: "resource/Image/projects/thumbs/wyrdboard.jpg",
 		blurb:
 			"Eight excavated fragments. Five hidden rules. Question the stone and name them to decipher a new tablet every day.",
 		category: "games",
@@ -311,6 +312,7 @@ const projects = [
 	{
 		name: "AI & ML Study Studio",
 		shot: "resource/Image/projects/ai-ml-lab.jpg",
+		thumb: "resource/Image/projects/thumbs/ai-ml-lab.jpg",
 		blurb: "An all-in-one AI and ML study guide with worked examples, guided interview practice, and visual experiments.",
 		category: "fcc",
 		icon: "brain",
@@ -344,6 +346,7 @@ const projects = [
 	{
 		name: "Star Savior Guide",
 		shot: "apps/star-savior-guide/images/journey_bg/ILLUST_BG_JOURNEY_EASTERN_SWORDMASTER_01.webp",
+		thumb: "resource/Image/projects/thumbs/star-savior-guide.jpg",
 		blurb: "A read-first Star Savior reference: tier list, team builder, savior guides, arcana, stories and game-system guides.",
 		category: "games",
 		icon: "sparkles",

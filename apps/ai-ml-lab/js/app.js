@@ -1,12 +1,12 @@
 'use strict';
 
 (() => {
-	const C = AICourse,
-		V = AIViews;
+	const C = AICourse;
+	let labReady = false;
 	const G = AIGuide,
 		D = AIStudyData;
 	const $ = (id) => document.getElementById(id);
-	const escape = V.escape;
+	const escape = Teach.esc;
 	const storageKey = 'ai-ml-visualizer-progress-v1';
 	const validIds = new Set(C.lessons.map((lesson) => lesson.id));
 	const validQuestions = new Set(
@@ -86,13 +86,16 @@
 		renderFrame();
 	}
 	function renderFrame() {
-		const result = V.render(
+		const result = AIViews.render(
 			state.lesson,
 			state.params,
 			state.index,
 			state.frames,
 		);
-		$('stage').innerHTML = result.svg;
+		$('stage').classList.toggle('has-compact', Boolean(result.compact));
+		$('stage').innerHTML = result.svg + result.compact;
+		$('diagram-data').hidden = !result.detail;
+		$('diagram-values').textContent = result.detail;
 		$('narration').textContent = result.note;
 		$('stats').innerHTML = result.stats
 			.map(
@@ -114,8 +117,24 @@
 			.querySelectorAll('.story-steps li')
 			.forEach((li, i) => li.classList.toggle('active', i === result.phase));
 	}
+	function updateDiagramScroll() {
+		const stage = $('stage');
+		const max = stage.scrollWidth - stage.clientWidth;
+		$('diagram-scroll').hidden = max <= 1;
+		$('diagram-left').setAttribute('aria-disabled', String(stage.scrollLeft <= 1));
+		$('diagram-right').setAttribute('aria-disabled', String(stage.scrollLeft >= max - 1));
+	}
+	$('stage').addEventListener('scroll', updateDiagramScroll, { passive: true });
+	new ResizeObserver(updateDiagramScroll).observe($('stage'));
+	for (const [id, direction] of [['diagram-left', -1], ['diagram-right', 1]]) {
+		$(id).addEventListener('click', () => {
+			const stage = $('stage');
+			stage.scrollBy(direction * stage.clientWidth * 0.8, 0);
+		});
+	}
+
 	function renderControls() {
-		const descriptors = V.controls(state.lesson);
+		const descriptors = AIViews.controls(state.lesson);
 		$('controls').replaceChildren();
 		if (!descriptors.length) {
 			const hint = document.createElement('p');
@@ -158,7 +177,7 @@
 					state.params[control.key] =
 						control.type === 'range' ? input.valueAsNumber : input.value;
 					output.textContent = control.type === 'range' ? input.value : '';
-					state.frames = V.build(state.lesson, state.params);
+					state.frames = AIViews.build(state.lesson, state.params);
 					state.index = Math.min(state.index, state.frames.length - 1);
 					renderFrame();
 				},
@@ -168,7 +187,7 @@
 	function renderProgress() {
 		$('course-progress').textContent =
 			`${state.completed.size} / ${C.lessons.length} understood · 8 chapters`;
-		const done = state.completed.has(state.lesson.id);
+		const done = state.completed.has(state.lesson?.id);
 		$('mark-complete').textContent = done
 			? '✓ Understood · undo'
 			: 'Mark as understood';
@@ -205,7 +224,7 @@
 			);
 			if (!lessons.length) continue;
 			count += lessons.length;
-			const open = Boolean(query) || state.lesson.group === group.id;
+			const open = Boolean(query) || state.lesson?.group === group.id;
 			const head = document.createElement('button');
 			head.type = 'button';
 			head.className = `nav-group${open ? ' open' : ''}`;
@@ -222,7 +241,7 @@
 				const button = document.createElement('button');
 				button.type = 'button';
 				button.className = 'nav-algo';
-				if (lesson.id === state.lesson.id)
+				if (lesson.id === state.lesson?.id)
 					button.setAttribute('aria-current', 'page');
 				button.innerHTML = `${state.completed.has(lesson.id) ? '<span class="done" aria-label="Understood">✓</span>' : ''}<span>${escape(lesson.title)}</span>`;
 				button.addEventListener('click', () => {
@@ -313,6 +332,7 @@
 		$('lab-study-link').href = `#study/${lesson.id}`;
 		state.params = {};
 		state.index = 0;
+		$('stage').scrollLeft = 0;
 		const position = C.lessons.indexOf(lesson);
 		$('stage-title').textContent = lesson.title;
 		$('lesson-kicker').textContent = C.groups.find(
@@ -328,9 +348,10 @@
 			: 'Concept diagram · follows the lesson’s four steps; no model is being trained.';
 		$('next-lesson').disabled = position === C.lessons.length - 1;
 		renderControls();
-		state.frames = V.build(lesson, state.params);
+		state.frames = AIViews.build(lesson, state.params);
 		renderNotes();
 		renderFrame();
+		requestAnimationFrame(updateDiagramScroll);
 		renderNav();
 		renderProgress();
 		renderCheck();
@@ -400,8 +421,26 @@
 			else link.removeAttribute('aria-current');
 		}
 	}
-	function followHash(initial = false) {
+	let routeRequest = 0;
+	async function followHash(initial = false) {
+		const request = ++routeRequest;
 		const route = G.resolveRoute(location.hash);
+		$('lab-load-status').hidden = $('lab-load-retry').hidden = true;
+		if (route.mode === 'lab' && !labReady) {
+			$('lab-load-status').hidden = false;
+			$('lab-load-status').textContent = 'Loading visual lab…';
+			try {
+				await loadStudyLab(['js/math.js', 'js/views.js']);
+				labReady = true;
+			} catch {
+				if (request !== routeRequest) return;
+				$('lab-load-status').textContent = 'The visual lab could not load.';
+				$('lab-load-retry').hidden = false;
+				return;
+			}
+			if (request !== routeRequest) return;
+			$('lab-load-status').hidden = true;
+		}
 		setMode(route.mode);
 		state.studyPage = route.page;
 		let title;
@@ -566,6 +605,7 @@
 		const jump = event.target.closest('[data-jump]');
 		if (jump) {
 			const section = $(jump.dataset.jump);
+			section.dispatchEvent(new Event('study:expand', { bubbles: true }));
 			section.tabIndex = -1;
 			section.focus({ preventScroll: true });
 			section.scrollIntoView();
@@ -584,12 +624,8 @@
 				`${correct ? 'That’s right.' : 'Try the reasoning again.'} ${lesson.check.explanation}`;
 		}
 	});
+	$('lab-load-retry').addEventListener('click', () => followHash(false));
 	window.addEventListener('hashchange', () => followHash(false));
 	if (matchMedia('(max-width: 860px)').matches) $('topic-menu').open = false;
-	selectLesson(
-		C.lessons.find(
-			(lesson) => lesson.id === G.resolveRoute(location.hash).page,
-		) || C.lessons.find((lesson) => lesson.id === 'regression'),
-	);
 	followHash(true);
 })();

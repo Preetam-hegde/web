@@ -66,14 +66,16 @@ Teach.add({
 				'Cheapest A→D is 8 via A, C, B, D. The direct-looking A–B (4) road would have given 9. Picking the closest first gets this right.',
 		},
 		diagram: {
-			type: 'flow',
-			title: 'Dijkstra loop',
-			nodes: [
-				['pick cheapest', 'unfinished place, from the heap'],
-				['look at roads', 'cost so far + road cost'],
-				['update if cheaper', 'push new cost'],
+			type: 'illustration',
+			title: 'Dijkstra’s shortest-path loop',
+			src: 'diagrams/dijkstra.svg',
+			height: 360,
+			alt: 'Flowchart with two exit conditions and a repeat path.',
+			description: [
+				'If the priority queue is empty, the destination is unreachable.',
+				'Otherwise remove the cheapest unsettled node and settle it. If it is the destination, return its distance.',
+				'For any other node, check its outgoing edges. Add or update any cheaper routes and return to the queue.',
 			],
-			loop: 'until the destination is finished',
 		},
 		principle: {
 			name: 'Greedy is safe when no later surprise can improve it',

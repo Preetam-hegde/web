@@ -77,14 +77,15 @@ Teach.add({
 				'w moves toward 3 each time, with smaller steps as the slope flattens. A step size of 1.0 would jump to 6, then back to 0, and never settle.',
 		},
 		diagram: {
-			type: 'bars',
-			title: 'What step size does',
-			items: [
-				['too small (0.01)', 8, 'slow, safe'],
-				['good (0.1–0.3)', 60, 'steady descent'],
-				['too big (> 1)', 100, 'bounces or explodes'],
+			type: 'table',
+			title: 'Learning rate on the example quadratic',
+			headings: ['Learning rate', 'Behavior'],
+			rows: [
+				['0.01', 'Slow convergence'],
+				['0.1 to 0.3', 'Steady convergence'],
+				['1 or more', 'Oscillation at 1, divergence above 1'],
 			],
-			caption: 'Bar length: how wildly the weight moves per step.',
+			caption: 'These thresholds depend on the loss function.',
 		},
 		principle: {
 			name: 'Follow the local slope',
@@ -301,10 +302,10 @@ Teach.add({
 			type: 'bars',
 			title: 'Error by model complexity (illustrative)',
 			items: [
-				['too simple: train', 50, '4.0'],
-				['too simple: valid', 52, '4.2'],
-				['just right: valid', 18, '1.4'],
-				['too wiggly: valid', 100, '9.5'],
+				['too simple: train', 4.0, '4.0'],
+				['too simple: valid', 4.2, '4.2'],
+				['just right: valid', 1.4, '1.4'],
+				['too wiggly: valid', 9.5, '9.5'],
 			],
 		},
 		principle: {

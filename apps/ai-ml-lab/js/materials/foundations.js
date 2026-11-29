@@ -76,15 +76,15 @@ Teach.add({
 				'Cosine similarity: A·B / (|A||B|) = (56 + 2) / (8.06 × 7.28) ≈ 0.99, while A and C give ≈ 0.23. A recommends B, not C.',
 		},
 		diagram: {
-			type: 'bars',
+			type: 'table',
 			title: 'Cosine similarity by angle',
-			items: [
-				['0° (same way)', 100, '1.00'],
-				['45°', 71, '0.71'],
-				['90° (sideways)', 3, '0.00'],
-				['180° (opposite)', 3, '−1.00'],
+			headings: ['Angle', 'Cosine similarity'],
+			rows: [
+				['0° (same direction)', '1.00'],
+				['45°', '0.71'],
+				['90° (perpendicular)', '0.00'],
+				['180° (opposite directions)', '−1.00'],
 			],
-			caption: 'Negative values are drawn as a short bar; they mean "points the opposite way".',
 		},
 		principle: {
 			name: 'Turn things into numbers so they can be compared',

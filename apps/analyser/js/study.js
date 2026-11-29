@@ -69,21 +69,21 @@
 
 	function renderStart() {
 		content.innerHTML =
-			'<header class="study-hero"><div><p class="eyebrow">One notebook · from first principles to interviews</p>' +
-			'<h2>Learn the idea.<br>Make the next move.</h2><p class="study-lead">A complete learning path through the essential data structures and algorithms. Read for understanding, trace an example, then build a solution of your own.</p>' +
+			'<header class="study-hero"><div>' +
+			'<h2>Study data structures and algorithms</h2><p class="study-lead">Work through examples, trace algorithms in the lab, and practice interview problems.</p>' +
 			'<div class="study-actions"><a class="study-button" href="#study/complexity">Begin with the foundations <span>→</span></a><a class="text-link" href="#study/questions">Practice for an interview ↗</a></div></div>' +
-			'<div class="notebook-mark" aria-hidden="true"><span>FIELD NOTES</span><b>DSA</b><i>think · trace · solve</i><div>01 → ∞</div></div></header>' +
+			'</header>' +
 			Teach.roadmap() +
 			'<div class="study-metrics"><span><b>' +
 			lessons.length +
 			'</b> detailed chapters</span><span><b>' +
 			DSA.questions.length +
 			'</b> interview problems</span><span><b>' +
-			DSA.algos.length +
+			DSALabCatalog.size +
 			'</b> visual explorations</span><span><b>1</b> connected learning path</span></div>' +
-			'<section class="lesson-section"><p class="eyebrow">How to use this guide</p><h3>Turn recognition into understanding.</h3><p>You should be comfortable with variables, loops, functions and basic JavaScript before starting. The ideas transfer to other languages; the code templates use JavaScript, with pseudocode explicitly marked.</p>' +
+			'<section class="lesson-section"><h3>How to use this guide</h3><p>You should be comfortable with variables, loops, functions and basic JavaScript before starting. The ideas transfer to other languages; the code templates use JavaScript, with pseudocode explicitly marked.</p>' +
 			'<ol class="learning-loop"><li><b>Understand</b><span>Read the mental model. Explain the problem and the input assumptions in your own words.</span></li><li><b>Trace</b><span>Predict the next row of the worked example. Use the visual lab to inspect every state change.</span></li><li><b>Implement</b><span>Close the template and recreate it. Say what stays true after each loop or recursive call.</span></li><li><b>Transfer</b><span>Try a related interview problem. Reveal a hint before the full solution, then explain why the approach fits.</span></li><li><b>Revisit</b><span>Attempt the recall question tomorrow and solve a mixed problem later in the week. Record why you got stuck.</span></li></ol></section>' +
-			'<section class="lesson-section"><p class="eyebrow">The curriculum</p><h3>Build your toolkit in layers.</h3><p>Follow the chapter order if you are learning DSA for the first time. If you already know the basics, choose a weak topic and finish its worked example and practice questions before moving on.</p><div class="chapter-grid">' +
+			'<section class="lesson-section"><h3>Chapters</h3><p>Follow the chapter order if you are learning DSA for the first time. If you already know the basics, choose a weak topic and finish its worked example and practice questions before moving on.</p><div class="chapter-grid">' +
 			lessons
 				.map(function (lesson, index) {
 					return (
@@ -215,16 +215,11 @@
 				? '<section class="lab-links"><div><p class="eyebrow">See it in motion</p><h3>Connect the notes to the visual lab</h3><p>Step forward once at a time. Explain each highlighted state before pressing play.</p></div><div>' +
 					lesson.labs
 						.map(function (id) {
-							const algo = DSA.algos.find(function (a) {
-								return a.id === id;
-							});
 							return (
 								'<a href="#' +
 								id +
 								'">' +
-								esc(
-									algo.name + (algo.group === 'pathfinding' ? ' · grid' : ''),
-								) +
+								esc(DSALabCatalog.get(id)) +
 								' ↗</a>'
 							);
 						})
@@ -596,14 +591,32 @@
 			'</div></section><section class="lesson-section"><h3>After the essential path</h3><p>Build on these foundations with balanced search trees, Fenwick and segment trees, strongly connected components, Bellman–Ford, all-pairs shortest paths, string matching such as KMP, and more advanced DP optimizations. Learn a specialized structure when a problem reveals the need for it.</p><h3>Make your practice observable</h3><p>For each attempt, write the pattern you considered, why it did or did not apply, the first failing example and the final invariant. Revisit mistakes by reason: a missing assumption, an incorrect state, an off-by-one boundary, or an implementation error. That record tells you what to practice next.</p></section>';
 	}
 
-	function renderRoute(initial) {
+	const labStatus = document.getElementById('lab-load-status');
+	const labRetry = document.getElementById('lab-load-retry');
+	const labScripts = ['eli5', 'real', 'views', 'sorting', 'searching', 'structures', 'trees', 'graphs', 'grid', 'dp', 'app'];
+	let routeRequest = 0;
+
+	async function renderRoute(initial) {
+		const request = ++routeRequest;
+		labStatus.hidden = labRetry.hidden = true;
 		const hash = decodeSafe(location.hash.slice(1));
 		const parts = hash.split('?');
 		const path = parts[0];
-		const algo = DSA.algos.find(function (a) {
-			return a.id === path;
-		});
-		const inLab = !!algo;
+		const inLab = DSALabCatalog.has(path);
+		if (inLab && !DSA.selectAlgo) {
+			labStatus.hidden = false;
+			labStatus.textContent = 'Loading visual lab…';
+			try {
+				await loadStudyLab(labScripts.map((name) => `js/${name}.js`));
+			} catch {
+				if (request !== routeRequest) return;
+				labStatus.textContent = 'The visual lab could not load.';
+				labRetry.hidden = false;
+				return;
+			}
+			if (request !== routeRequest) return;
+			labStatus.hidden = true;
+		}
 		document.body.dataset.mode = inLab ? 'lab' : 'study';
 		content.hidden = inLab;
 		document.getElementById('lab-content').hidden = !inLab;
@@ -611,10 +624,11 @@
 		document.getElementById('nav').hidden = !inLab;
 		let active = path.startsWith('study/') ? path.slice(6) : 'start';
 		if (inLab) {
+			const algo = DSA.algos.find((item) => item.id === path);
 			DSA.selectAlgo(algo);
 			document.title = algo.name + ' · Visual lab | DSA Study Studio';
 		} else {
-			DSA.pause();
+			DSA.pause?.();
 			const lesson = lessons.find(function (l) {
 				return l.id === active;
 			});
@@ -668,6 +682,7 @@
 		}
 	}
 
+	labRetry.addEventListener('click', () => renderRoute(false));
 	window.addEventListener('hashchange', function () {
 		renderRoute(false);
 	});
@@ -675,6 +690,7 @@
 		const jump = event.target.closest('[data-jump]');
 		if (jump) {
 			const section = document.getElementById(jump.dataset.jump);
+			section.dispatchEvent(new Event('study:expand', { bubbles: true }));
 			section.tabIndex = -1;
 			section.focus({ preventScroll: true });
 			section.scrollIntoView();

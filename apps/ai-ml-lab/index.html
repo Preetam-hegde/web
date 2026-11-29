@@ -18,9 +18,8 @@
 		<link rel="stylesheet" href="style.css" />
 		<script src="../analyser/js/prefs.js"></script>
 		<script src="../analyser/js/teach.js" defer></script>
-		<script src="js/math.js" defer></script>
+		<script src="../analyser/js/lab-loader.js" defer></script>
 		<script src="js/course.js" defer></script>
-		<script src="js/views.js" defer></script>
 		<script src="js/study-data.js" defer></script>
 		<script src="js/materials/foundations.js" defer></script>
 		<script src="js/materials/learning.js" defer></script>
@@ -43,9 +42,6 @@
 				<div class="brand">
 					<h1>AI &amp; ML Study Studio</h1>
 				</div>
-				<p class="tagline">
-					Understand the idea. Trace the numbers. Explain your choice.
-				</p>
 			</header>
 			<nav class="mode-nav" aria-label="Learning modes">
 				<a href="#study/start" data-mode-link="study">Study guide</a>
@@ -92,6 +88,8 @@
 					</p>
 				</aside>
 				<main class="main" id="workspace" tabindex="-1">
+					<p id="lab-load-status" role="status" hidden></p>
+					<button class="btn" id="lab-load-retry" type="button" hidden>Retry loading lab</button>
 					<article class="study-card" id="study-content"></article>
 					<section
 						class="study-card"
@@ -100,16 +98,13 @@
 						hidden
 					>
 						<header class="lesson-header">
-							<p class="eyebrow">Practice with a purpose</p>
-							<h2 id="interview-title">The interview notebook</h2>
+							<h2 id="interview-title">Interview practice</h2>
 							<p class="study-lead">
-								148 essential questions, from foundational concepts to
-								production decisions. Each has a concrete scenario, a hint, an
-								answer, and a follow-up.
+								Practice 148 questions, from fundamentals to production decisions.
+								Each includes a scenario, hint, answer, and follow-up.
 							</p>
 							<p>
-								These are guided practice questions, not a company frequency
-								ranking. Try mixed topics once you know the fundamentals.
+								Try mixed topics once you know the fundamentals.
 							</p>
 						</header>
 						<aside class="study-callout">
@@ -165,7 +160,7 @@
 								Predict a change, step through it, then connect the picture to
 								the full-width notes below.
 								<a id="lab-study-link" href="#study/regression"
-									>Read the lesson →</a
+									>Read the lesson</a
 								>
 							</p>
 						</div>
@@ -188,9 +183,18 @@
 								id="stage"
 								tabindex="0"
 								role="region"
-								aria-label="Visualization. On narrow screens, scroll sideways to see the full diagram."
+								aria-label="Visualization"
 							></div>
+							<div class="diagram-scroll" id="diagram-scroll" hidden>
+								<span>Scroll the diagram to see more.</span>
+								<button type="button" class="btn ghost" id="diagram-left" aria-controls="stage">Left</button>
+								<button type="button" class="btn ghost" id="diagram-right" aria-controls="stage">Right</button>
+							</div>
 							<p class="example-note" id="example-note"></p>
+							<details class="figure-data" id="diagram-data" hidden>
+								<summary>Diagram data</summary>
+								<p id="diagram-values"></p>
+							</details>
 							<p
 								class="narration"
 								id="narration"
@@ -351,8 +355,7 @@
 							</details>
 						</section>
 						<section class="recall-panel" aria-labelledby="recall-title">
-							<p class="eyebrow">TRY → EXPLAIN → REMEMBER</p>
-							<h2 id="recall-title">Make the idea yours</h2>
+							<h2 id="recall-title">Check your understanding</h2>
 							<p id="challenge"></p>
 							<fieldset id="check">
 								<legend id="check-question"></legend>
@@ -371,8 +374,7 @@
 				</main>
 			</div>
 			<footer class="foot">
-				Built with love by Preetam Ptwo · Learn a little. Practice deliberately.
-				Come back tomorrow.<br /><span id="save-status" role="status"
+				Made by Preetam Ptwo.<br /><span id="save-status" role="status"
 					>Progress stays in this browser.</span
 				>
 			</footer>

@@ -75,14 +75,16 @@ Teach.add({
 				'The new y = 5.2, closer to 6. The chain rule multiplied the local slopes backwards.',
 		},
 		diagram: {
-			type: 'flow',
+			type: 'illustration',
 			title: 'One training step',
-			nodes: [
-				['forward', 'compute y and loss'],
-				['backward', 'chain rule gives dL/dw'],
-				['update', 'w ← w − η · dL/dw'],
+			src: 'diagrams/backpropagation.svg',
+			height: 272,
+			alt: 'Three steps in order: forward pass, backward pass, and weight update.',
+			description: [
+				'Forward pass. Compute the prediction and loss.',
+				'Backward pass. Use the chain rule to find how the loss changes with the weight.',
+				'Update the weight by subtracting the learning rate times the gradient. Repeat with the next batch.',
 			],
-			loop: 'repeat for the next batch',
 		},
 		principle: {
 			name: 'Reuse local pieces with the chain rule',
@@ -131,15 +133,15 @@ Teach.add({
 				'Noisy steps average out in the right direction. Adam and momentum keep running averages to smooth them.',
 		},
 		diagram: {
-			type: 'bars',
-			title: 'What each ingredient adds',
-			items: [
-				['batch', 70, 'speed'],
-				['momentum', 55, 'smoother path'],
-				['Adam', 80, 'per-weight step size'],
-				['schedule', 45, 'finer end steps'],
+			type: 'table',
+			title: 'How each technique changes training',
+			headings: ['Technique', 'What changes'],
+			rows: [
+				['Mini-batches', 'Use fewer examples per update.'],
+				['Momentum', 'Average past gradients to smooth updates.'],
+				['Adam', 'Adapt the effective step size for each weight.'],
+				['Learning-rate schedule', 'Reduce the step size later in training.'],
 			],
-			caption: 'Illustrative, not a measurement.',
 		},
 		principle: {
 			name: 'Trade accuracy per step for more steps',

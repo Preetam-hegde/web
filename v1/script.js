@@ -24,6 +24,8 @@ function setupLoomNavigation() {
 	const updateHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
 	updateHeader();
 	window.addEventListener('scroll', updateHeader, { passive: true });
+	// With enlarged text the nav scrolls sideways; bring a focused link fully into view.
+	header.querySelector('.loom-nav')?.addEventListener('focusin', (event) => event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
 	const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
 		if (entry.isIntersecting) links.forEach((link) => link.classList.toggle('is-active', link.getAttribute('href') === `#${entry.target.id}`));
 	}), { rootMargin: '-40% 0px -55% 0px' });
@@ -98,6 +100,8 @@ function renderLoomProjects() {
 	}));
 }
 
+let loomCardCount = 0;
+
 function createProjectCard(project, spotlight) {
 	const external = /^https?:\/\//.test(project.link);
 	const card = document.createElement('a');
@@ -115,7 +119,8 @@ function createProjectCard(project, spotlight) {
 		shot.alt = '';
 		shot.width = spotlight ? 960 : 640;
 		shot.height = spotlight ? 600 : 400;
-		shot.src = project.shot;
+		// Grid previews are small, so oversized shots carry a lighter `thumb`.
+		shot.src = (!spotlight && project.thumb) || project.shot;
 		visual.append(shot);
 	} else visual.innerHTML = projectIcon(project.icon);
 	const body = document.createElement('div');
@@ -135,6 +140,12 @@ function createProjectCard(project, spotlight) {
 	cta.className = 'loom-card-cta';
 	cta.textContent = external ? 'Visit live' : 'Open project';
 	body.append(category, title, description, tech, cta);
+	// Name the link by its title; otherwise the whole card is read out as the name.
+	loomCardCount += 1;
+	title.id = `loom-card-title-${loomCardCount}`;
+	description.id = `loom-card-description-${loomCardCount}`;
+	card.setAttribute('aria-labelledby', title.id);
+	card.setAttribute('aria-describedby', description.id);
 	card.append(visual, body);
 	return card;
 }

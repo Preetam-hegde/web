@@ -19,16 +19,16 @@ Teach.add({
 				'Same answer, 500 times less work. The cleverness is not in typing faster; it is in making the work grow slower.',
 		},
 		diagram: {
-			type: 'bars',
-			title: 'Steps needed when n = 1,000',
-			items: [
-				['O(log n)', 10, '≈ 10'],
-				['O(n)', 100, '1,000'],
-				['O(n log n)', 100, '≈ 10,000'],
-				['O(n²)', 100, '1,000,000'],
+			type: 'table',
+			title: 'Approximate operation counts for 1,000 inputs',
+			headings: ['Growth', 'Operations'],
+			rows: [
+				['log₂ n', '≈ 10'],
+				['n', '1,000'],
+				['n log₂ n', '≈ 10,000'],
+				['n²', '1,000,000'],
 			],
-			caption:
-				'Bars are not drawn to scale (n² would be off the page). The numbers on the right are the point.',
+			caption: 'These estimates use one unit of work per term and omit constant factors.',
 		},
 		principle: {
 			name: 'Measure growth, not seconds',

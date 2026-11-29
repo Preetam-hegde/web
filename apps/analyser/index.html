@@ -30,9 +30,6 @@
 				<div class="brand">
 					<h1>DSA Study Studio</h1>
 				</div>
-				<p class="tagline">
-					Understand the idea. Trace the steps. Solve it yourself.
-				</p>
 			</header>
 			<nav class="mode-nav" aria-label="Learning modes">
 				<a href="#study/start" data-mode-link="study">Study guide</a>
@@ -58,6 +55,8 @@
 				></nav>
 
 				<main class="main" id="main-content" tabindex="-1">
+					<p id="lab-load-status" role="status" hidden></p>
+					<button class="btn" id="lab-load-retry" type="button" hidden>Retry loading lab</button>
 					<article class="study-card" id="study-content"></article>
 					<div class="lab-content" id="lab-content" hidden>
 						<div class="lab-intro">
@@ -80,9 +79,11 @@
 								<div class="legend" id="legend"></div>
 							</div>
 
+							<p class="network-scroll-hint" id="network-scroll-hint" hidden>Scroll the network diagram to see more.</p>
+
 							<div class="stage" id="stage">
 								<div class="view v-bars" id="v-bars" hidden></div>
-								<div class="view v-net" id="v-net" hidden></div>
+								<div class="view v-net" id="v-net" tabindex="0" role="region" aria-label="Network diagram. Scroll horizontally to see the full graph." hidden></div>
 								<div class="view v-lin" id="v-lin" hidden></div>
 								<div class="view v-table" id="v-table" hidden></div>
 								<div class="view v-board" id="v-board" hidden></div>
@@ -91,6 +92,10 @@
 							</div>
 
 							<p class="narration" id="narration" aria-live="polite"></p>
+							<details id="network-data" class="figure-data" hidden>
+								<summary>Network data</summary>
+								<p id="network-values"></p>
+							</details>
 							<div class="stats" id="stats"></div>
 
 							<div class="player">
@@ -218,22 +223,13 @@
 			</div>
 
 			<footer class="foot">
-				Built with love by Preetam Ptwo &middot; Learn a little. Practice
-				deliberately. Come back tomorrow.
+				Made by Preetam Ptwo.
 			</footer>
 		</div>
 
 		<script src="js/core.js"></script>
-		<script src="js/eli5.js"></script>
-		<script src="js/real.js"></script>
-		<script src="js/views.js"></script>
-		<script src="js/sorting.js"></script>
-		<script src="js/searching.js"></script>
-		<script src="js/structures.js"></script>
-		<script src="js/trees.js"></script>
-		<script src="js/graphs.js"></script>
-		<script src="js/grid.js"></script>
-		<script src="js/dp.js"></script>
+		<script src="js/lab-catalog.js"></script>
+		<script src="js/lab-loader.js"></script>
 		<script src="js/teach.js"></script>
 		<script src="js/materials/foundations.js"></script>
 		<script src="js/materials/patterns.js"></script>
@@ -242,7 +238,6 @@
 		<script src="js/materials/essentials.js"></script>
 		<script src="js/materials/roadmap.js"></script>
 		<script src="js/guide.js"></script>
-		<script src="js/app.js"></script>
 		<script src="js/study.js"></script>
 	</body>
 </html>

@@ -51,7 +51,7 @@
 	}
 
 	const controls = [
-		{ type: 'hint', text: 'Drag on the grid to draw walls · drag S or E to move them' },
+		{ type: 'grid-editor' },
 		{ type: 'action', label: 'Random walls', run: function (ctx) { randomWalls(ctx.rand); } },
 		{ type: 'action', label: 'Clear walls', run: function () { DSA.grid.walls.fill(0); } }
 	];

@@ -39,18 +39,20 @@
 	}
 	function setFold(section, folded) {
 		section.classList.toggle('folded', folded);
-		const h = section.querySelector(':scope > h3[data-fold]');
-		if (h) h.setAttribute('aria-expanded', String(!folded));
+		const button = section.querySelector(':scope > h3 > [data-fold]');
+		if (button) button.setAttribute('aria-expanded', String(!folded));
 	}
 	function enhance() {
 		document.querySelectorAll('#study-content .lesson-section').forEach((section) => {
 			const h = section.querySelector(':scope > h3');
-			if (!h || h.dataset.fold !== undefined) return;
-			h.dataset.fold = '';
+			if (!h || section.hasAttribute('data-folds') || h.querySelector('a, button')) return;
 			section.dataset.folds = '';
-			h.tabIndex = 0;
-			h.setAttribute('role', 'button');
-			h.setAttribute('aria-expanded', 'true');
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.dataset.fold = '';
+			button.setAttribute('aria-expanded', 'true');
+			button.append(...h.childNodes);
+			h.append(button);
 		});
 	}
 
@@ -85,7 +87,7 @@
 			btn('Focus mode: hide the sidebar', '⛶', () => (prefs.focus = !prefs.focus), () => prefs.focus),
 			btn('Collapse or expand all sections', '⇕', foldAll),
 		);
-		document.body.append(bar);
+		document.querySelector('.topbar').append(bar);
 		apply();
 
 		const content = document.getElementById('study-content');
@@ -93,15 +95,13 @@
 			new MutationObserver(enhance).observe(content, { childList: true });
 			enhance();
 			const toggle = (e) => {
-				const h = e.target.closest && e.target.closest('h3[data-fold]');
-				if (!h) return;
-				if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
-				e.preventDefault();
-				const s = h.parentElement;
+				const button = e.target.closest('[data-fold]');
+				if (!button) return;
+				const s = button.closest('.lesson-section');
 				setFold(s, !s.classList.contains('folded'));
 			};
 			content.addEventListener('click', toggle);
-			content.addEventListener('keydown', toggle);
+			content.addEventListener('study:expand', (event) => setFold(event.target, false));
 		}
 	}
 	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

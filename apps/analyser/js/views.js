@@ -120,6 +120,10 @@
 		init: function (el) {
 			this.el = el;
 			this.reset();
+			const hint = document.getElementById('network-scroll-hint');
+			new ResizeObserver(() => {
+				hint.hidden = el.hidden || el.scrollWidth <= el.clientWidth;
+			}).observe(el);
 		},
 		reset: function () {
 			this.el.innerHTML = '';
@@ -128,6 +132,14 @@
 			this.svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 			this.edgeLayer = svgEl('g');
 			this.nodeLayer = svgEl('g');
+			this.svg.setAttribute('role', 'img');
+			this.svg.setAttribute('aria-labelledby', 'network-title');
+			this.svg.setAttribute('aria-describedby', 'network-description');
+			this.title = svgEl('title');
+			this.title.id = 'network-title';
+			this.description = svgEl('desc');
+			this.description.id = 'network-description';
+			this.svg.append(this.title, this.description);
 			this.svg.appendChild(this.edgeLayer);
 			this.svg.appendChild(this.nodeLayer);
 			this.el.appendChild(this.svg);
@@ -146,6 +158,8 @@
 				return;
 			}
 			const self = this;
+			this.title.textContent = document.getElementById('stage-title').textContent;
+			this.description.textContent = 'See Network data for nodes, connections and the current state.';
 			const pos = {};
 			const seenNodes = new Set();
 			net.nodes.forEach(function (n) {
@@ -353,16 +367,25 @@
 			this.meta = null;
 			this.drag = null;
 			const self = this;
-			const down = function (ev) {
-				self.onDown(ev);
-			};
-			this.canvas.addEventListener('pointerdown', down);
-			this.canvas.addEventListener('pointermove', function (ev) {
-				self.onMove(ev);
-			});
-			window.addEventListener('pointerup', function () {
+			this.cursor = 0;
+			this.canvas.tabIndex = 0;
+			this.canvas.setAttribute('role', 'application');
+			this.canvas.setAttribute('aria-label', 'Pathfinding board');
+			this.canvas.setAttribute('aria-describedby', 'grid-instructions');
+			this.canvas.addEventListener('focus', () => self.updateCursor());
+			this.canvas.addEventListener('blur', () => {
 				self.drag = null;
+				self.updateCursor(false);
 			});
+			this.canvas.addEventListener('keydown', (event) => self.onKey(event));
+			this.canvas.addEventListener('pointerdown', (event) => self.onDown(event));
+			this.canvas.addEventListener('pointermove', (event) => self.onMove(event));
+			for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+				this.canvas.addEventListener(type, (event) => {
+					if (self.drag?.pointerId === event.pointerId) self.drag = null;
+				});
+			}
+			window.addEventListener('blur', () => { self.drag = null; });
 			window.addEventListener('resize', function () {
 				if (self.frame && !self.el.hidden) {
 					self.render(self.frame, self.meta);
@@ -399,49 +422,68 @@
 			}
 			return r * G.cols + c;
 		},
-		onDown: function (ev) {
+		tool: function () {
+			return document.getElementById('grid-edit-tool').value;
+		},
+		updateCursor: function (announce = true) {
+			if (!this.frame) return;
 			const G = DSA.grid;
-			const idx = this.cellAt(ev);
-			if (idx < 0) {
-				return;
-			}
-			ev.preventDefault();
-			if (idx === G.start) {
-				this.drag = { kind: 'start' };
-			} else if (idx === G.end) {
-				this.drag = { kind: 'end' };
-			} else {
-				this.drag = { kind: 'wall', value: G.walls[idx] ? 0 : 1 };
-				this.apply(idx);
-			}
+			const idx = this.cursor;
+			const row = Math.floor(idx / G.cols) + 1;
+			const column = idx % G.cols + 1;
+			const state = idx === G.start ? 'start' : idx === G.end ? 'goal' : G.walls[idx] ? 'wall' : 'open';
+			if (announce) document.getElementById('grid-edit-status').textContent = `Row ${row}, column ${column}, ${state}.`;
+			this.render(this.frame, this.meta);
 		},
-		onMove: function (ev) {
-			if (!this.drag) {
-				return;
-			}
-			const idx = this.cellAt(ev);
-			if (idx >= 0) {
-				this.apply(idx);
-			}
+		onKey: function (event) {
+			if (event.altKey || event.ctrlKey || event.metaKey) return;
+			const G = DSA.grid;
+			const moves = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
+			const move = moves[event.key];
+			if (move) {
+				event.preventDefault();
+				const row = Math.max(0, Math.min(G.rows - 1, Math.floor(this.cursor / G.cols) + move[0]));
+				const column = Math.max(0, Math.min(G.cols - 1, this.cursor % G.cols + move[1]));
+				this.cursor = row * G.cols + column;
+			} else if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				const tool = this.tool();
+				this.apply(this.cursor, tool === 'auto' ? 'wall' : tool, G.walls[this.cursor] ? 0 : 1);
+			} else return;
+			this.updateCursor();
 		},
-		apply: function (idx) {
+		onDown: function (event) {
+			if (event.button !== 0 || this.drag) return;
+			const idx = this.cellAt(event);
+			if (idx < 0) return;
+			event.preventDefault();
+			const G = DSA.grid;
+			const tool = this.tool();
+			const kind = tool === 'auto' ? (idx === G.start ? 'start' : idx === G.end ? 'end' : 'wall') : tool;
+			const value = G.walls[idx] ? 0 : 1;
+			this.drag = { kind, value, pointerId: event.pointerId };
+			this.canvas.setPointerCapture(event.pointerId);
+			this.cursor = idx;
+			this.apply(idx, kind, value);
+			this.updateCursor();
+		},
+		onMove: function (event) {
+			if (this.drag?.pointerId !== event.pointerId) return;
+			const idx = this.cellAt(event);
+			if (idx >= 0) this.apply(idx, this.drag.kind, this.drag.value);
+		},
+		apply: function (idx, kind, value) {
 			const G = DSA.grid;
 			let changed = false;
-			if (this.drag.kind === 'start' && idx !== G.end && idx !== G.start) {
+			if ((kind === 'start' || kind === 'end') && idx !== G.start && idx !== G.end) {
 				G.walls[idx] = 0;
-				G.start = idx;
+				G[kind] = idx;
 				changed = true;
-			} else if (this.drag.kind === 'end' && idx !== G.start && idx !== G.end) {
-				G.walls[idx] = 0;
-				G.end = idx;
-				changed = true;
-			} else if (this.drag.kind === 'wall' && idx !== G.start && idx !== G.end && G.walls[idx] !== this.drag.value) {
-				G.walls[idx] = this.drag.value;
+			} else if (kind === 'wall' && idx !== G.start && idx !== G.end && G.walls[idx] !== value) {
+				G.walls[idx] = value;
 				changed = true;
 			}
-			if (changed && DSA.onGridEdit) {
-				DSA.onGridEdit();
-			}
+			if (changed && DSA.onGridEdit) DSA.onGridEdit();
 		},
 		render: function (f, meta) {
 			if (f.n === undefined || !meta || !meta.grid) {
@@ -451,7 +493,7 @@
 			this.meta = meta;
 			const G = meta.grid;
 			const box = this.el.getBoundingClientRect();
-			const cell = Math.max(8, Math.floor(Math.min(box.width / G.cols, box.height / G.rows)));
+			const cell = Math.max(1, Math.floor(Math.min(box.width / G.cols, box.height / G.rows)));
 			this.cell = cell;
 			const w = cell * G.cols;
 			const h = cell * G.rows;
@@ -505,6 +547,11 @@
 				ctx.textBaseline = 'middle';
 				ctx.fillText(pair[1], (pair[0] % G.cols + 0.5) * cell, (Math.floor(pair[0] / G.cols) + 0.54) * cell);
 			});
+			if (document.activeElement === this.canvas) {
+				ctx.strokeStyle = col.ink;
+				ctx.lineWidth = 2;
+				ctx.strokeRect((this.cursor % G.cols) * cell + 1, Math.floor(this.cursor / G.cols) * cell + 1, cell - 2, cell - 2);
+			}
 		}
 	};
 })();

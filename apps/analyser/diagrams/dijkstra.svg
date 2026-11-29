@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="360" viewBox="0 0 320 360" role="img" aria-labelledby="dijkstra-title" aria-describedby="dijkstra-description">
+	<title id="dijkstra-title">Dijkstra’s shortest-path loop</title>
+	<desc id="dijkstra-description">Exit when the queue is empty or the destination is settled. Otherwise update cheaper routes and return to the queue.</desc>
+	<defs>
+		<marker id="dijkstra-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+			<path d="M0 0L8 4L0 8Z" fill="context-stroke"/>
+		</marker>
+	</defs>
+	<style>
+		svg { --paper: #f5f5f5; --paper-2: #ececec; --ink: #2d3142; --muted: #4f5d75; --accent: #bf4520; --tint: rgba(191, 69, 32, .08); }
+		@media (prefers-color-scheme: dark) {
+			svg { --paper: #2d3142; --paper-2: #393e53; --ink: #f5f5f5; --muted: #bfc0c0; --accent: #f08a59; --tint: rgba(240, 138, 89, .10); }
+		}
+		.paper { fill: var(--paper); }
+		.edge { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+		.return { stroke-dasharray: 5 4; }
+		.node, .end { fill: var(--paper); stroke: var(--muted); stroke-width: 1.4; }
+		.end { fill: var(--paper-2); }
+		.decision { fill: var(--paper); stroke: var(--muted); stroke-width: 1.4; }
+		.focal { fill: var(--tint); stroke: var(--accent); }
+		text { fill: var(--ink); text-anchor: middle; font: 600 16px system-ui, sans-serif; }
+		.branch, .repeat { fill: var(--muted); font: 600 13px ui-monospace, monospace; }
+		.outcome { font-size: 14px; }
+	</style>
+	<rect class="paper" width="320" height="360" rx="8"/>
+	<g class="edge">
+		<line x1="176" y1="48" x2="208" y2="48" marker-end="url(#dijkstra-arrow)"/>
+		<line x1="96" y1="84" x2="96" y2="112" marker-end="url(#dijkstra-arrow)"/>
+		<line x1="96" y1="156" x2="96" y2="180" marker-end="url(#dijkstra-arrow)"/>
+		<line x1="176" y1="216" x2="208" y2="216" marker-end="url(#dijkstra-arrow)"/>
+		<line x1="96" y1="252" x2="96" y2="280" marker-end="url(#dijkstra-arrow)"/>
+		<path class="return" d="M96 328V340Q96 348 88 348H12Q4 348 4 340V56Q4 48 12 48H16" marker-end="url(#dijkstra-arrow)"/>
+	</g>
+	<g class="paper">
+		<rect x="178" y="27" width="28" height="14"/>
+		<rect x="104" y="90" width="24" height="14"/>
+		<rect x="178" y="195" width="28" height="14"/>
+		<rect x="104" y="258" width="24" height="14"/>
+		<rect x="20" y="330" width="62" height="14"/>
+	</g>
+	<g class="branch">
+		<text class="branch" x="192" y="38">YES</text>
+		<text class="branch" x="116" y="102">NO</text>
+		<text class="branch" x="192" y="206">YES</text>
+		<text class="branch" x="116" y="270">NO</text>
+		<text class="repeat" x="51" y="341">REPEAT</text>
+	</g>
+	<polygon class="decision" points="96,12 176,48 96,84 16,48"/>
+	<rect class="end" x="208" y="28" width="104" height="40" rx="20"/>
+	<rect class="node" x="16" y="112" width="160" height="44" rx="6"/>
+	<polygon class="decision focal" points="96,180 176,216 96,252 16,216"/>
+	<rect class="end" x="208" y="196" width="104" height="40" rx="20"/>
+	<rect class="node" x="16" y="280" width="160" height="48" rx="6"/>
+	<g>
+		<text x="96" y="54">Queue empty?</text>
+		<text class="outcome" x="260" y="53">Unreachable</text>
+		<text x="96" y="130"><tspan x="96">Settle cheapest</tspan><tspan x="96" dy="18">queued node</tspan></text>
+		<text x="96" y="212"><tspan x="96">Reached</tspan><tspan x="96" dy="17">the goal?</tspan></text>
+		<text class="outcome" x="260" y="213"><tspan x="260">Return</tspan><tspan x="260" dy="15">distance</tspan></text>
+		<text x="96" y="300"><tspan x="96">Update routes</tspan><tspan x="96" dy="18">if cheaper</tspan></text>
+	</g>
+</svg>

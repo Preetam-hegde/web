@@ -6,7 +6,7 @@
  * One material per lesson id:
  *   kid       { emoji, story, say[] }               plain-language
  *   real      { title, scenario, result }           one concrete example with numbers
- *   diagram   { type: flow|bars|compare, ... }      drawn with HTML/CSS, no images
+ *   diagram   { type: flow|bars|table|compare|illustration, ... }      drawn with HTML/CSS, no images
  *   principle { name, rule, why }                   the design principle behind it
  *   design    { problem, choice, price }            why it is built this way
  *   edges     [[case, what happens, guard]]         boundary cases
@@ -32,14 +32,18 @@ const Teach = (() => {
 
 	function diagram(d) {
 		let body = '';
-		if (d.type === 'bars') {
+		if (d.type === 'illustration') {
+			body = `<img class="dg-illustration" src="${esc(d.src)}" width="320" height="${d.height}" alt="${esc(d.alt)}" loading="lazy" decoding="async"><details class="figure-data"><summary>Diagram in words</summary><ol>${d.description.map((step) => `<li>${fmt(step)}</li>`).join('')}</ol></details>`;
+		} else if (d.type === 'bars') {
 			const max = Math.max(...d.items.map((i) => i[1]));
 			body = `<div class="dg-bars">${d.items
 				.map(
 					([label, value, text]) =>
-						`<div><span>${fmt(label)}</span><i style="--w:${Math.max(3, (value / max) * 100)}%"></i><b>${fmt(text || value)}</b></div>`,
+						`<div><span>${fmt(label)}</span><i aria-hidden="true" style="--w:${(value / max) * 100}%"></i><b>${fmt(text ?? value)}</b></div>`,
 				)
 				.join('')}</div>`;
+		} else if (d.type === 'table') {
+			body = `<table class="study-table dg-table"><thead><tr>${d.headings.map((h) => `<th scope="col">${fmt(h)}</th>`).join('')}</tr></thead><tbody>${d.rows.map(([label, value]) => `<tr><th scope="row">${fmt(label)}</th><td>${fmt(value)}</td></tr>`).join('')}</tbody></table>`;
 		} else if (d.type === 'compare') {
 			body = `<div class="dg-compare">${[d.left, d.right]
 				.map(
@@ -53,7 +57,7 @@ const Teach = (() => {
 					([label, sub]) =>
 						`<li><b>${fmt(label)}</b>${sub ? `<span>${fmt(sub)}</span>` : ''}</li>`,
 				)
-				.join('')}</ol>${d.loop ? `<p class="dg-loop">↺ ${fmt(d.loop)}</p>` : ''}`;
+				.join('')}</ol>${d.loop ? `<p class="dg-loop">${fmt(d.loop)}</p>` : ''}`;
 		}
 		return `<figure class="dg"><figcaption>${fmt(d.title)}</figcaption>${body}${d.caption ? `<p class="dg-note">${fmt(d.caption)}</p>` : ''}</figure>`;
 	}
@@ -70,8 +74,8 @@ const Teach = (() => {
 		const m = store[id];
 		if (!m) return '';
 		return `${kid(id)}
-		<section class="lesson-section" id="real-example"><p class="eyebrow">A proper example</p><h3>${fmt(m.real.title)}</h3><p>${fmt(m.real.scenario)}</p><div class="study-callout"><b>What it shows</b><p>${fmt(m.real.result)}</p></div></section>
-		<section class="lesson-section" id="diagram"><p class="eyebrow">The picture</p>${diagram(m.diagram)}</section>`;
+		<section class="lesson-section" id="real-example"><h3>${fmt(m.real.title)}</h3><p>${fmt(m.real.scenario)}</p><div class="study-callout"><b>What it shows</b><p>${fmt(m.real.result)}</p></div></section>
+		<section class="lesson-section" id="diagram">${diagram(m.diagram)}</section>`;
 	}
 
 	// Middle of the lesson: why it is designed this way, where it breaks, what to revisit.
@@ -89,7 +93,7 @@ const Teach = (() => {
 					.join('')}</ul></section>`
 			: '';
 		return `<section class="lesson-section" id="design"><p class="eyebrow">Design principle</p><h3>${fmt(m.principle.name)}</h3><p>${fmt(m.principle.rule)}</p><p>${fmt(m.principle.why)}</p>
-		<div class="design-grid"><div><h4>The problem</h4><p>${fmt(m.design.problem)}</p></div><div><h4>The design choice</h4><p>${fmt(m.design.choice)}</p></div><div><h4>The price you pay</h4><p>${fmt(m.design.price)}</p></div></div></section>
+		<div class="design-grid"><div><h4>The problem</h4><p>${fmt(m.design.problem)}</p></div><div><h4>The design choice</h4><p>${fmt(m.design.choice)}</p></div><div><h4>Cost and trade-offs</h4><p>${fmt(m.design.price)}</p></div></div></section>
 		<section class="lesson-section" id="boundary"><p class="eyebrow">Where it can break</p><h3>Boundary cases</h3><div class="study-table-wrap" tabindex="0" role="region" aria-label="Scrollable boundary cases"><table class="study-table"><thead><tr><th scope="col">Case</th><th scope="col">What happens</th><th scope="col">Guard</th></tr></thead><tbody>${m.edges.map((r) => `<tr>${r.map((c) => `<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>${links}`;
 	}
 
@@ -177,6 +181,7 @@ const Teach = (() => {
 		intro,
 		design,
 		labHelp,
+		esc,
 		fmt,
 	};
 })();

@@ -5,6 +5,7 @@ import vm from 'node:vm';
 const context = vm.createContext({});
 for (const file of [
 	'core',
+	'lab-catalog',
 	'sorting',
 	'searching',
 	'structures',
@@ -40,6 +41,11 @@ assert.equal(lessonIds.size, 22);
 assert.equal(DSA.questions.length, 80);
 assert.equal(new Set(DSA.questions.map((question) => question.slug)).size, 80);
 assert.equal(algoIds.size, 24);
+assert.equal(
+	JSON.stringify([...vm.runInContext('DSALabCatalog', context)]),
+	JSON.stringify(DSA.algos.map(({ id, name, group }) => [id, name + (group === 'pathfinding' ? ' · grid' : '')])),
+	'The study guide lab catalog must match the lab registrations',
+);
 const linkedLabs = new Set();
 for (const lesson of DSA.lessons) {
 	assert(

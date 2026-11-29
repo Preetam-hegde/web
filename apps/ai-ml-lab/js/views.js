@@ -242,6 +242,8 @@ const AIViews = (() => {
 						);
 		let svg = '',
 			stats = [],
+			detail = '',
+			compact = '',
 			note = lesson.steps[phase];
 		switch (lesson.lab) {
 			case 'vectors': {
@@ -281,7 +283,10 @@ const AIViews = (() => {
 					['Slope w', number(f.w)],
 					['Intercept b', number(f.b)],
 				];
-				note = `Update ${index}: ŷ = ${number(f.w)}x + ${number(f.b)}. Mean squared error = ${number(f.loss)}. Orange segments are residuals on seven synthetic points.`;
+				note = `Update ${index}: ŷ = ${number(f.w)}x + ${number(f.b)}. Mean squared error = ${number(f.loss)}. The figure shows residuals for seven synthetic points.`;
+				detail = 'Observed points and fitted values (x, observed y, fitted y): ' +
+					M.points.map(([x, y]) => `(${number(x)}, ${number(y)}, ${number(f.w * x + f.b)})`).join('; ') + '.';
+
 				break;
 			}
 			case 'gradient': {
@@ -697,6 +702,13 @@ const AIViews = (() => {
 					['Squared loss', number(loss)],
 					['dL/dw before step', number(gradientW)],
 				];
+				const derivatives = phase >= 2 ? 'Before the update, dL/dw = −4 and dL/db = −2.' : '';
+				detail = `Input x = 2, target y = 3, and bias b = ${number(b)}. ` +
+					titles.map((title, i) => `${title} = ${number(values[i])}`).join('; ') + `. ${derivatives}`;
+				compact = `<div class="lab-compact"><p>Input x = 2, target y = 3, bias b = ${number(b)}</p><ol>${titles.map((title, i) =>
+					`<li${i === phase ? ' aria-current="step"' : ''}><span>${escape(title)}</span><strong>${number(values[i])}</strong></li>`
+				).join('')}</ol>${derivatives ? `<p>${derivatives}</p>` : ''}</div>`;
+
 				break;
 			}
 			case 'convolution': {
@@ -868,8 +880,10 @@ const AIViews = (() => {
 				];
 		}
 		return {
-			svg: `<svg viewBox="0 0 660 360" role="img" aria-label="${escape(lesson.title + ', step ' + (index + 1))}" xmlns="http://www.w3.org/2000/svg"><title>${escape(lesson.title)}</title>${svg}</svg>`,
+			svg: `<svg viewBox="0 0 660 360" role="img" aria-labelledby="lab-diagram-title" aria-describedby="lab-diagram-desc" xmlns="http://www.w3.org/2000/svg"><title id="lab-diagram-title">${escape(lesson.title + ', step ' + (index + 1))}</title><desc id="lab-diagram-desc">${escape(detail || note)}</desc>${svg}</svg>`,
 			stats,
+			detail,
+			compact,
 			note,
 			phase,
 		};

@@ -131,6 +131,16 @@
 				el.controls.appendChild(hint);
 				return;
 			}
+			if (c.type === 'grid-editor') {
+				const editor = document.createElement('div');
+				editor.className = 'grid-editor';
+				editor.innerHTML = '<label for="grid-edit-tool">Edit grid</label>' +
+					'<select id="grid-edit-tool"><option value="auto">Toggle walls or drag endpoints</option><option value="start">Place start</option><option value="end">Place goal</option></select>' +
+					'<p class="ctl-hint" id="grid-instructions">Tap a cell to apply the selected action. With the board focused, use arrow keys to choose a cell and Enter or Space to apply.</p>' +
+					'<p id="grid-edit-status" role="status"></p>';
+				el.controls.appendChild(editor);
+				return;
+			}
 			if (c.type === 'action') {
 				el.controls.appendChild(button(c.label, 'btn ghost', function () {
 					pause();
@@ -316,6 +326,7 @@
 			DSA.views[name].render(f, app.meta);
 		});
 		el.narration.textContent = f.msg || '';
+		renderNetworkData(f);
 		el.narration.classList.toggle('warn', !!f.warn);
 		el.scrub.value = i;
 		el.scrub.style.background = 'linear-gradient(90deg, var(--sakura) ' + (n > 1 ? i / (n - 1) * 100 : 100) + '%, var(--paper-2) 0)';
@@ -331,6 +342,19 @@
 		}
 		el.first.disabled = el.prev.disabled = i === 0;
 		el.last.disabled = el.next.disabled = i === n - 1;
+	}
+
+	const networkData = $('network-data');
+	function renderNetworkData(frame) {
+		networkData.hidden = !frame.net;
+		if (!frame.net) return;
+		const labels = new Map(frame.net.nodes.map((node) => [node.id, node.label]));
+		const states = new Map(app.algo.legend || []);
+		const nodes = frame.net.nodes.map(({ label, cls, sub }) => [label, states.get(cls) || cls, sub].filter(Boolean).join(' '));
+		const edges = frame.net.edges.map(({ a, b, w }) => `${labels.get(a)} to ${labels.get(b)}${w == null ? '' : ` (weight ${w})`}`);
+		const queue = frame.strip?.a;
+		$('network-values').textContent = `Nodes: ${nodes.join('; ')}. Connections: ${edges.join('; ') || 'none'}.` +
+			(queue ? ` ${frame.strip.label || 'Work list'}: ${queue.join(', ') || 'empty'}.` : '');
 	}
 
 	// ── playback ────────────────────────────────────────────────────────────
@@ -407,7 +431,7 @@
 	});
 
 	document.addEventListener('keydown', function (ev) {
-		if (document.body.dataset.mode !== 'lab' || ev.target.isContentEditable) {
+		if (document.body.dataset.mode !== 'lab' || ev.defaultPrevented || ev.target.isContentEditable || ev.target.closest('#stage, #network-data')) {
 			return;
 		}
 		const tag = ev.target.tagName;
