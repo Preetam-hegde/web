@@ -6,6 +6,7 @@ const loomCategories = { games: 'Game', personal: 'Independent build', fcc: 'Int
 document.addEventListener('DOMContentLoaded', () => {
 	renderLoomProjects();
 	setupLoomStats();
+	renderHeroFaces();
 	setupLoomNavigation();
 	setupLoomContact();
 	document.getElementById('loom-year').textContent = new Date().getFullYear();
@@ -14,6 +15,22 @@ document.addEventListener('DOMContentLoaded', () => {
 function setupLoomStats() {
 	const counts = { all: loomProjects.length };
 	document.querySelectorAll('[data-stat]').forEach((item) => { if (counts[item.dataset.stat]) item.textContent = counts[item.dataset.stat]; });
+}
+
+// The hero's thumbnail stack is drawn from the catalog, so it never goes stale.
+function renderHeroFaces() {
+	const faces = document.getElementById('hero-faces');
+	if (!faces) return;
+	const picks = loomProjects.filter((project) => !project.story && project.shot).slice(0, 4);
+	const more = document.createElement('span');
+	more.textContent = `+${loomProjects.length - picks.length}`;
+	faces.replaceChildren(...picks.map((project) => {
+		const image = document.createElement('img');
+		image.alt = '';
+		image.width = image.height = 48;
+		image.src = project.thumb || project.shot;
+		return image;
+	}), more);
 }
 
 function setupLoomNavigation() {
@@ -41,14 +58,14 @@ function setupLoomContact() {
 	tick();
 	window.setInterval(tick, 30000);
 
-	const copy = contact.querySelector('.loom-copy');
+	const copy = contact.querySelector('.copy');
 	copy.addEventListener('click', async () => {
 		try {
 			await navigator.clipboard.writeText(copy.dataset.copy);
 			copy.textContent = 'Copied ✓';
 		} catch {
 			const range = document.createRange();
-			range.selectNodeContents(contact.querySelector('.loom-mail-link'));
+			range.selectNodeContents(contact.querySelector('.mail-link'));
 			window.getSelection().removeAllRanges();
 			window.getSelection().addRange(range);
 			copy.textContent = 'Selected';
@@ -58,35 +75,43 @@ function setupLoomContact() {
 	});
 }
 
-// Projects with a `story` become the large featured cards; the rest fill the filterable playground grid.
+// Every project sits in one bento grid: the live products lead, then the other projects with a `story`.
 function renderLoomProjects() {
-	const featured = document.getElementById('loom-featured');
 	const grid = document.getElementById('loom-grid');
 	const filters = document.getElementById('loom-filters');
-	if (!featured || !grid || !filters) return;
-	const archive = loomProjects.filter((project) => !project.story);
-	featured.replaceChildren(...loomProjects.filter((project) => project.story).map((project) => createProjectCard(project, true)));
-	grid.replaceChildren(...archive.map((project) => createProjectCard(project, false)));
-	const categoryLabels = { games: 'Games', personal: 'Independent builds', fcc: 'Interactive studies' };
-	const preferredOrder = ['games', 'personal', 'fcc'];
-	const presentCategories = [...new Set(archive.map((project) => project.category))];
+	if (!grid || !filters) return;
+	const ordered = [...loomProjects.filter((project) => project.story), ...loomProjects.filter((project) => !project.story)];
+	const cards = ordered.map((project) => {
+		const card = createProjectCard(project, Boolean(project.story));
+		if (project.featured) card.dataset.category = 'live';
+		return card;
+	});
+	grid.replaceChildren(...cards);
+	const narrow = window.matchMedia('(max-width: 1000px)');
+	const layout = () => layoutBento(cards.filter((card) => !card.hidden), narrow.matches);
+	narrow.addEventListener('change', layout);
+	layout();
+
+	const categoryLabels = { live: 'Live products', games: 'Games', personal: 'Independent builds', fcc: 'Interactive studies' };
+	const preferredOrder = Object.keys(categoryLabels);
+	const presentCategories = [...new Set(cards.map((card) => card.dataset.category))];
 	const orderedCategories = [
 		...preferredOrder.filter((category) => presentCategories.includes(category)),
 		...presentCategories.filter((category) => !preferredOrder.includes(category))
 	];
 	const options = [['all', 'All'], ...orderedCategories.map((category) => [category, categoryLabels[category] || category.toUpperCase()])];
 	filters.replaceChildren(...options.map(([value, label]) => {
-		const count = value === 'all' ? archive.length : archive.filter((project) => project.category === value).length;
+		const count = value === 'all' ? cards.length : cards.filter((card) => card.dataset.category === value).length;
 		const button = document.createElement('button');
 		button.type = 'button';
 		button.className = 'loom-filter';
 		button.setAttribute('aria-pressed', String(value === 'all'));
 		button.innerHTML = `${label} <span>${String(count).padStart(2, '0')}</span>`;
 		button.addEventListener('click', () => {
-			const cards = [...grid.querySelectorAll('.loom-card')];
 			const apply = () => {
 				filters.querySelectorAll('.loom-filter').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
 				cards.forEach((card) => { card.hidden = value !== 'all' && card.dataset.category !== value; });
+				layout();
 			};
 			if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
 			// Name the cards only for the length of the transition so they can glide to their new slots.
@@ -98,6 +123,51 @@ function renderLoomProjects() {
 		});
 		return button;
 	}));
+}
+
+// Tile sizes are dealt in blocks that each fill complete rows, so no filter leaves a hole.
+const bentoBlocks = {
+	wide: [
+		['big', 'small', 'small', 'small', 'small'],
+		['wide', 'small', 'small', 'small', 'small', 'wide'],
+		['small', 'small', 'big', 'small', 'small'],
+		['small', 'small', 'wide', 'wide', 'small', 'small']
+	],
+	narrow: [['wide', 'small', 'small'], ['small', 'small', 'wide']]
+};
+// How the last few tiles close the grid.
+const bentoTails = {
+	wide: [[], ['banner'], ['wide', 'wide'], ['wide', 'small', 'small'], ['small', 'small', 'small', 'small']],
+	narrow: [[], ['wide'], ['small', 'small']]
+};
+
+function layoutBento(cards, narrow) {
+	const mode = narrow ? 'narrow' : 'wide';
+	const sizes = [];
+	// The live products open the grid side by side.
+	const lead = cards.filter((card) => card.dataset.category === 'live').length;
+	for (let index = 0; index < lead; index += 1) sizes.push('big');
+	if (!narrow && lead % 2) sizes[lead - 1] = 'banner';
+	let turn = 0;
+	while (sizes.length < cards.length) {
+		const left = cards.length - sizes.length;
+		let block = bentoBlocks[mode][turn % bentoBlocks[mode].length];
+		// Avoid ending on a single stranded tile when a shorter block would close more neatly.
+		if (!narrow && left - block.length === 1 && block.length > 4) block = ['wide', 'wide'];
+		const tail = bentoTails[mode];
+		if (!narrow && left === 5) block = bentoBlocks.wide[0];
+		sizes.push(...(left < block.length ? tail[Math.min(left, tail.length - 1)] : block));
+		turn += 1;
+	}
+	// Large tiles take turns at the brighter colours; small ones stay dark so the screenshots lead.
+	const tones = { big: ['cream', 'lime'], wide: ['jade', 'cream'], banner: ['jade'], small: ['forest'] };
+	const dealt = {};
+	cards.forEach((card, index) => {
+		const size = sizes[index];
+		dealt[size] = (dealt[size] || 0) + 1;
+		card.dataset.size = size;
+		card.dataset.tone = tones[size][(dealt[size] - 1) % tones[size].length];
+	});
 }
 
 let loomCardCount = 0;
@@ -119,7 +189,7 @@ function createProjectCard(project, spotlight) {
 		shot.alt = '';
 		shot.width = spotlight ? 960 : 640;
 		shot.height = spotlight ? 600 : 400;
-		// Grid previews are small, so oversized shots carry a lighter `thumb`.
+		// Oversized shots carry a lighter `thumb` for the smaller grid tiles.
 		shot.src = (!spotlight && project.thumb) || project.shot;
 		visual.append(shot);
 	} else visual.innerHTML = projectIcon(project.icon);

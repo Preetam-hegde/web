@@ -6,7 +6,7 @@ Maintenance guide for the portfolio and its mini-apps. See [AGENTS.md](AGENTS.md
 
 | Path | Purpose |
 | --- | --- |
-| `index.html`, `v1/home.css`, `v1/script.js` | Modern portfolio, including the experience section and project cards |
+| `index.html`, `v1/home.css`, `v1/script.js`, `v1/ansi.js` | Modern portfolio, including the experience section and project cards |
 | `index-classic.html`, `v0/style.css`, `v0/script.js` | Classic terminal-style portfolio |
 | `projects.js` | Shared project catalog and Lucide icon definitions used by both portfolios |
 | `resource/` | Resume Markdown and PDF, the classic resume parser, and shared images |
@@ -51,7 +51,7 @@ Run the checks relevant to the change from the repository root.
 find apps -maxdepth 1 -mindepth 1 -type d | sort
 rg -n 'apps/[A-Z]' -g '*.html' -g '*.js' -g '*.md'
 rg -n 'Preetam_resume_2026\.pdf|resource/RESUME\.md' index.html index-classic.html v0/script.js
-node --test v1/theme.test.cjs
+node --check v1/script.js && node --check v1/ansi.js
 npx prettier@latest --check "**/*.{html,css,js}" --use-tabs
 ```
 

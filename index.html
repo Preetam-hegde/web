@@ -1,34 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" style="--field: #7da0ed">
+<html lang="en">
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="description" content="Preetam Hegde — backend software engineer at Oracle in Bengaluru. Metadata-driven dashboard systems, AI-assisted tooling, and interactive simulations.">
 	<meta name="author" content="Preetam Hegde">
-	<meta name="theme-color" content="#7da0ed">
-	<script id="loom-theme">
-		'use strict';
-		function updateLoomTheme() {
-			const hour = new Date().getHours();
-			const color = hour >= 6 && hour < 18 ? '#ef624c' : '#7da0ed';
-			document.documentElement.style.setProperty('--field', color);
-			document.querySelector('meta[name="theme-color"]').content = color;
-		}
-		updateLoomTheme();
-		window.setInterval(updateLoomTheme, 60000);
-		document.addEventListener('visibilitychange', () => { if (!document.hidden) updateLoomTheme(); });
-	</script>
+	<meta name="theme-color" content="#020f0a">
 	<meta property="og:type" content="website">
-	<meta property="og:title" content="Preetam Hegde — Systems in Thread">
+	<meta property="og:title" content="Preetam Hegde — Backend Engineer">
 	<meta property="og:description" content="Backend engineer at Oracle in Bengaluru. Metadata-driven dashboard systems, AI-assisted tooling, and interactive simulations.">
-	<meta property="og:image" content="https://preetamhegde.in/resource/Image/loom/og-hero.jpg">
+	<meta property="og:image" content="https://preetamhegde.in/resource/Image/loom/og-emerald.jpg">
 	<meta property="og:url" content="https://preetamhegde.in/">
 	<meta name="twitter:card" content="summary_large_image">
-	<title>Preetam Hegde — Systems in Thread</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-	<noscript><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:wght@600&display=swap" rel="stylesheet"></noscript>
+	<title>Preetam Hegde — Backend Engineer</title>
+	<link rel="preload" href="v1/fonts/anton-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="v1/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 	<link rel="stylesheet" href="v1/home.css">
 	<link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 	<link rel="icon" type="image/svg+xml" href="v1/favicon.svg" sizes="any">
@@ -37,51 +23,73 @@
 	<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Preetam Hegde","url":"https://preetamhegde.in/","jobTitle":"Backend Software Engineer","worksFor":{"@type":"Organization","name":"Oracle"},"alumniOf":"BMS College of Engineering","address":{"@type":"PostalAddress","addressLocality":"Bengaluru","addressCountry":"IN"},"sameAs":["https://github.com/preetam-hegde","https://www.linkedin.com/in/preetam-hegde-8b53311a7/"]}</script>
 	<script data-goatcounter="https://ptwo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
-<body class="loom-page">
+<body class="deck">
 	<a class="skip-link" href="#projects">Skip to selected work</a>
-	<header class="loom-header" data-site-header>
-		<span class="loom-progress" aria-hidden="true"></span>
-		<a class="loom-mark" href="#about" aria-label="Preetam Hegde, back to top"><span class="loom-mark-sigil" aria-hidden="true"></span><span>PH</span></a>
+	<header class="bar" data-site-header>
+		<a class="mark" href="#top" aria-label="Preetam Hegde, back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Preetam Hegde</span></a>
 		<nav class="loom-nav" aria-label="Primary navigation">
-			<a href="#about" data-nav-link>Beginning</a>
-			<a href="#resume" data-nav-link class="loom-nav-optional">Craft</a>
+			<a href="#about" data-nav-link>About</a>
+			<a href="#projects" data-nav-link>Work</a>
 			<a href="#experience" data-nav-link>Experience</a>
-			<a href="#projects" data-nav-link>Selected work</a>
 			<a href="#contact" data-nav-link>Contact</a>
-			<a class="loom-nav-terminal" href="./index-classic.html" target="_blank" rel="noopener noreferrer" aria-label="Open the terminal portfolio"><span aria-hidden="true">&gt;_</span><span class="loom-nav-terminal-label">Terminal</span></a>
+			<a class="terminal" href="./index-classic.html" target="_blank" rel="noopener noreferrer" aria-label="Open the terminal portfolio"><span aria-hidden="true">&gt;_</span></a>
 		</nav>
 	</header>
 
 	<main>
-		<section class="loom-hero" id="about" aria-labelledby="hero-title">
-			<h1 class="loom-hero-name" id="hero-title"><span>Preetam</span> <span>Hegde</span></h1>
-			<div class="loom-hero-content">
-				<p class="loom-hero-role">Backend engineer at Oracle in Bengaluru.</p>
-				<p class="loom-intro">I build the metadata-driven systems behind enterprise dashboards and AI-assisted tooling. In my own time I make interactive simulations and games.</p>
-				<div class="loom-actions"><a class="loom-button loom-button-primary" href="#projects">See selected work</a><a class="loom-button loom-button-quiet" href="resource/pdf/Preetam_resume_2026.pdf" target="_blank" rel="noopener noreferrer">Read the résumé</a></div>
-				<p class="loom-hero-proof">3+ years at Oracle. Front-end builds 40% faster. <span data-stat="all">23</span> projects you can open.</p>
+		<section class="hero" id="top" data-ansi aria-labelledby="hero-title">
+			<div class="hero-panel" data-ansi="light" aria-hidden="true"></div>
+			<h1 class="hero-word" id="hero-title" aria-label="Preetam Hegde, backend engineer. I build."><span data-scramble aria-hidden="true">Build</span></h1>
+			<div class="hero-portrait"><img src="resource/Image/loom/hero-emerald.webp" alt="Illustration of Preetam in sunglasses and a black hoodie, lit in emerald green, looking to the right." width="1145" height="1374" fetchpriority="high"></div>
+			<div class="hero-copy">
+				<p class="hero-line">Systems for work.<br>Games for play.</p>
+				<a class="button button-light" href="#projects">View work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
 			</div>
-			<div class="loom-hero-portrait"><img src="resource/Image/loom/portrait-cutout.webp" alt="Illustration of Preetam in sunglasses and a black hoodie with a code-bracket logo, looking to the right." width="1180" height="1105" fetchpriority="high"></div>
-			<p class="loom-hero-time"><i aria-hidden="true"></i>Bengaluru <time data-time>--:--</time></p>
-		</section>
-
-		<section class="loom-craft" id="resume" aria-labelledby="craft-title">
-			<p class="loom-eyebrow">A little about me</p>
-			<h2 class="loom-statement" id="craft-title"><span>Built for work.</span> <span>Made for play.</span></h2>
-			<div class="loom-craft-copy">
-				<p>My day job is making complex systems easier to work with. At Oracle, that means metadata-driven dashboards, faster queries, and tools that turn an idea into a working interface.</p>
-				<p>After hours, curiosity usually wins. I’ll make <a href="apps/natural-selection-sim/index.html">a world of competing organisms</a>, or <a href="apps/wyrdboard/index.html">a game of hidden rules</a>, just to see what happens when someone starts playing.</p>
-				<a class="loom-text-link" href="#projects">Take a look around</a>
+			<a class="hero-proof" href="#projects">
+				<span class="faces" id="hero-faces" aria-hidden="true"></span>
+				<span class="hero-proof-text"><b><span data-stat="all">23</span> projects</b> you can open right now.</span>
+			</a>
+			<div class="hero-role">
+				<p class="hero-role-title">Backend engineer</p>
+				<p>Data System Engineer at Oracle</p>
+				<p class="hero-time"><i aria-hidden="true"></i>Bengaluru <time data-time>--:--</time> IST</p>
 			</div>
 		</section>
 
-		<section class="loom-experience" id="experience" aria-labelledby="experience-title">
-			<div class="loom-experience-head" data-reveal><p class="loom-eyebrow">Experience</p><h2 id="experience-title">The day job.</h2><p class="loom-lead">The systems behind the screens.</p><a class="loom-text-link" href="resource/pdf/Preetam_resume_2026.pdf" target="_blank" rel="noopener noreferrer">Read the full résumé</a></div>
-			<div class="loom-experience-body">
-				<ol class="loom-timeline">
-					<li class="loom-job">
-						<p class="loom-job-date">Aug 2023 to present</p>
-						<h3>Data System Engineer</h3><p class="loom-job-org">Oracle, Bengaluru</p>
+		<section class="slide about" id="about" data-ansi aria-labelledby="about-title">
+			<h2 id="about-title"><span data-scramble>Introduction</span></h2>
+			<div class="about-copy">
+				<p class="about-lead">My day job is making complex systems easier to work with.</p>
+				<p>At Oracle that means metadata-driven dashboards, faster queries, and tools that turn an idea into a working interface. 3+ years in, and front-end builds run 40% faster.</p>
+				<p>After hours, curiosity usually wins. I’ll make <a href="apps/natural-selection-sim/index.html">a world of competing organisms</a>, or <a href="apps/wyrdboard/index.html">a game of hidden rules</a>, to see what happens when someone starts playing.</p>
+				<a class="button button-light" href="resource/pdf/Preetam_resume_2026.pdf" target="_blank" rel="noopener noreferrer">Read the résumé <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+			</div>
+			<dl class="facts">
+				<div><dt>Education</dt><dd>BMS College of Engineering<br>B.E. Information Science, 2023, GPA 8.7</dd></div>
+				<div><dt>Community</dt><dd>Senior core member, CodeIO<br>Taught DSA to 200+ students</dd></div>
+				<div><dt>Based in</dt><dd>Bengaluru, India</dd></div>
+			</dl>
+		</section>
+
+		<section class="work" id="projects" aria-labelledby="work-title">
+			<div class="work-head" data-ansi>
+				<h2 id="work-title"><span data-scramble>Selected work</span></h2>
+				<p>Live products, games and experiments. All of it is yours to try.</p>
+				<div class="filters" id="loom-filters" role="group" aria-label="Filter projects"></div>
+			</div>
+			<div class="loom-grid" id="loom-grid"></div>
+			<noscript><p class="noscript">Projects need JavaScript, or browse the <a href="./index-classic.html">classic version</a>.</p></noscript>
+		</section>
+
+		<section class="slide experience" id="experience" data-ansi aria-labelledby="experience-title">
+			<div class="experience-head">
+				<h2 id="experience-title"><span data-scramble>The day job</span></h2>
+				<img src="resource/Image/loom/toolkit-emerald.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async">
+			</div>
+				<ol class="timeline">
+					<li class="job">
+						<p class="job-date">Aug 2023 to present</p>
+						<h3>Data System Engineer</h3><p class="job-org">Oracle, Bengaluru</p>
 						<ul>
 							<li>Built a metadata-driven menu framework on dynamic APIs, replacing static configuration across enterprise dashboards.</li>
 							<li>Cut dashboard load times with a SQL optimization layer and a multi-metric visualization engine.</li>
@@ -89,70 +97,50 @@
 							<li>Automated builds and Oracle Enterprise Manager deployment, including hot-swap library updates.</li>
 						</ul>
 					</li>
-					<li class="loom-job">
-						<p class="loom-job-date">Aug to Nov 2021</p>
-						<h3>Software Developer Intern</h3><p class="loom-job-org">Taproots.ai, Bengaluru</p>
+					<li class="job">
+						<p class="job-date">Aug to Nov 2021</p>
+						<h3>Software Developer Intern</h3><p class="job-org">Taproots.ai, Bengaluru</p>
 						<ul>
 							<li>Real-time computer vision (OpenCV, TensorFlow) tracking balls in live cricket and tennis.</li>
 							<li>Low-latency Kafka and FFmpeg streaming and inference across distributed nodes.</li>
 						</ul>
 					</li>
 				</ol>
-				<aside class="loom-skills" aria-label="Skills, education and recognition">
-					<h3 class="loom-skills-title">Toolkit</h3>
-					<dl class="loom-skill-groups">
-						<div><dt>Languages</dt><dd>Java, Python, Go, SQL, JS, C++</dd></div>
-						<div><dt>Backend</dt><dd>REST, Microservices, Oracle JET, Node.js</dd></div>
-						<div><dt>Data and AI</dt><dd>LangGraph, RAG, GPT-4, TensorFlow, OpenCV</dd></div>
-						<div><dt>Cloud and tools</dt><dd>OCI, Docker, Jenkins, Kafka, Gradle</dd></div>
-					</dl>
-					<h3 class="loom-skills-title">Education</h3>
-					<p class="loom-skill-note">BMS College of Engineering<br>B.E. Information Science, 2023, GPA 8.7</p>
-					<h3 class="loom-skills-title">Recognition</h3>
-					<p class="loom-skill-note">3rd place, GE HealthCare HACK-E-LTH 2022<br>Senior core member, CodeIO<br>Taught DSA to 200+ students</p>
-				</aside>
-			</div>
+			<dl class="toolkit" aria-label="Toolkit">
+				<div><dt>Languages</dt><dd>Java, Python, Go, SQL, JavaScript, C++</dd></div>
+				<div><dt>Backend</dt><dd>REST, Microservices, Oracle JET, Node.js</dd></div>
+				<div><dt>Data and AI</dt><dd>LangGraph, RAG, GPT-4, TensorFlow, OpenCV</dd></div>
+				<div><dt>Cloud and tools</dt><dd>OCI, Docker, Jenkins, Kafka, Gradle</dd></div>
+			</dl>
 		</section>
 
-		<section class="loom-work" id="projects" aria-labelledby="work-title">
-			<div class="loom-work-heading" data-reveal><p class="loom-eyebrow">Selected work</p><h2 id="work-title">From idea <br>to open tab.</h2><p class="loom-lead">A few things I’ve built. All of them are yours to try.</p></div>
-			<div class="loom-featured" id="loom-featured"></div>
-			<div class="loom-playground" id="playground">
-				<h2 class="loom-playground-title">The playground</h2>
-				<p class="loom-lead">Smaller experiments, games, and useful distractions. Pick one and jump in.</p>
-				<div class="loom-filters" id="loom-filters" role="group" aria-label="Filter the playground"></div>
-			</div>
-			<div class="loom-grid" id="loom-grid"></div>
-			<noscript><p class="loom-noscript">Projects need JavaScript, or browse the <a href="./index-classic.html">classic version</a>.</p></noscript>
-		</section>
-
-		<section class="loom-contact" id="contact" aria-labelledby="contact-title">
-			<div class="loom-contact-grid">
-				<div class="loom-contact-content" data-reveal>
-					<p class="loom-eyebrow">Keep in touch</p>
-					<h2 id="contact-title">Say hello.</h2>
-					<p class="loom-contact-copy">Working on something interesting, or tried one of the experiments? I’d like to hear about it.</p>
+		<section class="slide contact" data-ansi id="contact" aria-labelledby="contact-title">
+			<div class="contact-grid">
+				<div class="contact-content">
+					<h2 id="contact-title"><span data-scramble>Say hello</span></h2>
+					<p class="contact-copy">Working on something interesting, or tried one of the experiments? I’d like to hear about it.</p>
 				</div>
-				<div class="loom-contact-card">
-					<div class="loom-mail">
-						<a class="loom-mail-link" href="mailto:preetam@preetamhegde.in">preetam@preetamhegde.in</a>
-						<button class="loom-copy" type="button" data-copy="preetam@preetamhegde.in" aria-live="polite">Copy</button>
+				<div class="contact-card">
+					<div class="mail">
+						<a class="mail-link" href="mailto:preetam@preetamhegde.in">preetam@preetamhegde.in</a>
+						<button class="copy" type="button" data-copy="preetam@preetamhegde.in" aria-live="polite">Copy</button>
 					</div>
-					<ul class="loom-links">
+					<ul class="links">
 						<li><a href="https://github.com/preetam-hegde" target="_blank" rel="noopener noreferrer"><span>GitHub</span><em>@preetam-hegde</em></a></li>
 						<li><a href="https://www.linkedin.com/in/preetam-hegde-8b53311a7" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><em>preetam-hegde</em></a></li>
 						<li><a href="resource/pdf/Preetam_resume_2026.pdf" target="_blank" rel="noopener noreferrer"><span>Résumé</span><em>PDF, 2026</em></a></li>
 					</ul>
-					<p class="loom-local"><i aria-hidden="true"></i>Bengaluru, <time data-time>--:--</time> IST</p>
+					<p class="local"><i aria-hidden="true"></i>Bengaluru, <time data-time>--:--</time> IST</p>
 				</div>
 			</div>
 		</section>
 	</main>
-	<footer class="loom-footer"><p><a href="./index-classic.html">Terminal version</a></p><p>© <span id="loom-year"></span> Preetam Hegde</p></footer>
-	<a class="loom-top" href="#about" aria-label="Back to top"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
+	<footer class="footer" data-ansi><p><a href="./index-classic.html">Terminal version</a></p><p>© <span id="loom-year"></span> Preetam Hegde</p></footer>
+	<a class="to-top" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></a>
 
 	<script src="projects.js" defer></script>
 	<script src="v1/script.js" defer></script>
+	<script src="v1/ansi.js" defer></script>
 	<script src="resource/track.js" defer></script>
 </body>
 </html>
