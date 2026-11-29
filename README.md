@@ -13,6 +13,7 @@ Source for [preetamhegde.in](https://preetamhegde.in): two portfolio front-ends 
 | [System Design Prototype](https://sysdesign.preetamhegde.in) | Whiteboard for sketching distributed architectures, with diagram export |
 | [Bharatvarsha](apps/bharatvarsha/index.html) | Vedic-era strategy simulation with economy, events and progression |
 | [Reflex Arena](apps/aim-trainer/index.html) | Three.js FPS aim trainer with accuracy and session analytics |
+| [Backend Bench](apps/backend-bench/index.html) | Study and build lab for backend engineering: HTTP on raw sockets, a write-ahead log, a job queue and three more, written in JavaScript or Python in the browser, then run on your machine |
 | [Keystorm](apps/keystorm/index.html) | Typing game with five modes and per-key analytics |
 | [Faceoff](apps/faceoff/index.html) | Two-player duels on one phone or two (room code): reflex, timing, perception, board and couple games, couple games, shareable result card |
 | [VectorDrift](apps/vectordrift/index.html) | Bullet-hell cursor-grazing game with post-run telemetry |

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Backend Bench: build the backend yourself</title>
+		<meta
+			name="description"
+			content="Learn backend engineering by writing an HTTP server, a key-value store, a job queue and more in JavaScript or Python in your browser, then running them on your machine."
+		/>
+		<link rel="icon" type="image/svg+xml" href="../../v1/favicon.svg" />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap"
+		/>
+		<link rel="stylesheet" href="css/app.css?v=2" />
+		<script
+			data-goatcounter="https://ptwo.goatcounter.com/count"
+			async
+			src="//gc.zgo.at/count.js"
+		></script>
+	</head>
+	<body data-screen="home">
+		<a class="skip" href="#view">Skip to content</a>
+		<header class="top">
+			<a class="wordmark" href="#/" aria-label="Backend Bench, all labs"
+				>Backend Bench</a
+			>
+			<label class="visually-hidden" for="lab-pick">Lab</label>
+			<select id="lab-pick" class="input lab-pick"></select>
+			<label class="visually-hidden" for="lang-pick">Language</label>
+			<select id="lang-pick" class="input lang-pick">
+				<option value="js">JavaScript</option>
+				<option value="py">Python</option>
+			</select>
+			<nav id="tabs" class="tabs" aria-label="Lab stages" hidden></nav>
+			<p id="progress" class="top-progress" role="status"></p>
+		</header>
+
+		<main id="view" tabindex="-1"></main>
+
+		<noscript>
+			<div class="noscript">
+				<h1>Backend Bench</h1>
+				<p>
+					The labs run your code in the browser, so they need JavaScript. Turn
+					it on and reload.
+				</p>
+				<ol>
+					<li>HTTP server on raw sockets</li>
+					<li>Key-value store with a write-ahead log</li>
+					<li>Job queue with retries</li>
+					<li>Rate limiter</li>
+					<li>Cache with expiry and eviction</li>
+					<li>Load balancer</li>
+				</ol>
+				<p><a href="../../index.html">Back to the portfolio</a></p>
+			</div>
+		</noscript>
+
+		<script src="js/core.js?v=2"></script>
+		<script src="js/labs/http.js?v=2"></script>
+		<script src="js/labs/kv.js?v=2"></script>
+		<script src="js/labs/queue.js?v=2"></script>
+		<script src="js/labs/rate.js?v=2"></script>
+		<script src="js/labs/cache.js?v=2"></script>
+		<script src="js/labs/balancer.js?v=2"></script>
+		<script src="js/py-labs.js?v=2"></script>
+		<script src="js/diagrams.js?v=2"></script>
+		<script src="js/editor.js?v=2"></script>
+		<script src="js/app.js?v=2"></script>
+	</body>
+</html>

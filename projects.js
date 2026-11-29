@@ -279,6 +279,17 @@ const projects = [
 
 	// ── Interactive Studies & Visualizers (FCC) ──────────────────────────────
 	{
+		name: "Backend Bench",
+		shot: "resource/Image/projects/backend-bench.jpg",
+		blurb: "Write an HTTP server, a key-value store and a job queue in JavaScript or Python, break them, then run them on your machine.",
+		category: "fcc",
+		icon: "server",
+		link: "apps/backend-bench/index.html",
+		description:
+			"A study and build lab for backend engineering. Six labs (HTTP on raw sockets, a write-ahead log, a job queue, a rate limiter, a cache and a load balancer) pair a short lesson and diagram with a code editor, automated checks, a simulator you can break and a Node or Python file that runs your code for real.",
+		tech: ["JavaScript", "Python", "Pyodide", "Web Workers", "HTTP", "Systems Design"],
+	},
+	{
 		name: "DSA Study Studio",
 		shot: "resource/Image/projects/analyser.jpg",
 		blurb: "An all-in-one DSA study guide with worked examples, interview practice and 24 visual explorations.",
@@ -352,6 +363,8 @@ const projects = [
 
 // Lucide icons (ISC, https://lucide.dev) — stroke uses currentColor so each UI themes them via CSS `color`.
 const projectIcons = {
+	server:
+		'<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/> <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/> <line x1="6" x2="6.01" y1="6" y2="6"/> <line x1="6" x2="6.01" y1="18" y2="18"/>',
 	sparkles:
 		'<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/> <path d="M5 3v4"/> <path d="M19 17v4"/> <path d="M3 5h4"/> <path d="M17 19h4"/>	',
 	feather:
