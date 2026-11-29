@@ -1,80 +1,60 @@
 # Project Playbook
 
-Maintenance guide for this portfolio repository.
+Maintenance guide for the portfolio and its mini-apps. See [AGENTS.md](AGENTS.md) for contributor conventions and [README.md](README.md) for the featured apps.
 
-## Architecture
+## Repository map
 
-- Modern UI: `index.html` + `v1/script.js`
-- Classic terminal UI: `index-classic.html` + `v0/script.js`
-- Shared project catalog: `projects.js` (loaded by both UIs)
-- Shared resume parser: `resource/resume-common.js`
-- Mini-apps: `apps/<slug>/`
+| Path | Purpose |
+| --- | --- |
+| `index.html`, `v1/home.css`, `v1/script.js` | Modern portfolio, including the experience section and project cards |
+| `index-classic.html`, `v0/style.css`, `v0/script.js` | Classic terminal-style portfolio |
+| `projects.js` | Shared project catalog and Lucide icon definitions used by both portfolios |
+| `resource/` | Resume Markdown and PDF, the classic resume parser, and shared images |
+| `apps/<slug>/` | Self-contained mini-apps, each with its own entry point and assets |
 
-The site is static and served from the repository root, so keep every path relative.
+The portfolio is served as static HTML, CSS, and JavaScript from the repository root. Use relative paths for repository assets and app links so they resolve on GitHub Pages and from a local server. Keep app-specific dependencies and integrations inside the app folder.
 
-## Naming
+## Run locally
 
-App folders are lowercase kebab-case: `apps/aim-trainer`, `apps/natural-selection-sim`. Avoid `apps/NaturalSelectionSim` or `apps/vector01`.
+From the repository root, start a static server.
 
-## Adding a project
+```bash
+python3 -m http.server 4173
+```
 
-1. Create `apps/<slug>/index.html`; keep its assets in the same folder.
-2. Choose a [Lucide](https://lucide.dev/icons) icon. If it is not already in `projectIcons` at the bottom of `projects.js`, paste its inner SVG markup there.
-3. Add an object to the `projects` array in `projects.js` with:
-   - `name`, `category`, `description`
-   - `icon` — a key of `projectIcons` (colour comes from each UI's CSS; never hardcode it)
-   - `link` — usually `apps/<slug>/index.html`
-   - `tech` — array of strings
-4. Add a row to the featured table in `README.md` if the app is worth highlighting.
-5. Open `index.html`, `index-classic.html` and the new app link to confirm everything loads.
+Open [the modern portfolio](http://localhost:4173/index.html) and [the classic portfolio](http://localhost:4173/index-classic.html). The server also exposes each local app at `/apps/<slug>/index.html`.
 
-## Dependency map
+## Add or update a project
 
-Project catalog:
+1. For a local app, create `apps/<slug>/index.html` and keep its assets inside the app folder. Use a lowercase kebab-case slug such as `aim-trainer`.
+2. Add or edit one entry in the `projects` array in `projects.js`. Set `name`, `category`, `description`, `tech` (an array of strings), `icon`, and `link`. Use an existing category such as `games`, `personal`, or `fcc` when it fits. Use `apps/<slug>/index.html` for local apps and the full HTTPS URL for externally hosted projects.
+3. Set `icon` to a key in `projectIcons`. If a new [Lucide icon](https://lucide.dev/icons) is needed, add its inner SVG markup to that map and let the UI set its color.
+4. For the modern portfolio, add a short `blurb` for a playground card or a `story` for a card in Selected work. Cards without a `story` appear in the filterable playground. The `featured` flag sets the **Live product** label. The classic portfolio uses `description`.
+5. Set `shot` to a relative screenshot path. Put new portfolio screenshots in `resource/Image/projects/` and use a 16:10 image, ideally 960 × 600 for Selected work or 640 × 400 for the playground. Cards use the project icon when `shot` is omitted.
+6. Update the featured table in `README.md` when the project belongs there. Check that the entry opens from both portfolios and that its category filter and screenshot work in the modern portfolio.
 
-- `index.html` and `index-classic.html` both load `projects.js`
-- `v1/script.js` renders `#loom-featured` (projects with a `story`) and `#loom-grid` (the rest) from it
-- Each entry should add `shot` (a 16:10 JPEG in `resource/Image/projects/`, 960x600 for `story` projects and 640x400 for the rest) and a one-line `blurb` (or a two-sentence `story` for a featured build). Cards fall back to the icon when `shot` is missing.
+## Update the resume
 
-Resume:
+- **Classic portfolio.** Edit `resource/RESUME.md`. Preserve the heading and bullet structure read by `resource/resume-common.js` and confirm the terminal resume views load.
+- **Modern portfolio.** Edit the Experience section in `index.html` when resume changes affect the content shown there. The modern page links to the PDF and stores its Experience content directly in the HTML.
+- **PDF.** Replace `resource/pdf/Preetam_resume_2026.pdf` when the filename stays the same. If you rename it, update the links and terminal references in `index.html`, `index-classic.html`, and `v0/script.js`, along with any documentation. If the year changes, update the visible PDF label on the modern page.
 
-- Markdown source: `resource/RESUME.md`
-- PDF: `resource/pdf/Preetam_resume_2026.pdf`
-- Parser: `resource/resume-common.js`
-- Used by `index.html` (PDF links), `index-classic.html` (Markdown and PDF links), `v0/script.js` (terminal file map) and `v1/script.js` (`loadResumeData('resource/RESUME.md')`)
+## Validate changes
 
-## Updating the resume
+- Open both portfolios from the local server. Check project links, filters, resume content, and PDF downloads. If you change themes, check the modern time-based colors and the classic theme switcher.
+- For homepage layout changes, check desktop, intermediate, and narrow widths. Use widths such as 643px and 320px to catch navigation wrapping and horizontal overflow.
+- For new apps, open the app route in Chromium and Firefox and check the browser console for errors. Follow any app-specific testing instructions in its README.
 
-- **Text:** edit `resource/RESUME.md`, keeping the heading and bullet structure so the parser still reads it.
-- **PDF, same filename:** replace `resource/pdf/Preetam_resume_2026.pdf`; nothing else changes.
-- **PDF, new filename:** update every reference in `index.html`, `index-classic.html` and `v0/script.js`, and in any docs.
-
-## Validation
-
-List app folders:
+Run the checks relevant to the change from the repository root.
 
 ```bash
 find apps -maxdepth 1 -mindepth 1 -type d | sort
-```
-
-Find mixed-case app paths:
-
-```bash
-grep -RInE "apps/[A-Z]" --include=*.html --include=*.js --include=*.md .
-```
-
-Check resume references:
-
-```bash
-grep -RInE "Preetam_resume_2026.pdf|resource/RESUME.md" index.html index-classic.html v0/script.js v1/script.js
-```
-
-Formatting (tabs):
-
-```bash
+rg -n 'apps/[A-Z]' -g '*.html' -g '*.js' -g '*.md'
+rg -n 'Preetam_resume_2026\.pdf|resource/RESUME\.md' index.html index-classic.html v0/script.js
+node --test v1/theme.test.cjs
 npx prettier@latest --check "**/*.{html,css,js}" --use-tabs
 ```
 
-## Deployment
+## Deploy
 
-Pushes to `main` redeploy via GitHub Pages at `preetamhegde.in` (see `CNAME`). After a deploy, hard-refresh the live site to rule out cache issues.
+GitHub Pages publishes from `main`. The custom domain is `preetamhegde.in`, configured in [CNAME](CNAME). Once Pages finishes deploying, hard-refresh the [modern portfolio](https://preetamhegde.in/) and [classic portfolio](https://preetamhegde.in/index-classic.html), then open the changed app or asset from the live site.
