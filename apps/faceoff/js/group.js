@@ -418,7 +418,7 @@ function grGuestMsg(msg, bail) {
 			if (first) glSet('live', { code: grp.code });
 			if (msg.opened && !grp.opened) {
 				grp.opened = true;
-				go('cats', { mode: 'group' });
+				go('session', { mode: 'group' });
 			}
 			renderHub();
 			break;
@@ -758,12 +758,12 @@ $('#room').addEventListener('click', async (e) => {
 	if (act === 'gcancel') {
 		grp ? grLeave() : grCancel();
 		glSet('idle');
-		go('three');
+		go('party', { mode: 'party' });
 	}
 	if (act === 'gstart') {
 		grp.opened = true;
 		grRoster();
-		go('cats', { mode: 'group' });
+		go('session', { mode: 'group' });
 	}
 	if (act === 'gshare') {
 		const url = `${inviteUrl('').replace('?join=', '?room=')}${grp.code}`;

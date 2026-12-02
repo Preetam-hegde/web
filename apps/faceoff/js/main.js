@@ -30,34 +30,8 @@ Object.assign(GAME_ICONS, {
 	solo: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 	two: '<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><circle cx="17" cy="9" r="3"/><path d="M17 14a6 6 0 0 1 5 7"/>',
 });
-const MODES3 = [
-	{
-		id: 'party',
-		name: 'One phone',
-		blurb: 'Pass it round: party and spy games for the whole table.',
-	},
-	{
-		id: 'group',
-		name: 'Own phones',
-		blurb:
-			'Live room for up to 10. The host picks reflex, timing and brain games; everyone plays at once.',
-	},
-];
-const MODES2 = [
-	{
-		id: 'phone',
-		name: 'One phone',
-		blurb: 'Split screen or pass and play. Two players, one device.',
-	},
-	{
-		id: 'online',
-		name: 'Two phones',
-		blurb: 'Each of you on your own phone. Share a 4-letter room code.',
-	},
-];
-
 let mode = store.lobbyMode === 'solo' ? 'solo' : 'phone';
-let step = 'home'; // home, session, two, three, room, cats, list or party
+let step = 'home'; // home, session, room or party
 const solo = () => mode === 'solo';
 const gamesIn = (id) =>
 	GAMES.filter(
@@ -69,7 +43,9 @@ const gamesIn = (id) =>
 const isGuest = () => net?.role === 'guest' || grp?.role === 'guest';
 const isRoom = () => mode === 'online' || mode === 'group';
 const bestOf = (g) => store.best[g.id]?.l;
-let catId = 'reflex';
+let catId = 'all';
+/* The newest games lead the catalogue. */
+const NEW_GAMES = ['reversi', 'five', 'nim', 'pig', 'penalty', 'tug'];
 
 function go(next, opts = {}) {
 	step = next;
@@ -85,68 +61,58 @@ function go(next, opts = {}) {
 	window.scrollTo(0, 0);
 }
 
-const card = (g, attr, cat, extra, ic = g.id) => {
-	const kind =
-		attr === 'data-game'
-			? g.coop
-				? 'PLAY TOGETHER'
-				: g.passOnly
-					? 'PASS & PLAY'
-					: g.duel
-						? 'TWO PLAYERS'
-						: 'QUICK PLAY'
-			: '';
-	return `<button class="card" type="button" ${attr}="${g.id}"${cat ? ` data-cat="${cat}"` : ''}><span class="card-top"><span class="ic">${gameIcon(ic)}</span><span class="card-arrow" aria-hidden="true">↗</span></span>${kind ? `<span class="game-kind">${kind}</span>` : ''}<h3>${g.name}</h3><p>${g.blurb}</p>${extra}</button>`;
-};
-
 function renderHub() {
 	if (document.body.dataset.screen !== 'match')
 		document.body.dataset.mode = store.mode;
 	document.body.dataset.flip = store.flip ? '1' : '0';
 	document.body.dataset.big = store.big ? '1' : '0';
 	if (net && step === 'room') step = 'session'; // the other phone just joined
-	if (mode === 'online' && !net && ['session', 'cats', 'list'].includes(step))
-		step = 'two'; // the link dropped
-	if (mode === 'group' && !grp && ['session', 'cats', 'list'].includes(step))
-		step = 'three';
+	if (mode === 'online' && !net && step === 'session') {
+		mode = 'phone'; // the link dropped
+		step = 'home';
+	}
+	if (mode === 'group' && !grp && step === 'session') {
+		mode = 'party';
+		step = 'party';
+	}
 	$('#hub').dataset.step = step;
 	$$('[data-for]').forEach((el) => {
 		el.hidden = !el.dataset.for.split(' ').includes(step);
 	});
-	$('#hubBack').hidden = step === 'home';
+	$('#hubBack').hidden = step === 'home' || step === 'party';
 	[0, 1].forEach((p) => {
 		$(`#n${p}`).value = store.names[p];
 	});
 
 	renderSettings();
 
-	if (step === 'home') renderHome();
-	if (step === 'two') renderTwo();
+	if (step === 'home' || step === 'party') renderModes();
 	if (step === 'room') mode === 'group' ? renderGroupRoom() : renderRoom();
-	if (step === 'three') renderThree();
-	if (['session', 'cats', 'list'].includes(step)) renderSetup();
-	if (['home', 'session', 'cats'].includes(step)) renderSession();
-	if (step === 'cats') renderCats();
-	if (step === 'list') renderList();
+	if (step === 'session') renderSetup();
+	if (step === 'home' || step === 'session') {
+		renderSession();
+		renderLibrary();
+	}
 	if (step === 'party') renderParty();
 }
 
-const modeCard = (o) => {
-	const label = {
-		solo: `${GAMES.filter(canSolo).length} games`,
-		two: 'One phone or two',
-		three: 'Party games & hidden roles',
-		phone: 'Split screen or pass & play',
-		online: 'One screen each',
-		party: `${PARTY.length} party games`,
-		group: 'A room for the table',
-	}[o.id];
-	return `<button class="mode" type="button" data-mode="${o.id}" data-cat="${o.cat || o.id}"><span class="mode-icon">${gameIcon(o.id)}</span><span class="mode-content"><span class="mode-count">${label}</span><b>${o.name}</b><small>${o.blurb}</small></span><span class="mode-arrow" aria-hidden="true">↗</span></button>`;
-};
-function renderHome() {
+/* Who is playing, then on how many phones. Both switch in place, above the catalogue. */
+function renderModes() {
+	const who = step === 'party' ? 'three' : solo() ? 'solo' : 'two';
+	const choose = (id, label, on) =>
+		`<button type="button" data-mode="${id}" aria-pressed="${on}">${gameIcon(id)}<span>${label}</span></button>`;
+	const device =
+		who === 'two'
+			? `<button type="button" data-mode="phone" aria-pressed="true">One phone</button><button type="button" data-room-setup="online" aria-pressed="false">Two phones</button>`
+			: who === 'three'
+				? `<button type="button" data-mode="party" aria-pressed="true">One phone</button><button type="button" data-mode="group" aria-pressed="false">Own phones</button>`
+				: '';
 	$('#modes').innerHTML =
 		(lobby.note ? `<p class="oops">${esc(lobby.note)}</p>` : '') +
-		`<div class="player-choice" role="group" aria-label="Players"><button type="button" data-mode="solo" aria-pressed="${solo()}">${gameIcon('solo')}<span>Solo</span></button><button type="button" data-mode="two" aria-pressed="${mode === 'phone'}">${gameIcon('two')}<span>2 players</span></button><button type="button" data-mode="three" aria-pressed="false">${gameIcon('three')}<span>3 + players</span></button></div><div class="device-choice"><span>${solo() ? 'Your own personal bests' : 'One phone · split screen or pass & play'}</span><button type="button" data-room-setup="online">Two phones ↗</button></div>`;
+		`<div class="player-choice" role="group" aria-label="Players">${choose('solo', 'Solo', who === 'solo')}${choose('two', '2 players', who === 'two')}${choose('three', '3 or more', who === 'three')}</div>` +
+		(device
+			? `<div class="device-choice" role="group" aria-label="Phones">${device}</div>`
+			: '');
 }
 
 function quickGames() {
@@ -175,28 +141,17 @@ function startQuickMatch() {
 }
 
 function renderSession() {
-	const room = isRoom(),
-		guest = isGuest(),
-		available = GAMES.filter(
-			(g) => (!solo() || canSolo(g)) && (mode !== 'group' || groupOk(g)),
-		),
-		featured = ['stack', 'golf']
-			.map((id) => available.find((g) => g.id === id))
-			.filter(Boolean),
-		recent = [...new Set([...store.history].reverse().map((entry) => entry.g))]
-			.map((id) => available.find((g) => g.id === id))
-			.filter((g) => g && !featured.includes(g))
-			.slice(0, 3),
+	const guest = isGuest(),
 		presets = typeof CUP_PRESETS === 'undefined' ? [] : CUP_PRESETS,
-		title = solo()
-			? 'Your solo session'
-			: mode === 'group'
-				? 'The room is ready'
-				: room
-					? 'Two phones. One faceoff.'
-					: 'Your next faceoff';
+		names = solo() ? esc(nameOf(0)) : `${esc(nameOf(0))} vs ${esc(nameOf(1))}`;
 	$('#session').innerHTML =
-		`<div class="session-heading"><h2>${title}</h2>${step === 'home' ? '<button class="text-action" type="button" data-session-setup>Names & options</button>' : ''}</div><div class="session-actions"><button class="session-quick" type="button" data-quick${guest || !quickGames().length ? ' disabled' : ''}><span class="session-action-title">Quick Match <span aria-hidden="true">↗</span></span><small>A game picked for you. Rules before play.</small></button><section class="session-cup" aria-label="Faceoff Cup"><div class="cup-heading"><h3>Faceoff Cup</h3><small>5 games · ${solo() ? 'personal bests' : 'one winner'}</small></div><div class="cup-presets">${presets.map((preset) => `<button type="button" data-cup="${preset.id}" title="${esc(preset.blurb)}"${guest ? ' disabled' : ''}>${esc(preset.name.replace(/ Cup$/, ''))}<span aria-hidden="true">↗</span></button>`).join('')}</div></section></div><button class="session-browse" type="button" data-browse><span>Browse games</span><small>${available.length} games, your choice</small><span aria-hidden="true">→</span></button>${guest ? '<p class="session-note">Your host starts the games and Cups. Browse to read the rules.</p>' : ''}${featured.length ? `<div class="session-discovery"><div class="discovery-heading"><h3>New to the room</h3><span>Tap a game to start</span></div><div class="featured-games">${featured.map((g) => `<button type="button" class="fast-game" data-launch="${g.id}"><span class="fast-game-art" aria-hidden="true">${gameIcon(g.id)}</span><span><small>NEW GAME</small><b>${esc(g.name)}</b><span>${esc(g.blurb)}</span></span><span class="fast-game-arrow" aria-hidden="true">↗</span></button>`).join('')}</div></div>` : ''}${recent.length ? `<div class="recent-games"><h3>Play again</h3><div>${recent.map((g) => `<button type="button" data-launch="${g.id}">${gameIcon(g.id)}${esc(g.name)}<span aria-hidden="true">↗</span></button>`).join('')}</div></div>` : ''}`;
+		(step === 'home'
+			? `<button class="names-chip" type="button" data-session-setup><span>${names}</span><b>Names &amp; options</b></button>`
+			: '') +
+		`<div class="session-actions"><button class="session-quick" type="button" data-quick${guest || !quickGames().length ? ' disabled' : ''}><span class="session-action-title">Quick Match</span><small>A surprise game, rules first</small></button><section class="session-cup" aria-label="Faceoff Cup"><h2>Faceoff Cup <small>5 games, ${solo() ? 'your bests' : 'one winner'}</small></h2><div class="cup-presets">${presets.map((preset) => `<button type="button" data-cup="${preset.id}" title="${esc(preset.blurb)}"${guest ? ' disabled' : ''}>${esc(preset.name.replace(/ Cup$/, ''))}</button>`).join('')}</div></section></div>` +
+		(guest
+			? '<p class="session-note">Your host starts the games and Cups. Tap a game to read its rules.</p>'
+			: '');
 }
 
 function launchGame(g) {
@@ -204,15 +159,6 @@ function launchGame(g) {
 	if (isGuest()) return showGameRules(g);
 	if (mode === 'group') return grStart(g);
 	startMatch(g, undefined, solo());
-}
-
-function renderThree() {
-	$('#modes3').innerHTML =
-		`<h2 class="stepttl">3 + players</h2><p class="stepsub">How are you playing?</p>${MODES3.map(modeCard).join('')}`;
-}
-function renderTwo() {
-	$('#modes2').innerHTML =
-		`<h2 class="stepttl">2 players</h2><p class="stepsub">How are you playing?</p>${MODES2.map(modeCard).join('')}`;
 }
 
 /* Two phones: every match played in this room, and the running win count. Seat 0 is the host. */
@@ -277,63 +223,67 @@ function renderSetup() {
 				: `${store.mode === 'pass' ? 'Pass & play' : 'Split screen'} · ${store.rounds} rounds · Settings ⚙`;
 }
 
-function renderCats() {
-	const n = (id) => gamesIn(id).length;
-	$('#cats').innerHTML = `<div class="grid">${CATS.filter((c) => n(c.id))
-		.map((c) =>
-			card(
-				c,
-				'data-go',
-				c.id,
-				`<span class="count-pill"><b>${n(c.id)}</b> games</span>`,
-				c.icon,
-			),
-		)
-		.join('')}</div>`;
+/* One character per game. Filters narrow the catalogue without leaving the screen. */
+const toon = (g, attr, status, isNew) =>
+	`<button class="toon" type="button" ${attr}="${g.id}" data-tone="${mascotTone(g.id)}"><span class="toon-art">${mascot(g.id)}${isNew ? '<i class="toon-new">New</i>' : ''}</span><span class="toon-plate"><b>${esc(g.name)}</b><small>${g.blurb}</small>${status ? `<span class="best">${status}</span>` : ''}</span></button>`;
+
+function status(g) {
+	if (mode === 'group' || mode === 'online') return '';
+	if (solo()) return bestOf(g) ? `Best ${bestOf(g)}` : '';
+	return store.plays[g.id] ? `Played ${store.plays[g.id]}×` : '';
 }
 
-function renderList() {
-	const c = CATS.find((x) => x.id === catId);
-	const played = (g) =>
-		mode === 'group'
-			? '&nbsp;'
-			: solo()
-				? bestOf(g)
-					? `best <b>${bestOf(g)}</b>`
-					: 'no score yet'
-				: store.plays[g.id] && mode !== 'online'
-					? `played <b>${store.plays[g.id]}</b>×`
-					: 'not played yet';
-	$('#listTtl').dataset.cat = c.id;
-	$('#listTtl').innerHTML = `${gameIcon(c.icon)} ${c.name}`;
-	$('#listSub').textContent = c.blurb;
-	$('#games').dataset.cat = c.id;
-	$('#games').innerHTML = `<div class="grid">${gamesIn(c.id)
-		.map((g) =>
-			card(
-				g,
-				'data-game',
-				'',
-				`<span class="best">${mode === 'online' ? '&nbsp;' : played(g)}</span>`,
-			),
+function renderLibrary() {
+	const available = CATS.flatMap((c) => gamesIn(c.id)),
+		recent = [...new Set([...store.history].reverse().map((entry) => entry.g))]
+			.map((id) => available.find((g) => g.id === id))
+			.filter(Boolean)
+			.slice(0, 9),
+		filters = [
+			{ id: 'all', name: 'All', list: available },
+			...(recent.length
+				? [{ id: 'recent', name: 'Recent', list: recent }]
+				: []),
+			...CATS.map((c) => ({
+				id: c.id,
+				name: c.name,
+				list: gamesIn(c.id),
+			})).filter((f) => f.list.length),
+		],
+		active = filters.find((f) => f.id === catId) || filters[0],
+		isNew = (g) => NEW_GAMES.includes(g.id),
+		list =
+			active.id === 'all'
+				? [
+						...active.list.filter(isNew),
+						...active.list.filter((g) => !isNew(g)),
+					]
+				: active.list;
+	$('#filters').innerHTML = filters
+		.map(
+			(f) =>
+				`<button type="button" data-go="${f.id}" aria-pressed="${f === active}">${esc(f.name)}<small>${f.list.length}</small></button>`,
 		)
-		.join('')}</div>`;
+		.join('');
+	$('#games').innerHTML = list
+		.map((g) => toon(g, 'data-game', status(g), isNew(g)))
+		.join('');
 }
 
 function renderParty() {
-	const played = (g) =>
-		store.plays[g.id]
-			? `played <b>${store.plays[g.id]}</b>×`
-			: 'not played yet';
 	$('#partyList').innerHTML = PARTY_GROUPS.map(
-		(grp) =>
-			`<div data-cat="${grp.id}"><h2 class="stepttl">${grp.name}</h2><p class="stepsub">${grp.sub}</p><div class="grid">${PARTY.filter(
-				grp.pick,
+		(group) =>
+			`<h2 class="stepttl">${group.name}</h2><p class="stepsub">${group.sub}</p><div class="toons">${PARTY.filter(
+				group.pick,
 			)
 				.map((g) =>
-					card(g, 'data-party', '', `<span class="best">${played(g)}</span>`),
+					toon(
+						g,
+						'data-party',
+						store.plays[g.id] ? `Played ${store.plays[g.id]}×` : '',
+					),
 				)
-				.join('')}</div></div>`,
+				.join('')}</div>`,
 	).join('');
 }
 
@@ -442,70 +392,64 @@ $('#room').onclick = async (e) => {
 };
 lobby.onchange = renderHub;
 
-$('#modes').onclick =
-	$('#modes2').onclick =
-	$('#modes3').onclick =
-		(e) => {
-			const pick = e.target.closest('[data-mode], [data-room-setup]');
-			const id = pick?.dataset.mode || pick?.dataset.roomSetup;
-			if (!id) return;
-			lobby.note = '';
-			if (id === 'solo') go('session', { mode: 'solo' });
-			if (id === 'two') go('two');
-			if (id === 'phone') go('session', { mode: 'phone' });
-			if (id === 'online') go(net ? 'session' : 'room', { mode: 'online' });
-			if (id === 'three') go('three');
-			if (id === 'party') go('party', { mode: 'party' });
-			if (id === 'group') go(grp ? 'session' : 'room', { mode: 'group' });
-		};
+$('#modes').onclick = (e) => {
+	const pick = e.target.closest('[data-mode], [data-room-setup]');
+	const id = pick?.dataset.mode || pick?.dataset.roomSetup;
+	if (!id) return;
+	lobby.note = '';
+	if (id === 'solo') go('home', { mode: 'solo' });
+	if (id === 'two' || id === 'phone') go('home', { mode: 'phone' });
+	if (id === 'online') go(net ? 'session' : 'room', { mode: 'online' });
+	if (id === 'three' || id === 'party') go('party', { mode: 'party' });
+	if (id === 'group') go(grp ? 'session' : 'room', { mode: 'group' });
+};
 $('#session').onclick = (e) => {
 	if (e.target.closest('[data-quick]')) return startQuickMatch();
-	if (e.target.closest('[data-browse]')) return go('cats');
 	if (e.target.closest('[data-session-setup]')) return go('session');
 	const preset = e.target.closest('[data-cup]')?.dataset.cup;
 	if (preset && !isGuest()) return startCup(preset, solo());
-	const id = e.target.closest('[data-launch]')?.dataset.launch;
-	if (id) launchGame(GAMES.find((g) => g.id === id));
 };
-$('#cats').onclick = (e) => {
+$('#filters').onclick = (e) => {
 	const id = e.target.closest('[data-go]')?.dataset.go;
-	if (id) go('list', { cat: id });
+	if (!id) return;
+	catId = id;
+	const at = $('#filters').scrollLeft;
+	renderLibrary();
+	$('#filters').scrollLeft = at;
+	$(`#filters [data-go="${id}"]`).focus({ preventScroll: true });
 };
 $('#onbar').onclick = (e) => {
 	if (!e.target.closest('button')) return;
 	if (mode === 'group') {
 		grLeave();
-		go('three');
+		go('party', { mode: 'party' });
 	} else {
 		netLeave();
-		go('two');
+		go('home', { mode: 'phone' });
 	}
 };
 $('#hubBack').onclick = () => {
+	const toParty = () => go('party', { mode: 'party' });
+	const toPair = () => go('home', { mode: 'phone' });
 	if (step === 'room') {
 		if (mode === 'group') {
 			grp ? grLeave() : grCancel();
 			glSet('idle');
-			return go('three');
+			return toParty();
 		}
 		netCancel();
 		lobbySet('idle');
-		return go('two');
+		return toPair();
 	}
-	if (step === 'three') return go('home');
-	if (step === 'two') return go('home');
-	if (step === 'party') return go('three');
-	if (step === 'list') return go('cats');
-	if (step === 'cats') return go('session');
-	if (step === 'session' && grp && !confirm('Leave this room?')) return;
+	if (step === 'session' && (grp || net) && !confirm('Leave this room?'))
+		return;
 	if (step === 'session' && grp) {
 		grLeave();
-		return go('three');
+		return toParty();
 	}
-	if (step === 'session' && net && !confirm('Leave this room?')) return;
 	if (step === 'session' && net) {
 		netLeave();
-		return go('two');
+		return toPair();
 	}
 	go('home');
 };
@@ -519,33 +463,6 @@ $('#partyList').onclick = (e) => {
 	const id = e.target.closest('[data-party]')?.dataset.party;
 	if (id) startParty(id);
 };
-
-/* Cards tilt toward the pointer and a soft spotlight follows it, as on Keystorm's menu. */
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-[$('#games'), $('#cats'), $('#partyList')].forEach((box) =>
-	box.addEventListener('pointermove', (e) => {
-		const c = e.target.closest('.card');
-		if (!c) return;
-		const r = c.getBoundingClientRect();
-		const x = (e.clientX - r.left) / r.width,
-			y = (e.clientY - r.top) / r.height;
-		c.style.setProperty('--mx', `${x * 100}%`);
-		c.style.setProperty('--my', `${y * 100}%`);
-		if (!calm) {
-			c.style.setProperty('--rx', `${(0.5 - y) * 4}deg`);
-			c.style.setProperty('--ry', `${(x - 0.5) * 4}deg`);
-		}
-	}),
-);
-[$('#games'), $('#cats'), $('#partyList')].forEach((box) =>
-	box.addEventListener('pointerout', (e) => {
-		const c = e.target.closest('.card');
-		if (c && !c.contains(e.relatedTarget)) {
-			c.style.setProperty('--rx', '0deg');
-			c.style.setProperty('--ry', '0deg');
-		}
-	}),
-);
 
 [0, 1].forEach((p) => {
 	$(`#n${p}`).oninput = (e) => {
@@ -593,7 +510,7 @@ function showGameRules(g) {
 		/* a game whose intro needs a live config: the blurb will do */
 	}
 	const dlg = $('#rules');
-	dlg.innerHTML = `<div class="hero">${gameIcon(g.id)}</div><h3>${g.name}</h3><p>${g.blurb}</p><p class="how">${how}</p><p class="how">${g.lowerIsBetter ? 'Lowest score wins the round.' : 'Highest score wins the round.'}</p><button class="btn" type="button">Got it</button>`;
+	dlg.innerHTML = `<div class="hero">${mascot(g.id)}</div><h3>${g.name}</h3><p>${g.blurb}</p><p class="how">${how}</p><p class="how">${g.lowerIsBetter ? 'Lowest score wins the round.' : 'Highest score wins the round.'}</p><button class="btn" type="button">Got it</button>`;
 	$('button', dlg).onclick = () => dlg.close();
 	dlg.showModal();
 }

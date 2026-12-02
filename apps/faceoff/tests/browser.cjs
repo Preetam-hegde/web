@@ -238,10 +238,66 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 				if (game.id === 'sync') {
 					await advance(15000);
 				} else if (game.id === 'roulette') {
-					for (let i = 0; i < 12; i++) await advance(300);
-					await page.evaluate(() =>
-						$('[data-a="done"]', pane(m.cfg.who)).click(),
-					);
+					const mine = (a) =>
+						page.evaluate(
+							(a) => $(`[data-a="${a}"]`, stageOf(m.cfg.who)).click(),
+							a,
+						);
+					const quote = () =>
+						page.evaluate(() => $('.quote', stageOf(m.cfg.who)).textContent);
+					await mine('mode:deep');
+					assert.equal(await page.evaluate(() => store.todMode), 'deep');
+					if (mode === 'split') {
+						await mine('truth');
+						const first = await quote();
+						await mine('swap');
+						assert.notEqual(await quote(), first);
+					} else {
+						await mine('spin');
+						for (let i = 0; i < 13; i++) await advance(300);
+					}
+					await mine('done');
+				} else if (game.id === 'pig') {
+					for (let k = 0; k < 200 && !(await state()).final; k++) {
+						await page.evaluate(() => {
+							const stages = m.pass
+								? [$('.pane.on .stage')]
+								: [stageOf(0), stageOf(1)];
+							for (const st of stages) {
+								const bank = $('[data-i="bank"]:not(:disabled)', st);
+								if (bank) bank.click();
+								else if ($('[data-i="roll"]', st))
+									$('[data-i="roll"]', st).click();
+								else if (!m.final) $('button:not(.sq)', st)?.click();
+							}
+						});
+						await advance(300);
+					}
+				} else if (game.id === 'reversi' || game.id === 'five') {
+					for (let k = 0; k < 120 && !(await state()).final; k++) {
+						await page.evaluate(() => {
+							const stages = m.pass
+								? [$('.pane.on .stage')]
+								: [stageOf(0), stageOf(1)];
+							for (const st of stages) {
+								if (!$('.grid', st)) $('button', st)?.click();
+								else if (!/is up/.test($('.dhead', st).textContent))
+									(
+										$('.hint-sq', st) ||
+										$$('.five .sq', st).find((b) => !b.innerHTML)
+									)?.click();
+							}
+						});
+						await advance(300);
+					}
+				} else if (game.id === 'tug') {
+					await advance(1600);
+					await page.evaluate(() => {
+						for (let k = 0; k < 12; k++)
+							stageOf(0).dispatchEvent(new PointerEvent('pointerdown'));
+					});
+					await advance(3000);
+					assert((await state()).final, 'a clear lead ends the tug');
 				} else if (game.id === 'hangman') {
 					if (mode !== 'solo')
 						for (let k = 0; k < 4; k++)

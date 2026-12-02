@@ -62,9 +62,9 @@
 				time = $('.arcade-time', stage);
 			let ui;
 			const draw = (g) => {
-				g.fillStyle = '#181d21';
+				g.fillStyle = '#17165f';
 				g.fillRect(0, 0, 600, 420);
-				g.strokeStyle = '#2c343a';
+				g.strokeStyle = '#4a4ad0';
 				g.lineWidth = 1;
 				for (let i = 0; i < 13; i++) {
 					g.beginPath();
@@ -73,7 +73,7 @@
 					g.stroke();
 				}
 				tower.forEach((block, i) => {
-					g.fillStyle = i ? color : '#6d787f';
+					g.fillStyle = i ? color : '#b9ffe9';
 					g.fillRect(block.x * 600, 364 - i * 25, block.width * 600, 22);
 					g.fillStyle = '#ffffff29';
 					g.fillRect(block.x * 600, 364 - i * 25, block.width * 600, 3);
@@ -86,7 +86,7 @@
 						tower.length - 1,
 					),
 					y = 364 - tower.length * 25;
-				g.fillStyle = '#ece7dc';
+				g.fillStyle = '#dfdffd';
 				g.fillRect(x * 600, y, top.width * 600, 22);
 				g.strokeStyle = '#ece7dc66';
 				g.setLineDash([4, 6]);
@@ -200,9 +200,9 @@
 					R.BALL_RADIUS,
 					(4 * cfg.width) / g.canvas.clientWidth,
 				);
-				g.fillStyle = '#23392f';
+				g.fillStyle = '#12855f';
 				g.fillRect(0, 0, cfg.width, cfg.height);
-				g.strokeStyle = '#ffffff0b';
+				g.strokeStyle = '#ffffff14';
 				g.lineWidth = 2;
 				for (let y = 40; y < cfg.height; y += 40) {
 					g.beginPath();
@@ -210,22 +210,22 @@
 					g.lineTo(cfg.width, y);
 					g.stroke();
 				}
-				g.strokeStyle = '#a7b5a15c';
+				g.strokeStyle = '#ffffff80';
 				g.lineWidth = 12;
 				g.strokeRect(6, 6, cfg.width - 12, cfg.height - 12);
 				cfg.obstacles.forEach((o) => {
-					g.fillStyle = '#111d18';
+					g.fillStyle = '#0a4f39';
 					g.fillRect(o.x + 5, o.y + 7, o.w, o.h);
-					g.fillStyle = '#b8ab8f';
+					g.fillStyle = '#e0a800';
 					g.fillRect(o.x, o.y, o.w, o.h);
-					g.fillStyle = '#e0d4ba';
+					g.fillStyle = '#ffd22e';
 					g.fillRect(o.x, o.y, o.w, 6);
 				});
-				g.fillStyle = '#101c16';
+				g.fillStyle = '#0a4f39';
 				g.beginPath();
 				g.arc(cfg.hole.x, cfg.hole.y, 23, 0, Math.PI * 2);
 				g.fill();
-				g.strokeStyle = '#d8d5bb';
+				g.strokeStyle = '#ffffff';
 				g.lineWidth = 3;
 				g.beginPath();
 				g.moveTo(cfg.hole.x, cfg.hole.y - 3);
@@ -252,11 +252,11 @@
 					g.stroke();
 					g.setLineDash([]);
 				}
-				g.fillStyle = '#101c1655';
+				g.fillStyle = '#0a4f3966';
 				g.beginPath();
 				g.arc(ball.x + 5, ball.y + 7, ballRadius + 2, 0, Math.PI * 2);
 				g.fill();
-				g.fillStyle = '#f2ede2';
+				g.fillStyle = '#eaeafe';
 				g.beginPath();
 				g.arc(ball.x, ball.y, ballRadius, 0, Math.PI * 2);
 				g.fill();

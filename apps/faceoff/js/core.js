@@ -175,7 +175,7 @@ function head(p) {
 }
 
 const introHtml = () =>
-	`<div class="hero">${gameIcon(m.game.id)}</div><div class="gtitle">${m.game.name}</div><div class="lbl">${m.game.intro(m.cfg)}</div>`;
+	`<div class="hero">${mascot(m.game.id)}</div><div class="gtitle">${m.game.name}</div><div class="lbl">${m.game.intro(m.cfg)}</div>`;
 
 function startMatch(game, rounds = store.rounds, solo = false, cupId = null) {
 	if (!cupId) cancelCup();

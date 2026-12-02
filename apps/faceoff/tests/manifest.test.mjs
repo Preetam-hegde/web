@@ -111,6 +111,7 @@ test('the shared manifest preserves dependency order and lists every local shell
 		'css/cup.css',
 		'css/lobby.css',
 		'css/responsive.css',
+		'css/skin.css',
 	]);
 });
 

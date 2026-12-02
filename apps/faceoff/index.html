@@ -6,7 +6,7 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
 		/>
-		<meta name="theme-color" content="#050409" />
+		<meta name="theme-color" content="#2b2bbd" />
 		<title>Faceoff — Two Players, One Phone</title>
 		<meta
 			name="description"
@@ -15,10 +15,10 @@
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+			href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
 			rel="stylesheet"
 		/>
-		<link rel="stylesheet" href="styles.css?v=30" />
+		<link rel="stylesheet" href="styles.css?v=32" />
 		<link rel="icon" type="image/svg+xml" href="../../v1/favicon.svg" />
 		<script
 			data-goatcounter="https://ptwo.goatcounter.com/count"
@@ -30,46 +30,23 @@
 		<main id="hub" class="screen" data-step="home">
 			<header class="topbar">
 				<div class="lead">
-					<span class="brand" id="brand">faceoff</span
-					><button type="button" class="backbtn" id="hubBack" hidden>
-						← Back
+					<h1 class="brand" id="brand">faceoff</h1>
+					<button type="button" class="backbtn" id="hubBack" hidden>
+						Back
 					</button>
 				</div>
 				<nav aria-label="Primary">
-					<button type="button" id="settingsBtn">Settings</button
-					><button type="button" id="statsBtn">History</button
-					><a href="../../index.html">Portfolio ↗</a>
+					<button type="button" id="statsBtn">History</button>
+					<button type="button" id="settingsBtn">Settings</button>
+					<a href="../../index.html">Portfolio</a>
 				</nav>
 			</header>
 
-			<div class="step home-intro" data-for="home">
-				<span class="eyebrow">Your pocket game room</span>
-				<h1 class="logo" aria-label="Faceoff">
-					<span style="--i: 0">F</span><span style="--i: 1">A</span
-					><span style="--i: 2">C</span><span style="--i: 3">E</span
-					><span style="--i: 4">O</span><span style="--i: 5">F</span
-					><span style="--i: 6">F</span>
-				</h1>
-				<p class="tag">A quick game. A five-game Cup. Your call.</p>
-			</div>
-
 			<section
 				class="step modes"
-				data-for="home"
+				data-for="home party"
 				id="modes"
 				aria-label="How do you want to play"
-			></section>
-			<section
-				class="step modes"
-				data-for="two"
-				id="modes2"
-				aria-label="Two players"
-			></section>
-			<section
-				class="step modes"
-				data-for="three"
-				id="modes3"
-				aria-label="3 or more players"
 			></section>
 			<section
 				class="step room"
@@ -81,7 +58,7 @@
 
 			<section
 				class="step setup"
-				data-for="session cats list"
+				data-for="session"
 				id="setup"
 				aria-label="Players and options"
 			>
@@ -118,21 +95,14 @@
 
 			<section
 				class="step session"
-				data-for="home session cats"
+				data-for="home session"
 				id="session"
 				aria-label="Start a game or Cup"
 			></section>
 
-			<section
-				class="step"
-				data-for="cats"
-				id="cats"
-				aria-label="Categories"
-			></section>
-			<section class="step" data-for="list" aria-label="Games">
-				<h2 class="stepttl" id="listTtl"></h2>
-				<p class="stepsub" id="listSub"></p>
-				<div id="games"></div>
+			<section class="step library" data-for="home session" aria-label="Games">
+				<div id="filters" role="group" aria-label="Kinds of game"></div>
+				<div id="games" class="toons"></div>
 			</section>
 			<section
 				class="step"
@@ -141,9 +111,6 @@
 				aria-label="Party games"
 			></section>
 
-			<p class="hint step" data-for="list">
-				Pick a game to start · you can quit any match from the pill at the top
-			</p>
 			<div class="menu-watermark">
 				Faceoff · Built by <strong>Preetam Ptwo</strong>
 			</div>
@@ -325,7 +292,7 @@
 			</section>
 		</main>
 
-		<script src="js/manifest.js?v=30"></script>
-		<script src="js/boot.js?v=30"></script>
+		<script src="js/manifest.js?v=32"></script>
+		<script src="js/boot.js?v=32"></script>
 	</body>
 </html>

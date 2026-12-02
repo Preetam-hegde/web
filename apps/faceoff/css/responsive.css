@@ -261,7 +261,7 @@
 	padding: 22px;
 	border: 1px solid var(--line);
 	border-radius: 22px;
-	background: #0d0b1a;
+	background: #1d1d7b;
 	color: var(--ink);
 	text-align: center;
 }
@@ -297,52 +297,14 @@ body[data-mode='online'] .mid {
 body[data-mode='online'] #match {
 	height: 100dvh;
 }
-
 @media (min-width: 800px) {
-	#hub[data-step='home'] .modes {
-		grid-template-columns: repeat(3, 1fr);
-	}
 	.lobby-heading {
 		grid-column: 1 / -1;
 	}
-	#hub[data-step='home'] .mode {
-		min-height: 208px;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		align-content: start;
-		gap: 14px;
-		padding: 24px;
-	}
-	#hub[data-step='home'] .mode-icon {
-		width: 52px;
-		height: 52px;
-	}
-	#hub[data-step='home'] .mode-content {
-		flex: 1 0 100%;
-		order: 2;
-	}
-	#hub[data-step='home'] .mode-arrow {
-		margin-left: auto;
-	}
-	#cats .grid {
-		grid-template-columns: repeat(3, 1fr);
-	}
 }
 @media (max-width: 380px) {
-	.mode {
-		padding: 17px;
-		gap: 12px;
-	}
-	.mode-icon {
-		width: 45px;
-		height: 45px;
-		border-radius: 14px;
-	}
 	body[data-big='1'] .mode b {
 		font-size: 1.2rem;
-	}
-	.mode-count {
-		font-size: 8px;
 	}
 }
 @media (max-height: 700px) and (max-aspect-ratio: 11/10) {
@@ -368,16 +330,11 @@ body[data-mode='online'] #match {
 	*::after {
 		scroll-behavior: auto !important;
 	}
-	.mode,
-	.card,
 	.btn,
 	.choice,
-	.phead,
-	.mode-arrow,
-	.card-arrow {
+	.phead {
 		transition: none !important;
 	}
-	.mode:active,
 	.btn:active,
 	.choice:active {
 		transform: none;

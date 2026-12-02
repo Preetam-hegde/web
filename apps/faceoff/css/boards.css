@@ -6,7 +6,7 @@
 	padding: 2px 0;
 	font-size: 12px;
 	line-height: 1.4;
-	color: #a5aaa7;
+	color: #aaaaf3;
 }
 .stage:has(> :is(.ttt, .memgrid, .c4, .dab)) > .dhead b {
 	font-family: var(--sans);
@@ -16,15 +16,15 @@
 	width: min(100%, 286px, calc(100cqh - 46px));
 	gap: 1px;
 	padding: 7px;
-	border: 1px solid #303537;
+	border: 1px solid #2828ac;
 	border-radius: 10px;
-	background: #303537;
+	background: #2828ac;
 }
 .ttt .cell {
 	min-width: 0;
 	border: 0;
 	border-radius: 3px;
-	background: #15191b;
+	background: #1f1f83;
 	transition:
 		background 100ms,
 		transform 100ms;
@@ -35,11 +35,11 @@
 	stroke-width: 2.2;
 }
 .ttt .cell:empty:active {
-	background: #242a2d;
+	background: #24249b;
 	transform: scale(0.97);
 }
 .ttt .cell.win {
-	background: color-mix(in srgb, var(--c) 15%, #15191b);
+	background: color-mix(in srgb, var(--c) 15%, #1f1f83);
 	outline: 1px solid var(--c);
 	outline-offset: -1px;
 }
@@ -50,10 +50,10 @@
 .memgrid .mem {
 	position: relative;
 	min-width: 0;
-	border: 1px solid #3a4042;
+	border: 1px solid #2c2cbb;
 	border-radius: 8px;
-	background: #1c2123;
-	box-shadow: inset 0 -3px 0 #111517;
+	background: #21218e;
+	box-shadow: inset 0 -3px 0 #1d1d7d;
 	transition:
 		background 120ms,
 		border-color 120ms;
@@ -62,17 +62,17 @@
 	content: '';
 	width: 18%;
 	aspect-ratio: 1;
-	border: 1px solid #737c7b;
+	border: 1px solid #8080ed;
 	transform: rotate(45deg);
 }
 .memgrid .mem.up {
-	border-color: #666e6d;
-	background: #292f31;
+	border-color: #7474eb;
+	background: #2626a2;
 	box-shadow: none;
 }
 .memgrid .mem.got {
-	border-color: #343b3d;
-	background: #121719;
+	border-color: #2a2ab3;
+	background: #1e1e7f;
 	opacity: 0.55;
 }
 .memgrid .mem svg {
@@ -83,10 +83,10 @@
 	width: min(100%, 342px, calc((100cqh - 48px) * 7 / 6));
 	gap: 5px;
 	padding: 10px;
-	border: 1px solid #424a4d;
+	border: 1px solid #2f2fca;
 	border-bottom-width: 3px;
 	border-radius: 10px;
-	background: #242c2f;
+	background: #25259d;
 	box-shadow: none;
 }
 .c4 .col {
@@ -95,9 +95,9 @@
 	border-radius: 4px;
 }
 .c4 .disc {
-	border: 1px solid #0c1012;
-	background: #101517;
-	box-shadow: inset 0 2px 1px #090c0d;
+	border: 1px solid #1c1c75;
+	background: #1d1d7c;
+	box-shadow: inset 0 2px 1px #1a1a6f;
 }
 .c4 .disc.p0 {
 	background: var(--p0);
@@ -106,32 +106,32 @@
 	background: var(--p1);
 }
 .c4 .disc:is(.p0, .p1) {
-	border-color: #111719;
+	border-color: #1e1e7e;
 	box-shadow: inset 0 -3px 0 #0003;
 }
 .c4 .disc.win {
-	outline: 2px solid #f0ede4;
+	outline: 2px solid #eaeafe;
 	outline-offset: -5px;
 }
 .dab {
 	--d: 16px;
 	width: min(100%, 304px, calc(100cqh - 42px));
 	padding: 5px;
-	border: 1px solid #343c3e;
+	border: 1px solid #2a2ab4;
 	border-radius: 9px;
-	background: #151b1d;
+	background: #1f1f84;
 }
 .dab .pt {
 	z-index: 1;
 	width: 6px;
 	height: 6px;
-	background: #d3d8d4;
+	background: #c4c4fc;
 	box-shadow: none;
 	pointer-events: none;
 }
 .dab .edge::before {
 	border-radius: 2px;
-	background: #384245;
+	background: #2c2cbc;
 }
 .dab .edge.h::before {
 	left: 0;
@@ -158,7 +158,7 @@
 	font: 500 13px var(--sans);
 }
 .dab .box.own {
-	background: color-mix(in srgb, var(--c) 18%, #151b1d);
+	background: color-mix(in srgb, var(--c) 18%, #1f1f84);
 }
 
 /* A keypad beside its question keeps twelve useful keys in a short pane. */
@@ -178,7 +178,7 @@
 	align-self: end;
 	font-size: 12px;
 	line-height: 1.5;
-	color: #a5aaa7;
+	color: #aaaaf3;
 }
 .stage:has(> .pad) > .sum {
 	grid-column: 1;
@@ -192,7 +192,7 @@
 	grid-row: 3;
 	align-self: start;
 	padding-bottom: 8px;
-	border-bottom: 1px solid #3b4446;
+	border-bottom: 1px solid #2d2dbf;
 	color: var(--c);
 	font: 500 28px / 1.2 var(--mono);
 }
@@ -217,40 +217,40 @@
 	min-width: 0;
 	min-height: 40px;
 	padding: 0;
-	border: 1px solid #40494b;
+	border: 1px solid #2f2fc7;
 	border-bottom-width: 2px;
 	border-radius: 7px;
-	background: #252c2f;
+	background: #25259e;
 	font: 500 20px / 1 var(--sans);
-	color: #f0ede5;
+	color: #ebebfe;
 }
 .pad button:nth-last-child(3) {
-	color: #aab3af;
-	background: #1c2224;
+	color: #b0b0f4;
+	background: #21218f;
 }
 .pad button:last-child {
-	border-color: color-mix(in srgb, var(--c) 45%, #40494b);
-	background: color-mix(in srgb, var(--c) 16%, #202729);
+	border-color: color-mix(in srgb, var(--c) 45%, #2f2fc7);
+	background: color-mix(in srgb, var(--c) 16%, #232395);
 	color: var(--c);
 }
 .pad button:active {
 	border-color: var(--c);
-	background: #374145;
+	background: #2c2cbb;
 	transform: translateY(1px);
 }
 .simon {
 	width: min(100%, 272px, calc(100cqh - 55px));
 	gap: 7px;
 	padding: 7px;
-	border: 1px solid #3a4244;
+	border: 1px solid #2c2cbd;
 	border-radius: 12px;
-	background: #101618;
+	background: #1d1d7d;
 }
 .simon button {
-	border: 1px solid color-mix(in srgb, var(--k) 55%, #263033);
+	border: 1px solid color-mix(in srgb, var(--k) 55%, #2626a1);
 	border-bottom-width: 3px;
 	border-radius: 7px;
-	background: color-mix(in srgb, var(--k) 25%, #141a1c);
+	background: color-mix(in srgb, var(--k) 25%, #1f1f83);
 	box-shadow: none;
 	transition:
 		background 80ms,
@@ -271,23 +271,23 @@
 .rush button {
 	min-width: 0;
 	min-height: 0;
-	border: 1px solid #414b4e;
+	border: 1px solid #2f2fca;
 	border-bottom-width: 2px;
 	border-radius: 6px;
-	background: #242d30;
-	color: #f0ede5;
+	background: #25259e;
+	color: #ebebfe;
 	font: 500 clamp(17px, 5vw, 24px) / 1 var(--sans);
 	font-variant-numeric: tabular-nums;
 }
 .rush button.got {
-	border-color: #1e272a;
-	background: #151d20;
-	color: #5c696c;
+	border-color: #232395;
+	background: #202087;
+	color: #6e6eea;
 	opacity: 1;
 }
 .rush button.bad {
 	border-color: var(--lose);
-	background: color-mix(in srgb, var(--lose) 20%, #242d30);
+	background: color-mix(in srgb, var(--lose) 20%, #25259e);
 }
 
 /* Hangman gives the secret word the clearest hierarchy, above the phone keyboard. */
@@ -314,15 +314,15 @@
 	display: grid;
 	place-items: center;
 	padding: 2px 0;
-	border: 1px solid #3b4748;
-	border-bottom: 2px solid #7d8988;
+	border: 1px solid #2d2dc1;
+	border-bottom: 2px solid #8a8aee;
 	border-radius: 4px;
-	background: #1a2225;
+	background: #21218e;
 	color: transparent;
 }
 .hangman .letter.revealed {
 	border-color: var(--c);
-	color: #f0ede5;
+	color: #ebebfe;
 }
 .stage.hangman .used {
 	min-height: 28px;
@@ -334,26 +334,26 @@
 	place-items: center;
 	min-width: 24px;
 	padding: 3px 5px;
-	border: 1px solid #3b4748;
+	border: 1px solid #2d2dc1;
 	border-radius: 4px;
 	font: 500 13px var(--mono);
 }
 .stage.hangman .used .g {
-	border-color: color-mix(in srgb, var(--c) 35%, #3b4748);
-	background: color-mix(in srgb, var(--c) 12%, #161d20);
+	border-color: color-mix(in srgb, var(--c) 35%, #2d2dc1);
+	background: color-mix(in srgb, var(--c) 12%, #202087);
 	color: var(--c);
 }
 .stage.hangman .used .x {
-	background: #1a2225;
-	color: #a1aaa6;
+	background: #21218e;
+	color: #a8a8f3;
 }
 .stage.hangman .typein {
 	width: min(100%, 360px);
 	min-height: 50px;
 	padding: 12px;
-	border: 1px solid #596365;
+	border: 1px solid #6a6aea;
 	border-radius: 7px;
-	background: #1a2225;
+	background: #21218e;
 	font: 500 22px var(--mono);
 	letter-spacing: 0.08em;
 }
@@ -386,14 +386,14 @@
 	.memgrid .mem:not(.up):hover,
 	.pad button:hover,
 	.rush button:not(.got):hover {
-		border-color: #7b8788;
-		background: #303a3d;
+		border-color: #8888ee;
+		background: #2929b0;
 	}
 	.c4 .col:hover .disc:not(.p0):not(.p1) {
-		border-color: #637375;
+		border-color: #7575eb;
 	}
 	.dab .edge:not(.on):hover::before {
-		background: #8b9998;
+		background: #9797f0;
 	}
 }
 @media (max-height: 700px) and (max-aspect-ratio: 11/10) {
@@ -435,5 +435,160 @@
 	.simon button.lit,
 	.ttt .cell:empty:active {
 		transform: none;
+	}
+}
+
+/* Square grids (Reversi, Five in a Row) fill whatever the pane leaves under the status line. */
+.stage:has(> :is(.grid, .matches)) {
+	container-type: size;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(var(--n), 1fr);
+	grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+	gap: 2px;
+	width: min(100%, 340px, calc(100cqh - 44px));
+	aspect-ratio: 1;
+	padding: 5px;
+	border-radius: 10px;
+	background: #2828ac;
+	touch-action: manipulation;
+}
+.grid .sq {
+	display: grid;
+	place-items: center;
+	min-width: 0;
+	min-height: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 3px;
+	background: #1f1f83;
+}
+.grid.rev .sq {
+	background: #21218c;
+}
+.grid .sq.hint-sq {
+	box-shadow: inset 0 0 0 1px var(--c);
+}
+.grid .sq.win {
+	background: #2c2cbe;
+}
+.grid .disc {
+	width: 74%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+}
+.grid .disc.p0 {
+	background: var(--p0);
+}
+.grid .disc.p1 {
+	background: var(--p1);
+}
+.matches {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 7px;
+	max-width: 260px;
+}
+.matches i {
+	position: relative;
+	width: 4px;
+	height: min(34px, 12cqh);
+	border-radius: 2px;
+	background: #c9b58a;
+}
+.matches i::before {
+	content: '';
+	position: absolute;
+	top: -3px;
+	left: -2px;
+	width: 8px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--c);
+}
+.die {
+	font-size: 64px;
+	line-height: 1;
+}
+.tug {
+	position: relative;
+	flex: 1;
+	width: 6px;
+	min-height: 80px;
+	max-height: 260px;
+	border-radius: 3px;
+	background: #2d2dc0;
+	pointer-events: none;
+}
+.tug .knot {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: var(--c);
+	transform: translate(-50%, -50%);
+	transition: top 80ms;
+}
+
+/* Truth or Dare mood picker */
+.todmodes {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 6px;
+	max-width: 340px;
+}
+.todmode {
+	padding: 7px 11px;
+	border: 1px solid #2c2cbb;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--mute);
+	font: 500 12px var(--sans);
+}
+.todmode[aria-pressed='true'] {
+	border-color: var(--c);
+	color: var(--ink);
+	background: #21218e;
+}
+/* Short split panes: mood, choice and swap must all fit without scrolling. */
+.stage.tod {
+	gap: 7px;
+}
+.stage.tod .btns {
+	flex-wrap: nowrap;
+	width: min(100%, 320px);
+}
+.pane .stage.tod .btn {
+	flex: 1;
+	min-width: 0;
+	min-height: 40px;
+	margin: 0;
+	padding: 8px 12px;
+	font-size: 15px;
+}
+.pane .stage.tod > .btn {
+	flex: none;
+}
+.stage.tod .chipbtn {
+	margin: 0;
+	padding: 4px 10px;
+}
+.stage.tod .res {
+	font-size: 28px;
+	line-height: 1;
+}
+.stage.tod .quote {
+	font-size: 16px;
+	line-height: 1.35;
+}
+@media (max-height: 620px) {
+	.stage.tod .todmode {
+		padding: 4px 8px;
+		font-size: 11px;
 	}
 }

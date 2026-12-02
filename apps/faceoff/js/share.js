@@ -34,9 +34,9 @@ async function renderCard() {
 			getComputedStyle(document.documentElement).getPropertyValue('--sans') ||
 			'system-ui',
 		mono = "'JetBrains Mono', ui-monospace, monospace";
-	const P = ['#ed9778', '#8bc9bc'];
+	const P = ['#ff8a3d', '#2ee6c5'];
 
-	g.fillStyle = '#0d0e10';
+	g.fillStyle = '#2b2bbd';
 	g.fillRect(0, 0, W, H);
 
 	g.textBaseline = 'alphabetic';
@@ -44,12 +44,12 @@ async function renderCard() {
 	const wFace = g.measureText('face').width,
 		wOff = g.measureText('off').width;
 	g.textAlign = 'left';
-	g.fillStyle = '#edeae4';
+	g.fillStyle = '#ffffff';
 	g.fillText('face', (W - wFace - wOff) / 2, 220);
 	g.fillText('off', (W - wFace - wOff) / 2 + wFace, 220);
 
 	g.textAlign = 'center';
-	g.fillStyle = '#93969b';
+	g.fillStyle = '#c9ccff';
 	g.font = `500 52px ${sans}`;
 	g.fillText(`${game.icon} ${game.name}`, W / 2, 350);
 	g.font = `400 40px ${sans}`;
@@ -63,9 +63,9 @@ async function renderCard() {
 	g.font = `700 ${size}px ${sans}`;
 	while (g.measureText(heading).width > W - 140 && size > 50)
 		g.font = `700 ${(size -= 6)}px ${sans}`;
-	g.fillStyle = champ < 0 ? '#edeae4' : P[champ];
+	g.fillStyle = champ < 0 ? '#ffffff' : P[champ];
 	g.fillText(heading, W / 2, 890);
-	g.fillStyle = '#93969b';
+	g.fillStyle = '#c9ccff';
 	g.font = `500 56px ${sans}`;
 	g.fillText(
 		coop ? coop.sub : champ < 0 ? 'Nobody blinked' : 'wins the match',
@@ -79,7 +79,7 @@ async function renderCard() {
 		g.font = `700 ${ns}px ${sans}`;
 		while (g.measureText(pair).width > W - 160 && ns > 30)
 			g.font = `700 ${(ns -= 4)}px ${sans}`;
-		g.fillStyle = '#edeae4';
+		g.fillStyle = '#ffffff';
 		g.fillText(pair, W / 2, 1280);
 	} else {
 		[0, 1].forEach((p) => {
@@ -91,10 +91,10 @@ async function renderCard() {
 			g.font = `500 ${ns}px ${sans}`;
 			while (g.measureText(names[p]).width > 440 && ns > 28)
 				g.font = `500 ${(ns -= 3)}px ${sans}`;
-			g.fillStyle = '#edeae4';
+			g.fillStyle = '#ffffff';
 			g.fillText(names[p], x, 1370);
 		});
-		g.fillStyle = '#61666c';
+		g.fillStyle = '#7171eb';
 		g.font = `700 160px ${mono}`;
 		g.fillText('–', W / 2, 1270);
 	}
@@ -106,20 +106,20 @@ async function renderCard() {
 		const top = 1470;
 		g.setLineDash([16, 12]);
 		g.lineWidth = 4;
-		g.strokeStyle = '#e49b94';
+		g.strokeStyle = '#ff9bb0';
 		g.beginPath();
 		g.roundRect(100, top, W - 200, boxH, 36);
 		g.stroke();
 		g.setLineDash([]);
-		g.fillStyle = '#e49b94';
+		g.fillStyle = '#ff9bb0';
 		g.font = `700 38px ${sans}`;
 		g.fillText('LOSER’S DARE', W / 2, top + 72);
-		g.fillStyle = '#edeae4';
+		g.fillStyle = '#ffffff';
 		g.font = `500 46px ${sans}`;
 		lines.forEach((l, i) => g.fillText(l, W / 2, top + 142 + i * 62));
 	}
 
-	g.fillStyle = '#93969b';
+	g.fillStyle = '#c9ccff';
 	g.font = `500 38px ${sans}`;
 	g.fillText('preetamhegde.in/apps/faceoff', W / 2, 1850);
 	return new Promise((resolve) => cv.toBlob(resolve, 'image/png'));

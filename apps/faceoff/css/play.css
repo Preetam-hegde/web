@@ -14,7 +14,7 @@
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;
-	background: #101214;
+	background: #1b1a80;
 }
 #pane0 {
 	--c: var(--p0);
@@ -189,8 +189,8 @@ hr {
 	padding: 13px 24px;
 	border: 0;
 	border-radius: 7px;
-	background: #e7e3d9;
-	color: #111316;
+	background: #ffd22e;
+	color: #14104a;
 	font-size: 14px;
 	font-weight: 600;
 
@@ -333,7 +333,7 @@ hr {
 	padding: 14px 12px;
 	border: 2px solid var(--line);
 	border-radius: 8px;
-	background: #1a1d20;
+	background: #20208a;
 	font-size: 20px;
 	font-weight: 400;
 	touch-action: manipulation;
@@ -341,7 +341,7 @@ hr {
 .choice:active {
 	border-color: var(--c);
 
-	background: #2a2e32;
+	background: #2626a4;
 }
 
 /* phone-keyboard input, used by Hangman Duel */
@@ -354,7 +354,7 @@ hr {
 	padding: 14px 16px;
 	border: 2px solid var(--line);
 	border-radius: 7px;
-	background: #15181b;
+	background: #1f1f83;
 	color: var(--ink);
 	font: 700 24px var(--mono);
 	text-align: center;
@@ -407,7 +407,7 @@ hr {
 	justify-content: center;
 	gap: 10px;
 
-	background: #1a1d20;
+	background: #20208a;
 	border-radius: 8px;
 	font-weight: 400;
 }
@@ -488,7 +488,7 @@ hr {
 	background: #16813f;
 }
 .stage.dark {
-	background: #05040b;
+	background: #19196a;
 }
 .readout {
 	font: 700 clamp(40px, min(14vw, 11vh), 84px) / 1 var(--mono);

@@ -2,6 +2,13 @@
 
 /* ── game icons: Lucide line icons (ISC, https://lucide.dev), drawn in currentColor ── */
 const GAME_ICONS = {
+	reversi:
+		'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+	five: '<path d="M4 20 20 4"/><circle cx="4" cy="20" r="2"/><circle cx="8" cy="16" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="20" cy="4" r="2"/>',
+	nim: '<path d="M7 21V9M12 21V9M17 21V9"/><circle cx="7" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="6" r="2"/>',
+	pig: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="16" r="1"/>',
+	penalty: '<path d="M3 20V5h18v15"/><circle cx="12" cy="16" r="3"/>',
+	tug: '<path d="M2 12h20M6 8l-4 4 4 4M18 8l4 4-4 4"/><circle cx="12" cy="12" r="2.5"/>',
 	cup: '<path d="M8 3h8v5a4 4 0 0 1-8 0z"/><path d="M8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v6M8 21h8M9 18h6"/>',
 	stack: '<path d="M5 19h14v3H5zM7 13h12v4H7zM5 7h10v4H5zM9 1h8v4H9z"/>',
 	golf: '<path d="M15 16V3l6 3-6 3M15 16c4 0 7 1 7 3s-3 3-7 3-7-1-7-3"/><circle cx="4" cy="17" r="2"/>',

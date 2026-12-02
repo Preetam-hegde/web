@@ -1,6 +1,6 @@
 # Faceoff
 
-39 solo/duel games and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
+45 solo/duel games and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
 
 ## Run and check
 
@@ -15,7 +15,7 @@ npm run check            # unit tests + browser tests
 npm run format:check
 ```
 
-The lobby offers Quick Match, Faceoff Cup and Browse without walking through categories first. It remembers solo/one-phone play; joining another phone always remains explicit. Quick Match avoids its previous pick and respects room eligibility and sound requirements.
+The lobby shows every game as a character under the player switch, with category filters, Quick Match and Faceoff Cup on the same screen. It remembers solo/one-phone play; joining another phone always remains explicit. Quick Match avoids its previous pick and respects room eligibility and sound requirements.
 
 Faceoff Cup selects five distinct games from Mixed, Reflex or Precision presets. Each game is one round: a win earns 3 points, shared first earns 1 each, and failed attempts earn 0. The host advances room Cups. Solo Cups count personal bests across five games and update the usual per-game records. Cup completion writes one history entry; quitting does not write an unfinished Cup. Shared-phone party cards keep their separate social flow.
 
@@ -27,24 +27,25 @@ For manual play, serve the repository root with `python3 -m http.server 4173` an
 
 ## Where changes belong
 
-| File | Responsibility |
-| --- | --- |
-| `js/registry.js` | Game contract, unique IDs, categories and solo/room eligibility |
-| `js/manifest.js` | Ordered script paths, stylesheet paths and release version |
-| `js/boot.js` | Ordered loading and a visible recovery screen if loading fails |
-| `js/core.js` | Match state, ready-up, countdowns, turns and the game context |
-| `js/runtime.js` | Turn-owned timers, frames, event listeners and cleanup |
-| `js/results.js` | Results, points, personal bests, history and rematches |
-| `js/cup-rules.js`, `js/cup.js` | Five-game selection, validated standings, progression, room authority and Cup history |
-| `js/rules.js` | Pure board/scoring/geometry/colour/rhythm logic; no DOM |
-| `js/arcade-rules.js`, `js/games/arcade.js` | Pure overlap/golf physics and the registered Stack/Pocket Golf controls |
-| `js/game-ui.js` | Shared canvas, pointer, time-bar and beat-light helpers |
-| `js/games/` | Private game packs that register their definitions |
-| `js/audio.js`, `share.js`, `icons.js` | Sound cues, share images and icon rendering |
-| `js/main.js`, `js/ui/` | Lobby navigation, settings and history screens |
-| `js/party.js`, `spy.js`, `table.js` | Party engine, hidden-role games and saved own-phone tables |
-| `js/net.js`, `group.js` | Two-phone mirroring/local scoring and 3–10-player rooms |
-| `css/` | Shell, party/theme rules, timer/rhythm instruments, boards, precision controls and responsive layouts |
+| File                                       | Responsibility                                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `js/registry.js`                           | Game contract, unique IDs, categories and solo/room eligibility                                       |
+| `js/manifest.js`                           | Ordered script paths, stylesheet paths and release version                                            |
+| `js/boot.js`                               | Ordered loading and a visible recovery screen if loading fails                                        |
+| `js/core.js`                               | Match state, ready-up, countdowns, turns and the game context                                         |
+| `js/runtime.js`                            | Turn-owned timers, frames, event listeners and cleanup                                                |
+| `js/results.js`                            | Results, points, personal bests, history and rematches                                                |
+| `js/cup-rules.js`, `js/cup.js`             | Five-game selection, validated standings, progression, room authority and Cup history                 |
+| `js/rules.js`                              | Pure board/scoring/geometry/colour/rhythm logic; no DOM                                               |
+| `js/arcade-rules.js`, `js/games/arcade.js` | Pure overlap/golf physics and the registered Stack/Pocket Golf controls                               |
+| `js/game-ui.js`                            | Shared canvas, pointer, time-bar and beat-light helpers                                               |
+| `js/games/`                                | Private game packs that register their definitions                                                    |
+| `js/audio.js`, `share.js`, `icons.js`      | Sound cues, share images and icon rendering                                                           |
+| `js/main.js`, `js/ui/`                     | Lobby catalogue, navigation, settings and history screens                                             |
+| `js/mascot.js`                             | The character drawn for each game, derived from its id                                                |
+| `js/party.js`, `spy.js`, `table.js`        | Party engine, hidden-role games and saved own-phone tables                                            |
+| `js/net.js`, `group.js`                    | Two-phone mirroring/local scoring and 3–10-player rooms                                               |
+| `css/`                                     | Shell, party/theme rules, timer/rhythm instruments, boards, precision controls and responsive layouts |
 
 `npm run check` includes the complete game matrix, two-phone Cup synchronization, focused lobby/arcade/Cup flows and a fresh service-worker offline reload. The Cup tests cover solo/split/pass/group progression, one final record, replay, stale callbacks and host-only advancement. Arcade tests exercise real controls, rotated drag, cancellation, keyboard, scoring and no-input deadlines. Offline checks derive the asset list from the manifest so registering a game does not require updating a second cache fixture.
 

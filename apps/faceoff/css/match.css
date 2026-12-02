@@ -1,8 +1,8 @@
 /* Precision and perception surfaces. Game values stay in the game, not decorative UI. */
 canvas {
 	border-radius: 6px;
-	background: #15191c;
-	outline: 1px solid #292e32;
+	background: #1f1f84;
+	outline: 1px solid #2626a3;
 }
 .stage {
 	gap: 10px;
@@ -21,8 +21,8 @@ canvas {
 	font-variant-numeric: tabular-nums;
 }
 .pane .btn {
-	background: #e7e3d9;
-	color: #111316;
+	background: #ffd22e;
+	color: #14104a;
 }
 .pane .btn.ghost {
 	color: var(--ink);
@@ -34,14 +34,14 @@ canvas {
 .track {
 	height: 5px;
 	border-radius: 0;
-	background: #3b4247;
+	background: #2d2dc0;
 }
 .dot {
 	width: 17px;
 	height: 17px;
 	margin: -8.5px 0 0 -8.5px;
 	background: var(--c);
-	border: 3px solid #101214;
+	border: 3px solid #1b1a80;
 	outline: 1px solid var(--c);
 }
 .zone {
@@ -50,12 +50,12 @@ canvas {
 	top: -8px;
 	bottom: -8px;
 	border-radius: 0;
-	background: #e7e3d9;
+	background: #ffd22e;
 }
 .bar {
 	height: 3px;
 	border-radius: 0;
-	background: #2c3237;
+	background: #2828a9;
 }
 .bar i {
 	background: var(--c);
@@ -152,19 +152,19 @@ canvas {
 	width: 13px;
 	height: 21px;
 	margin-top: -8px;
-	border: 2px solid #171a1d;
+	border: 2px solid #1f1f86;
 	border-radius: 3px;
-	background: #e9e4d9;
-	box-shadow: 0 0 0 1px #686c70;
+	background: #ffd22e;
+	box-shadow: 0 0 0 1px #7575eb;
 }
 .rgb-control input::-moz-range-thumb,
 .size-control input::-moz-range-thumb,
 .pitch-control input::-moz-range-thumb {
 	width: 10px;
 	height: 18px;
-	border: 2px solid #171a1d;
+	border: 2px solid #1f1f86;
 	border-radius: 3px;
-	background: #e9e4d9;
+	background: #ffd22e;
 }
 .colour-game .btn {
 	min-width: 180px;
@@ -181,7 +181,7 @@ canvas {
 	place-items: center;
 	color: var(--mute);
 	font-size: 11px;
-	border: 1px dashed #373d42;
+	border: 1px dashed #2b2bb9;
 	border-radius: 6px;
 }
 
@@ -211,9 +211,9 @@ canvas {
 	position: relative;
 	isolation: isolate;
 	flex: none;
-	border: 1px solid #30373c;
+	border: 1px solid #2929af;
 	border-radius: 6px;
-	background: #161b1f;
+	background: #202087;
 	overflow: hidden;
 }
 .size-game .sizebox::before,
@@ -221,7 +221,7 @@ canvas {
 	content: '';
 	position: absolute;
 	z-index: -1;
-	background: #242b30;
+	background: #25259e;
 }
 .size-game .sizebox::before {
 	top: 50%;
@@ -236,9 +236,9 @@ canvas {
 	width: 1px;
 }
 .size-game .sizebox i {
-	background: #e2e0d7;
+	background: #d1d1fd;
 	opacity: 1;
-	border: 1px solid #f2f0e7;
+	border: 1px solid #efeffe;
 	box-shadow: none;
 }
 .size-control,
@@ -257,13 +257,13 @@ canvas {
 .size-control input::-webkit-slider-runnable-track,
 .pitch-control input::-webkit-slider-runnable-track {
 	height: 3px;
-	background: #50575d;
+	background: #4242d3;
 	border-radius: 0;
 }
 .size-control input::-moz-range-track,
 .pitch-control input::-moz-range-track {
 	height: 3px;
-	background: #50575d;
+	background: #4242d3;
 	border-radius: 0;
 }
 .size-control input:disabled {
@@ -282,8 +282,8 @@ canvas {
 	gap: 14px;
 	width: min(100%, 340px);
 	min-height: 100px;
-	background: #191d20;
-	border: 1px solid #353d43;
+	background: #202089;
+	border: 1px solid #2b2bb8;
 	color: var(--ink);
 }
 .pitch-reference .gi {
@@ -310,8 +310,8 @@ canvas {
 
 /* Whack: a target with a useful retiring ring, rather than glow and scanlines. */
 .arena {
-	border: 1px solid #282f34;
-	background: #11171b;
+	border: 1px solid #2626a4;
+	background: #1e1e80;
 }
 .arena::after {
 	display: none;
@@ -356,8 +356,8 @@ canvas {
 }
 .shades {
 	padding: 8px;
-	background: #191e22;
-	border: 1px solid #30373c;
+	background: #21218b;
+	border: 1px solid #2929af;
 	border-radius: 7px;
 	gap: 5px;
 }

@@ -130,8 +130,88 @@ const rhythmErr = (taps, gaps, beat) =>
 		0,
 	) / gaps.length;
 
+/* Reversi on a small board. Cells hold null or the player's index. */
+const REVERSI_SIZE = 6;
+const DIRS8 = [
+	[-1, -1],
+	[-1, 0],
+	[-1, 1],
+	[0, -1],
+	[0, 1],
+	[1, -1],
+	[1, 0],
+	[1, 1],
+];
+function reversiStart() {
+	const board = Array(REVERSI_SIZE * REVERSI_SIZE).fill(null);
+	const a = REVERSI_SIZE / 2 - 1,
+		at = (r, c) => r * REVERSI_SIZE + c;
+	board[at(a, a)] = board[at(a + 1, a + 1)] = 1;
+	board[at(a, a + 1)] = board[at(a + 1, a)] = 0;
+	return board;
+}
+/* The discs player p would flip by playing cell i; empty means the move is illegal. */
+function reversiFlips(board, i, p) {
+	if (board[i] !== null) return [];
+	const n = REVERSI_SIZE,
+		flips = [];
+	for (const [dr, dc] of DIRS8) {
+		const run = [];
+		let r = Math.floor(i / n) + dr,
+			c = (i % n) + dc;
+		while (r >= 0 && r < n && c >= 0 && c < n && board[r * n + c] === 1 - p) {
+			run.push(r * n + c);
+			r += dr;
+			c += dc;
+		}
+		if (
+			run.length &&
+			r >= 0 &&
+			r < n &&
+			c >= 0 &&
+			c < n &&
+			board[r * n + c] === p
+		)
+			flips.push(...run);
+	}
+	return flips;
+}
+const reversiMoves = (board, p) =>
+	board.map((_, i) => i).filter((i) => reversiFlips(board, i, p).length);
+
+/* The line of five or more through the stone just placed at i, or null. */
+function fiveLine(board, i, size) {
+	const p = board[i];
+	if (p === null) return null;
+	for (const [dr, dc] of DIRS8.slice(4)) {
+		const line = [i];
+		for (const way of [1, -1]) {
+			let r = Math.floor(i / size) + dr * way,
+				c = (i % size) + dc * way;
+			while (
+				r >= 0 &&
+				r < size &&
+				c >= 0 &&
+				c < size &&
+				board[r * size + c] === p
+			) {
+				line.push(r * size + c);
+				r += dr * way;
+				c += dc * way;
+			}
+		}
+		if (line.length >= 5) return line;
+	}
+	return null;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
 	module.exports = {
+		REVERSI_SIZE,
+		reversiStart,
+		reversiFlips,
+		reversiMoves,
+		fiveLine,
 		judge,
 		tttWinner,
 		c4Winner,

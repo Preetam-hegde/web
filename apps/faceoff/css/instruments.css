@@ -13,7 +13,7 @@
 	justify-content: space-between;
 	gap: 12px;
 	padding-bottom: 12px;
-	border-bottom: 1px solid #30383e;
+	border-bottom: 1px solid #2a2ab1;
 }
 .instrument-label {
 	color: var(--mute);
@@ -60,11 +60,11 @@
 	display: block;
 	width: 1px;
 	height: 5px;
-	background: #4a545c;
+	background: #3d3dd1;
 }
 .timer-scale i:nth-child(5n + 1) {
 	height: 12px;
-	background: #9da5aa;
+	background: #a6a6f2;
 }
 .instrument-caption {
 	color: var(--mute);
@@ -74,9 +74,9 @@
 .instrument-action {
 	color: var(--ink);
 	text-align: center;
-	border: 1px solid #3b454d;
+	border: 1px solid #2e2ec4;
 	border-radius: 5px;
-	background: #1a2025;
+	background: #21218e;
 	padding: 11px 15px;
 	font: 500 12px var(--sans);
 }
@@ -90,7 +90,7 @@
 	opacity: 0.2;
 }
 .timer-hidden .readout {
-	color: #959da4;
+	color: #a0a0f1;
 }
 .centre-instrument .track {
 	width: 100%;
@@ -113,9 +113,9 @@
 	display: grid;
 	gap: 12px;
 	padding: 16px 18px 14px;
-	border: 1px solid #333d45;
+	border: 1px solid #2b2bb8;
 	border-radius: 7px;
-	background: #151b20;
+	background: #202087;
 }
 .beat-head {
 	display: flex;
@@ -136,8 +136,8 @@
 	width: 100%;
 	height: clamp(70px, 14vh, 122px);
 	border-radius: 0;
-	border-top: 1px solid #303a42;
-	border-bottom: 1px solid #303a42;
+	border-top: 1px solid #2a2ab4;
+	border-bottom: 1px solid #2a2ab4;
 	background: transparent;
 	box-shadow: none;
 	transform: none;
@@ -149,7 +149,7 @@
 	top: 20%;
 	bottom: 20%;
 	width: 4px;
-	background: #3d4a54;
+	background: #3030cb;
 }
 .beat-number {
 	color: var(--ink);
@@ -179,25 +179,25 @@
 	width: auto;
 	height: 24px;
 	border-radius: 0;
-	border-bottom: 2px solid #3b4852;
+	border-bottom: 2px solid #2f2fc8;
 	background: none;
-	color: #7d8993;
+	color: #8e8eef;
 	font: 400 10px var(--mono);
 	box-shadow: none;
 }
 .beat-instrument .pips .g {
-	color: #b1cfb7;
-	border-color: #b1cfb7;
+	color: #8df2a0;
+	border-color: #8df2a0;
 	background: none;
 }
 .beat-instrument .pips .y {
-	color: #e1cb97;
-	border-color: #e1cb97;
+	color: #ffd22e;
+	border-color: #ffd22e;
 	background: none;
 }
 .beat-instrument .pips .r {
-	color: #dfaa9f;
-	border-color: #dfaa9f;
+	color: #ff9bb0;
+	border-color: #ff9bb0;
 	background: none;
 }
 .beat-instrument .pips .start {
@@ -212,13 +212,13 @@
 	text-align: left;
 }
 .beat-instrument .fb.g {
-	color: #b1cfb7;
+	color: #8df2a0;
 }
 .beat-instrument .fb.y {
-	color: #e1cb97;
+	color: #ffd22e;
 }
 .beat-instrument .fb.r {
-	color: #dfaa9f;
+	color: #ff9bb0;
 }
 .rhythm-stage > .lbl {
 	font-size: 12px;
@@ -233,14 +233,14 @@
 	width: 100%;
 	height: 2px;
 	border-radius: 0;
-	background: #3b464f;
+	background: #2e2ec6;
 }
 .rhythm-guide .bob {
 	width: 3px;
 	height: 13px;
 	border-radius: 1px;
 	margin: -6px 0 0 -1px;
-	background: #d8d7cf;
+	background: #c0c0fc;
 	box-shadow: none;
 }
 .rhythm-sequence .instrument-label {
@@ -254,14 +254,14 @@
 }
 .rhythm-sequence .tl::before {
 	top: 4px;
-	background: #3c4851;
+	background: #2f2fc8;
 }
 .rhythm-sequence .tl i {
 	top: 1px;
 	width: 8px;
 	height: 8px;
 	margin-left: -4px;
-	background: #687983;
+	background: #7e7eed;
 }
 .rhythm-sequence .tl i.on {
 	background: var(--c);
@@ -270,21 +270,21 @@
 /* Reaction cues remain clear without flashing the entire half-screen. */
 .stage.wait,
 .stage.go {
-	background: #101214;
+	background: #1b1a80;
 }
 .lamps {
 	display: flex;
 	gap: 17px;
 	padding: 18px 22px;
-	background: #1a2025;
-	border: 1px solid #343e46;
+	background: #21218e;
+	border: 1px solid #2c2cba;
 	border-radius: 8px;
 }
 .lamps i {
 	width: 18px;
 	height: 18px;
-	background: #303a43;
-	border: 1px solid #505960;
+	background: #2a2ab5;
+	border: 1px solid #4444d3;
 	box-shadow: none;
 }
 .lamps.wait i:nth-child(1) {
@@ -293,8 +293,8 @@
 	box-shadow: none;
 }
 .lamps.go i:nth-child(3) {
-	background: #b3cfae;
-	border-color: #d3e3cc;
+	background: #bebef6;
+	border-color: #c7c7fc;
 	box-shadow: none;
 }
 .stage.wait > .readout,

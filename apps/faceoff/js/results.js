@@ -52,7 +52,7 @@ function reveal() {
 		m.cfg = m.game.config(m.round);
 		both(head);
 		const next = m.game.quickNext
-			? `<div class="hero">${gameIcon(m.game.id)}</div><div class="gtitle">${m.game.name}</div><div class="lbl">Round <b>${m.round + 1}</b> of ${m.rounds}</div>`
+			? `<div class="hero">${mascot(m.game.id)}</div><div class="gtitle">${m.game.name}</div><div class="lbl">Round <b>${m.round + 1}</b> of ${m.rounds}</div>`
 			: introHtml();
 		showReady((p) => `${result(p)}<hr>${next}`, 'Next', startRound);
 		return;

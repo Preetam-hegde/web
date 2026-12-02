@@ -75,7 +75,7 @@ const tSeatList = (k) =>
 function pickMode() {
 	const t = store.table?.id === ps.game.id ? store.table : null;
 	draw(
-		`<div class="hero">${gameIcon(ps.game.id)}</div><h1 class="ptitle">How are you playing?</h1>
+		`<div class="hero">${mascot(ps.game.id)}</div><h1 class="ptitle">How are you playing?</h1>
 		<div class="pchoices">
 			${t ? `<button class="choice" type="button" data-k="again"><b>Rejoin your table</b><small>Code ${tShow(t.code)} · round ${t.round}</small></button>` : ''}
 			<button class="choice" type="button" data-k="own"><b>Everyone on their own phone</b><small>Best for groups. No sign-up, no server: one person starts a table and everyone else types its code.</small></button>
@@ -101,7 +101,7 @@ function pickMode() {
 
 function tStart() {
 	draw(
-		`<div class="hero">${gameIcon(ps.game.id)}</div><h1 class="ptitle">Own phones</h1><p class="psub">One person starts the table and reads out its code. Everyone else joins with it.</p>
+		`<div class="hero">${mascot(ps.game.id)}</div><h1 class="ptitle">Own phones</h1><p class="psub">One person starts the table and reads out its code. Everyone else joins with it.</p>
 		<div class="pchoices">
 			<button class="choice" type="button" data-k="make"><b>Start a table</b><small>You choose the options and get the code</small></button>
 			<button class="choice" type="button" data-k="join"><b>Join a table</b><small>Someone already has a code</small></button>

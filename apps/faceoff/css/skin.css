@@ -1,0 +1,211 @@
+/* The character-catalogue world, applied to every screen: ultramarine ground, white keylines,
+   saturated cast colours, rounded type and pill controls. Loaded last. */
+:root {
+	--bg: #2b2bbd;
+	--deep: #1b1a80;
+	--surface: #232299;
+	--ink: #ffffff;
+	--mute: #cfd1ff;
+	--line: rgb(255 255 255 / 0.26);
+	--sun: #ffd22e;
+	--on-sun: #14104a;
+	--p0: #ff8a3d;
+	--p1: #2ee6c5;
+	--win: #8df2a0;
+	--lose: #ffb0c2;
+	--sans: 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
+	--gutter: clamp(16px, 4vw, 40px);
+}
+::selection {
+	background: var(--sun);
+	color: var(--on-sun);
+}
+input,
+textarea {
+	caret-color: var(--sun);
+}
+:focus-visible {
+	outline: 3px solid var(--sun);
+	outline-offset: 2px;
+}
+* {
+	scrollbar-color: var(--line) transparent;
+}
+body {
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+}
+button {
+	font-family: var(--sans);
+}
+
+.btn {
+	border-radius: 99px;
+	font-weight: 800;
+}
+.btn.ghost {
+	border: 2px solid var(--line);
+	background: none;
+	color: var(--ink);
+}
+.choice,
+.seg button,
+.backbtn,
+.chipbtn,
+.mid button,
+.series button {
+	border-radius: 99px;
+}
+.backbtn {
+	border: 2px solid var(--line);
+}
+.seg button {
+	font: 700 12px var(--sans);
+}
+.panel,
+.who,
+.tile,
+.srow,
+.typein,
+#rules,
+#rulesDlg {
+	border-radius: 20px;
+}
+.panel,
+.who {
+	border: 0;
+	background: var(--deep);
+}
+.panel h3,
+.stat-list h3 {
+	color: var(--ink);
+	font: 800 15px var(--sans);
+	letter-spacing: 0;
+	text-transform: none;
+}
+.stepttl,
+.stats-title {
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+.onbar {
+	background: var(--deep);
+	border: 0;
+}
+
+/* Each half of a split screen is its player's own colour. */
+.pane {
+	background: color-mix(in srgb, var(--c) 14%, var(--deep));
+}
+.phead .pname,
+.phead .ppts {
+	font-weight: 800;
+}
+
+/* The same character greets you on the ready and result screens. */
+.stage .hero .mascot,
+.stage[data-phase='ready'] .hero .mascot {
+	--tone: var(--deep);
+	width: 96px;
+}
+.stage[data-phase='ready'] .hero,
+.stage .hero {
+	width: auto;
+	height: auto;
+	overflow: visible;
+}
+@media (max-height: 700px) and (max-aspect-ratio: 11/10) {
+	body[data-mode='split'] .stage .hero .mascot,
+	.stage[data-phase='ready'] .hero .mascot {
+		width: 44px;
+	}
+}
+@media (max-height: 480px) {
+	.stage .hero .mascot,
+	.stage[data-phase='ready'] .hero .mascot {
+		width: 44px;
+	}
+}
+
+/* Each player owns a solid name bar in their colour. */
+.pane .phead {
+	margin: 8px 10px 0;
+	padding: 6px 8px 6px 14px;
+	border: 0;
+	border-radius: 99px;
+	background: var(--c);
+	color: var(--on-sun);
+}
+.pane .phead :is(.av, .pname, .prnd, .ppts),
+.pane[data-turn='true'] .pname::after {
+	color: var(--on-sun);
+}
+.pane .phead .ppts {
+	min-width: 30px;
+	border-radius: 99px;
+	background: #fff;
+}
+body[data-mode='pass'] .pane .phead,
+body[data-mode='online'] .pane .phead {
+	margin-top: 50px;
+}
+body[data-mode='online'] .pane .phead {
+	margin-top: max(44px, calc(env(safe-area-inset-top) + 36px));
+}
+
+/* Boards: empty places must read against the player's half. */
+.ttt .cell,
+.memgrid .mem:not(.up, .got) {
+	background: rgb(255 255 255 / 0.14);
+}
+.c4 {
+	background: var(--deep);
+}
+.c4 .disc:not(.p0, .p1) {
+	background: rgb(255 255 255 / 0.16);
+}
+
+#partyDock .btn {
+	border-radius: 99px;
+}
+.chipbtn {
+	color: var(--ink);
+	font: 700 13px var(--sans);
+}
+.session-quick small {
+	color: var(--on-sun);
+}
+@media (max-width: 360px) {
+	.topbar nav a,
+	.topbar nav button {
+		padding: 0 6px;
+		font-size: 12px;
+	}
+	.brand {
+		font-size: 23px;
+	}
+}
+
+#party .hero .mascot {
+	--tone: var(--deep);
+	width: 104px;
+	height: auto;
+}
+#party .hero:has(.mascot) {
+	width: auto;
+	height: auto;
+	border: 0;
+	background: none;
+}
+
+/* The quit pill sits between the two halves, clear of both name bars. */
+body[data-mode='split'] .pane .phead {
+	margin-top: 22px;
+}
+@media (max-height: 600px) {
+	body[data-mode='split'] .pane .phead {
+		margin-top: 18px;
+		padding-block: 2px;
+	}
+}

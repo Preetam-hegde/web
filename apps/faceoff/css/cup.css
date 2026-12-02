@@ -15,7 +15,7 @@
 .cup-progress i {
 	flex: 1;
 	height: 3px;
-	background: #30373c;
+	background: #2929af;
 }
 .cup-progress .done {
 	background: var(--c);

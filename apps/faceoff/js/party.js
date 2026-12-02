@@ -110,7 +110,7 @@ function draw(html, on = {}, keepScroll = false) {
 
 const rulesHtml = (
 	g,
-) => `<div class="hero">${gameIcon(g.id)}</div><h1 class="ptitle">${g.name}</h1><p class="psub">${g.blurb}</p>
+) => `<div class="hero">${mascot(g.id)}</div><h1 class="ptitle">${g.name}</h1><p class="psub">${g.blurb}</p>
 	<div class="rules"><h2>You need</h2><p>${g.need}</p><h2>How to play</h2><ol class="steps">${g.steps.map((s) => `<li>${s}</li>`).join('')}</ol><h2>Winning</h2><p>${g.win}</p></div>
 	<p class="pnote">A “sip” is just the penalty tally. Water, a snack or a forfeit works as well as a drink. Drinking? Only if you are of legal age, pace yourself, and never drive.</p>`;
 
@@ -139,7 +139,7 @@ function roster(keep = false) {
 	) => `<div class="picker"><div class="icons">${AV_IDS.map((id) => `<button type="button" data-k="ic" data-v="${i}:${id}" aria-pressed="${p.ic === id}" aria-label="${id}"><svg viewBox="0 0 24 24">${AVATARS[id]}</svg></button>`).join('')}</div>
 		<div class="swatches">${SWATCHES.map((c) => `<button type="button" data-k="cl" data-v="${i}:${c}" aria-pressed="${p.c === c}" style="--s:${c}" aria-label="colour ${c}"></button>`).join('')}</div></div>`;
 	draw(
-		`<div class="hero">${gameIcon(ps.game.id)}</div><h1 class="ptitle">Who’s playing?</h1><p class="psub">${MIN_P} to ${MAX_P} players. Tap an avatar to pick an icon and colour.</p>
+		`<div class="hero">${mascot(ps.game.id)}</div><h1 class="ptitle">Who’s playing?</h1><p class="psub">${MIN_P} to ${MAX_P} players. Tap an avatar to pick an icon and colour.</p>
 		<div class="roster">${list.map((p, i) => `<div class="rrow" style="--c:${p.c}"><div class="top"><button class="avbtn" type="button" data-k="look" data-v="${i}" aria-label="Icon and colour for player ${i + 1}">${av(p, '52px')}</button><input data-i="${i}" maxlength="14" placeholder="Player ${i + 1}" value="${esc(p.n)}" autocomplete="off" aria-label="Player ${i + 1} name">${list.length > MIN_P ? `<button class="x" type="button" data-k="del" data-v="${i}" aria-label="Remove player ${i + 1}">✕</button>` : ''}</div>${ps.open === i ? picker(p, i) : ''}</div>`).join('')}</div>
 		${ps.game.editor ? '<button class="minebtn" type="button" data-k="mine">✍️ Add your own cards</button>' : ''}
 		<button class="link" type="button" data-k="rules">Read the rules again</button>
@@ -220,7 +220,7 @@ const pass = (i, then, note = '') =>
 /* A heat picker for the games that come in levels. */
 const pickHeat = (levels, then) =>
 	draw(
-		`<div class="hero">${gameIcon(ps.game.id)}</div><h1 class="ptitle">Pick the heat</h1><p class="psub">${ps.game.name}</p>
+		`<div class="hero">${mascot(ps.game.id)}</div><h1 class="ptitle">Pick the heat</h1><p class="psub">${ps.game.name}</p>
 	<div class="pchoices">${levels.map(([t, d], i) => `<button class="choice" type="button" data-k="heat" data-v="${i}"><b>${t}</b><small>${d}</small></button>`).join('')}</div>`,
 		{ heat: (i) => then(+i) },
 	);

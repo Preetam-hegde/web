@@ -1,7 +1,7 @@
 /* ── party games: full screen on a phone, content in the middle, buttons at the thumb ── */
 #party {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 	--c: var(--ga);
 	position: fixed;
 	inset: 0;
@@ -9,7 +9,7 @@
 	flex-direction: column;
 	padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
 		env(safe-area-inset-left);
-	background: #101214;
+	background: #1b1a80;
 }
 
 .phd {
@@ -144,8 +144,8 @@
 	padding: 14px 20px;
 	border: 0;
 	border-radius: 7px;
-	background: #e7e3d9;
-	color: #111316;
+	background: #ffd22e;
+	color: #14104a;
 	font-size: 14px;
 	font-weight: 600;
 	box-shadow: none;
@@ -261,7 +261,7 @@
 	padding: 22px;
 	border: 1px solid var(--line);
 	border-radius: 10px;
-	background: #191c1f;
+	background: #202089;
 	font-size: 1.2rem;
 	line-height: 1.4;
 	box-shadow: none;
@@ -280,7 +280,7 @@
 	letter-spacing: -0.015em;
 }
 .pcard.prompt {
-	background: #191c1f;
+	background: #202089;
 	border-color: rgba(255, 255, 255, 0.22);
 	color: #fff;
 }
@@ -341,12 +341,12 @@
 }
 #party .paper .choice {
 	border-color: transparent;
-	background: #e7e3d9;
-	color: #17191c;
+	background: #ffd22e;
+	color: #1f1f85;
 	box-shadow: none;
 }
 #party .paper .choice b {
-	color: #393c40;
+	color: #2b2bb9;
 }
 #party .paper .choice.mine {
 	border: 2px dashed var(--ga);
@@ -412,7 +412,7 @@
 	height: var(--s);
 	border: 2px solid var(--c);
 	border-radius: 50%;
-	background: color-mix(in srgb, var(--c) 20%, #0d0b1a);
+	background: color-mix(in srgb, var(--c) 20%, #1d1d7b);
 	color: var(--c);
 	box-shadow: none;
 	vertical-align: -0.35em;
@@ -732,8 +732,8 @@ button.prow:active {
 	width: 30px;
 	height: 30px;
 	border-radius: 50%;
-	background: #e7e3d9;
-	color: #111316;
+	background: #ffd22e;
+	color: #14104a;
 	font: 700 0.9rem var(--mono);
 }
 #rulesDlg {
@@ -800,7 +800,6 @@ button.prow:active {
 		stroke-dashoffset: 276.46;
 	}
 }
-
 @media (prefers-reduced-motion: reduce) {
 	#partyBody > *,
 	#partyDock > *,

@@ -11,7 +11,7 @@
 	padding: 16px;
 	border: 1px solid var(--line);
 	border-radius: 10px;
-	background: #141619;
+	background: #1e1e81;
 	-webkit-backdrop-filter: none;
 	backdrop-filter: none;
 }
@@ -67,40 +67,40 @@
    The look of the spy games, everywhere. Each category owns one pair of colours (--ga to --gb); the hub tiles, the
    game cards and the match screen all read them. Inside a match pane --ga is always that player's colour. */
 [data-cat='reflex'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='timing'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='perception'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='brain'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='couple'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='phone'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='online'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='party'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='spy'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 
 /* hub: one step at a time */
@@ -149,110 +149,6 @@
 	line-height: 1.6;
 
 	font-size: 13px;
-}
-
-.modes {
-	display: grid;
-	max-width: none;
-	gap: 14px;
-	margin: 0 auto 16px;
-}
-.mode {
-	position: relative;
-	overflow: hidden;
-	display: flex;
-	align-items: center;
-	gap: 16px;
-	width: 100%;
-	border: 0;
-	color: var(--ink);
-	text-align: left;
-	min-height: 112px;
-	padding: 24px 0;
-	border-radius: 0;
-	background: transparent;
-	box-shadow: none;
-	transition:
-		transform 160ms var(--ease-out),
-		border-color 160ms,
-		background 160ms;
-
-	border-top: 1px solid var(--line);
-}
-.mode::before {
-	content: '';
-	position: absolute;
-	inset: 0 auto 0 0;
-	background: var(--surface);
-	width: 3px;
-	opacity: 0.85;
-
-	display: none;
-}
-.mode .gi {
-	flex: none;
-	stroke: var(--ink);
-	stroke-width: 1.6;
-	width: 26px;
-	height: 26px;
-	filter: none;
-}
-.mode b {
-	display: block;
-	font-size: 1.35rem;
-	letter-spacing: -0.035em;
-
-	font-weight: 500;
-}
-.mode small {
-	display: block;
-	margin-top: 3px;
-	font-size: 13px;
-	line-height: 1.65;
-	color: var(--mute);
-}
-.mode:hover {
-	background: #15171a;
-	border-color: color-mix(in srgb, var(--ga) 60%, transparent);
-	transform: none;
-}
-.mode:active {
-	transform: none;
-
-	background: #1b1e22;
-}
-
-.card,
-.card:nth-child(even) {
-	--c: var(--ga);
-}
-.card {
-	border-color: rgba(255, 255, 255, 0.14);
-	background: #141619;
-	border-radius: 10px;
-	box-shadow: none;
-
-	padding: 20px 18px;
-	min-height: 170px;
-}
-.card::after {
-	content: '';
-	position: absolute;
-	inset: 0 0 auto;
-	background: var(--surface);
-	height: 2px;
-	opacity: 0.65;
-
-	display: none;
-}
-.card .count-pill {
-	margin-top: auto;
-	padding-top: 10px;
-	font: 500 0.75rem var(--mono);
-	color: var(--mute);
-}
-.card .count-pill b {
-	color: var(--ga);
 }
 
 .room {
@@ -318,7 +214,7 @@
 .btn {
 	min-height: 48px;
 	border-radius: 7px;
-	background: #e7e3d9;
+	background: #ffd22e;
 	font-size: 14px;
 	box-shadow: none;
 	transition:
@@ -326,7 +222,7 @@
 		box-shadow 100ms,
 		opacity 150ms;
 
-	color: #111316;
+	color: #14104a;
 	font-weight: 600;
 	padding: 13px 24px;
 }
@@ -334,7 +230,7 @@
 	transform: translateY(1px);
 	box-shadow: none;
 
-	background: #c9c7c1;
+	background: #f0bd00;
 }
 .btn:disabled {
 	opacity: 0.4;
@@ -349,7 +245,7 @@
 .choice {
 	min-height: 60px;
 	border: 1px solid rgba(255, 255, 255, 0.14);
-	background: #1a1d20;
+	background: #20208a;
 	font-size: 1.05rem;
 	box-shadow: none;
 	border-radius: 8px;
@@ -363,7 +259,7 @@
 .choice:active {
 	border-color: var(--ga);
 	transform: scale(0.975);
-	background: #2a2e32;
+	background: #2626a4;
 }
 .cell,
 .mem {
@@ -396,7 +292,7 @@
 	border-radius: 7px;
 	border-color: rgba(255, 255, 255, 0.18);
 
-	background: #15181b;
+	background: #1f1f83;
 }
 .typein:focus {
 	border-color: var(--ga);
@@ -405,7 +301,7 @@
 /* match screen */
 .pane {
 	--ga: var(--c);
-	background: #101214;
+	background: #1b1a80;
 }
 .phead {
 	margin: 8px 14px 0;
@@ -502,7 +398,7 @@ body[data-mode='online'][data-seat='1'] #pane0 {
 .series[hidden] {
 	display: none;
 }
-#hub:not([data-step='home']) .brand {
+#hub:is([data-step='session'], [data-step='room']) .brand {
 	display: none;
 } /* the back button takes its place */
 .backbtn {
@@ -511,26 +407,12 @@ body[data-mode='online'][data-seat='1'] #pane0 {
 	background: none;
 	border-radius: 6px;
 }
-.topbar nav {
-	display: flex;
-}
-.topbar nav a,
-.topbar nav button {
-	white-space: nowrap;
-}
-@media (max-width: 420px) {
-	.topbar nav a,
-	.topbar nav button {
-		padding: 8px 7px;
-		font-size: 0.85rem;
-	}
-}
 
 /* inside a pane, buttons and score chips blend the player's colour with the category's, so each half stays clearly theirs */
 .pane {
 	--gm: color-mix(in srgb, var(--c) 55%, var(--gb));
 
-	background: #101214;
+	background: #1b1a80;
 }
 .pane .btn,
 .pane .ppts {
@@ -544,8 +426,8 @@ body[data-mode='online'][data-seat='1'] #pane0 {
 
 /* ══ rhythm games: the beat light, the swing and the note line ══ */
 [data-cat='rhythm'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 .orb {
 	position: relative;
@@ -696,7 +578,7 @@ body[data-mode='online'][data-seat='1'] #pane0 {
 	user-select: none;
 	-webkit-user-select: none;
 	cursor: crosshair;
-	background: #111417;
+	background: #1d1d7d;
 	box-shadow: none;
 }
 .arena::after {
@@ -863,7 +745,7 @@ body[data-mode='online'][data-seat='1'] #pane0 {
 .simon button {
 	border: 0;
 	border-radius: 22px;
-	background: color-mix(in srgb, var(--k) 38%, #15122a);
+	background: color-mix(in srgb, var(--k) 38%, #21218c);
 	transition:
 		background 0.08s,
 		box-shadow 0.08s,
@@ -1056,39 +938,18 @@ body[data-mode='online'][data-seat='1'] #pane0 {
 body {
 	background: var(--bg);
 }
-.logo span {
-	--tone: color-mix(in oklch, #fff3b0, #ff4f9a var(--mix));
-	animation-duration: 4.8s;
-
-	color: var(--ink);
-	animation: none;
-	text-shadow: none;
-} /* cream to hot pink */
-.brand {
-	background-image: none;
-
-	background: none;
-	color: var(--ink);
-	-webkit-background-clip: initial;
-	background-clip: initial;
-	letter-spacing: -0.04em;
-	font-family: var(--sans);
-	font-size: 20px;
-}
-.card,
-.mode,
 .panel,
 .tile,
 .srow {
 	background-color: rgba(0, 0, 0, 0.35);
 }
 [data-cat='match'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 [data-cat='solo'] {
-	--ga: #d2cec5;
-	--gb: #d2cec5;
+	--ga: #ffd22e;
+	--gb: #ffd22e;
 }
 .hday {
 	margin: 14px 2px 2px;
@@ -1218,19 +1079,6 @@ body[data-big='1'] .mode small {
 	color: var(--mute);
 	font-size: 0.78rem;
 }
-
-/* Lobby hierarchy and game-selection affordances. */
-.home-intro {
-	text-align: left;
-	padding-top: clamp(24px, 5vh, 56px);
-}
-.eyebrow {
-	display: none;
-	color: var(--mute);
-	font: 700 10px var(--mono);
-	letter-spacing: 0.24em;
-	text-transform: uppercase;
-}
 .lobby-heading {
 	display: flex;
 	justify-content: space-between;
@@ -1242,70 +1090,12 @@ body[data-big='1'] .mode small {
 	margin: 0;
 	font-size: 1rem;
 	font-weight: 500;
-	color: #d6d0e4;
+	color: #ccccfc;
 }
 .lobby-heading small {
 	color: var(--mute);
 	font: 500 11px var(--mono);
 	white-space: nowrap;
-}
-.mode-icon {
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: 36px;
-	height: 36px;
-	border-radius: 0;
-	background: none;
-	border: 0;
-}
-.mode-content {
-	flex: 1;
-	min-width: 0;
-}
-.mode-count {
-	display: block;
-	margin-bottom: 5px;
-	font: 700 9px var(--mono);
-	letter-spacing: 0.02em;
-	color: var(--mute);
-
-	font-size: 10px;
-}
-.mode-arrow,
-.card-arrow {
-	color: var(--mute);
-	font-size: 22px;
-	line-height: 1;
-	transition:
-		transform 160ms var(--ease-out),
-		color 160ms;
-}
-.mode:hover .mode-arrow,
-.card:hover .card-arrow {
-	transform: translate(2px, -2px);
-	color: var(--ga);
-}
-.card-top {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-}
-.game-kind {
-	display: none;
-	margin-top: 10px;
-	color: var(--ga);
-	font: 700 9px var(--mono);
-	letter-spacing: 0.12em;
-}
-.card .best {
-	border-top: 1px solid var(--line);
-	margin-top: auto;
-	padding-top: 12px;
-
-	font-size: 10px;
-	color: var(--mute);
 }
 .game-glyph {
 	display: inline-block;
@@ -1315,9 +1105,7 @@ body[data-big='1'] .mode small {
 	cursor: default;
 }
 .btn:focus-visible,
-.choice:focus-visible,
-.mode:focus-visible,
-.card:focus-visible {
+.choice:focus-visible {
 	outline: 3px solid var(--ga, var(--p1));
 	outline-offset: 5px;
 }
@@ -1350,7 +1138,7 @@ body[data-big='1'] .mode small {
 .stage[data-phase='ready'] .btn:disabled {
 	opacity: 1;
 	color: var(--c);
-	background: color-mix(in srgb, var(--c) 10%, #100d18);
+	background: color-mix(in srgb, var(--c) 10%, #1d1d7b);
 	border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
 	box-shadow: none;
 }

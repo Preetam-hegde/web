@@ -33,9 +33,7 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 			'ready',
 		);
 		await page.evaluate(() => toHub());
-		await page.locator('#hubBack').click();
 		await page.locator('[data-mode="two"]').click();
-		await page.locator('[data-mode="phone"]').click();
 		await page.locator('[data-quick]').click();
 		assert(await page.evaluate(() => m && !m.solo));
 		assert.equal(
@@ -49,14 +47,13 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 		});
 		await page.locator('[data-cup="mixed"]').click();
 		assert.deepEqual(await page.evaluate(() => cupCalls), [['mixed', false]]);
-		await page.locator('[data-browse]').click();
+		assert(
+			await page.locator('[data-game="reaction"], .toon').first().isVisible(),
+		);
 		await page.locator('[data-go="timing"]').click();
 		assert(await page.locator('[data-game="stop"]').isVisible());
-		await page.locator('#hubBack').click();
-		assert(await page.locator('#cats').isVisible());
-		await page.locator('#hubBack').click();
-		assert(await page.locator('[data-quick]').isVisible());
-		await page.locator('#hubBack').click();
+		assert.equal(await page.locator('[data-game="reversi"]').count(), 0);
+		await page.locator('[data-go="all"]').click();
 		await page.locator('[data-room-setup="online"]').click();
 		assert(await page.locator('[data-a="create"]').isVisible());
 		assert.equal(
@@ -65,23 +62,31 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 			'room setup never auto-connects',
 		);
 		await page.locator('#hubBack').click();
-		await page.locator('#hubBack').click();
 		await page.locator('[data-mode="three"]').click();
-		await page.locator('[data-mode="party"]').click();
 		assert(await page.locator('[data-party]').first().isVisible());
-		await page.locator('#hubBack').click();
 		await page.locator('[data-mode="group"]').click();
 		assert(await page.locator('[data-a="gcreate"]').isVisible());
+		await page.locator('#hubBack').click();
+		assert(await page.locator('[data-party]').first().isVisible());
+		await page.locator('[data-mode="two"]').click();
+		await page.locator('[data-session-setup]').click();
+		assert(await page.locator('#n1').isVisible());
+		await page.locator('#hubBack').click();
 		await page.evaluate(() => {
-			go('session', { mode: 'phone' });
 			store.history.push({ g: 'stop', t: Date.now() });
 			renderHub();
 		});
-		await page.locator('.recent-games [data-launch="stop"]').click();
+		await page.locator('[data-go="recent"]').click();
+		await page.locator('[data-game="stop"]').click();
 		assert.equal(await page.evaluate(() => m.game.id), 'stop');
-		for (const id of ['stack', 'golf']) {
+		await page.evaluate(() => {
+			toHub();
+			catId = 'all';
+			renderHub();
+		});
+		for (const id of ['stack', 'golf', 'reversi']) {
 			await page.evaluate(() => toHub());
-			await page.locator(`.fast-game[data-launch="${id}"]`).click();
+			await page.locator(`[data-game="${id}"]`).click();
 			assert.equal(await page.evaluate(() => m.game.id), id);
 		}
 		await page.evaluate(() => {
@@ -202,7 +207,7 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 		}
 		assert.deepEqual(errors, []);
 		console.log(
-			'Lobby: fast solo/phone starts, Cup entry, Browse/back, rooms, muted Quick Match, guest authority, preference and responsive screenshots passed.',
+			'Lobby: fast solo/phone starts, Cup entry, catalogue filters, rooms, muted Quick Match, guest authority, preference and responsive screenshots passed.',
 		);
 	} finally {
 		await browser.close();

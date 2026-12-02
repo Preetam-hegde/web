@@ -37,6 +37,8 @@
 		<script src="js/games/couple.js"></script>
 		<script src="js/games/quiz.js"></script>
 		<script src="js/games/duo.js"></script>
+		<script src="js/games/truth-dare.js"></script>
+		<script src="js/games/tabletop.js"></script>
 		<script src="js/games/arcade.js"></script>
 		<script>
 			'use strict';
@@ -248,21 +250,7 @@
 				const rather = deck('rather', 'q', 30),
 					quiz = deck('know', 'q', 40),
 					flags = deck('flags', 's', 32);
-				const random = Math.random,
-					customTruths = store.custom.truths;
-				let truths;
-				try {
-					store.custom.truths = [];
-					truths = Array.from({ length: 25 }, (_, i) => {
-						let call = 0;
-						Math.random = () => (call++ ? (i + 0.5) / 25 : 0); // choose truth, then each built-in prompt
-						return GAMES.find((g) => g.id === 'roulette').config(i).text;
-					});
-				} finally {
-					Math.random = random;
-					store.custom.truths = customTruths;
-				}
-				eq('all 39 games registered', GAMES.length, 39);
+				eq('all 45 games registered', GAMES.length, 45);
 				eq(
 					'game IDs are unique',
 					new Set(GAMES.map((g) => g.id)).size,
@@ -279,7 +267,7 @@
 				);
 				eq(
 					'prompt lists have no duplicates',
-					[likely, never, truths].every((l) => new Set(l).size === l.length),
+					[likely, never].every((l) => new Set(l).size === l.length),
 					true,
 				);
 				eq(

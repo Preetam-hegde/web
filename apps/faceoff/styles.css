@@ -1,12 +1,13 @@
 /* Ordered layers: keep game geometry separate from shell and theme changes. */
-@import url('css/base.css?v=30');
-@import url('css/play.css?v=30');
-@import url('css/party.css?v=30');
-@import url('css/theme.css?v=30');
-@import url('css/instruments.css?v=30');
-@import url('css/boards.css?v=30');
-@import url('css/match.css?v=30');
-@import url('css/arcade.css?v=30');
-@import url('css/cup.css?v=30');
-@import url('css/lobby.css?v=30');
-@import url('css/responsive.css?v=30');
+@import url('css/base.css?v=32');
+@import url('css/play.css?v=32');
+@import url('css/party.css?v=32');
+@import url('css/theme.css?v=32');
+@import url('css/instruments.css?v=32');
+@import url('css/boards.css?v=32');
+@import url('css/match.css?v=32');
+@import url('css/arcade.css?v=32');
+@import url('css/cup.css?v=32');
+@import url('css/lobby.css?v=32');
+@import url('css/responsive.css?v=32');
+@import url('css/skin.css?v=32');
