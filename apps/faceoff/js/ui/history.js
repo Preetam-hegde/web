@@ -10,7 +10,9 @@ const HIST_TABS = [
 ];
 const kindOf = (x) => (x.c === -3 ? 'solo' : x.c === -4 ? 'party' : 'duo');
 function renderStats() {
-	const h = store.history;
+	const hidden = (id) =>
+		!adultOn() && GAMES.find((g) => g.id === id)?.group === 'dark';
+	const h = store.history.filter((x) => !hidden(x.g));
 	const duo = h.filter((x) => kindOf(x) === 'duo');
 	const wins = [0, 1].map((p) => duo.filter((x) => x.c === p).length);
 	const tile = (n, label, c = '') =>

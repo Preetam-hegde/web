@@ -82,7 +82,8 @@
 	--ga: #ffd22e;
 	--gb: #ffd22e;
 }
-[data-cat='couple'] {
+[data-cat='couple'],
+[data-cat='dark'] {
 	--ga: #ffd22e;
 	--gb: #ffd22e;
 }

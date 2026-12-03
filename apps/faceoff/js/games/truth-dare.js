@@ -3,7 +3,7 @@
 (() => {
 	'use strict';
 
-	/* Truth or Dare: the player picks a mood, then Truth, Dare or a surprise spin. {w} becomes the partner's name. */
+	/* Truth or Dare: the player picks a mood (Spicy and Extreme are 18+ and need both to agree), then Truth, Dare or a surprise spin. {w} becomes the partner's name. */
 	const MODES = {
 		fun: {
 			name: 'Fun',
@@ -164,6 +164,100 @@
 				'Let {w} read the last thing you typed into search.',
 			],
 		},
+		spicy: {
+			name: 'Spicy',
+			icon: '🌶️',
+			heat: 1,
+			truth: [
+				'Where on your body do you most love to be kissed?',
+				'What is something I wear that you want to take off me?',
+				'What is the hottest memory you have of us?',
+				'What turns you on faster than you would like to admit?',
+				'Have you ever had a steamy dream about me? Tell it.',
+				'What time of day are you most in the mood?',
+				'What move of mine works on you every single time?',
+				'Where is the boldest place you want to kiss me?',
+				'What song would you put on to set the mood?',
+				'What do you want more of when we are alone?',
+				'What did you want to do the last time we had to behave in public?',
+				'Which part of me do your eyes keep going back to?',
+			],
+			dare: [
+				"Kiss {w}'s neck slowly for 20 seconds.",
+				'Take off one item of clothing of your choice.',
+				'Give {w} a back massage under their top for one minute.',
+				"Whisper in {w}'s ear what you want to do later.",
+				'Kiss {w} like it is the end of a film.',
+				"Sit on {w}'s lap until your next turn.",
+				'Give {w} your most seductive walk across the room.',
+				'Let {w} kiss any spot above your waist.',
+				"Bite {w}'s lower lip, very gently.",
+				'Dance up close with {w} for one whole song.',
+				"Trace a word on {w}'s back and have them guess it.",
+				"Undo one button or zip of {w}'s, using your teeth if you can.",
+			],
+		},
+		extreme: {
+			name: 'Extreme',
+			icon: '😈',
+			heat: 2,
+			truth: [
+				'What fantasy have you been too shy to tell me?',
+				'What do you want me to do to you tonight?',
+				'Do you prefer to take charge or give it up, and why?',
+				'What is the wildest place you want to be intimate with me?',
+				'What have I done in bed that you want again?',
+				'What is one thing you are curious to try, even once?',
+				'What word or phrase from me would undo you instantly?',
+				'If tonight had no rules but ours, how would it start?',
+				'What role play would you say yes to without thinking?',
+				'What is your absolute weak spot that I have not found?',
+				'What do you think about when you want me and I am away?',
+				'What is a limit of yours that I should always respect?',
+				'What is the filthiest thought you have had about me this week?',
+				'Which night with me do you replay when you are alone?',
+				'Where on your body do you want my mouth right now?',
+				'What have you wanted to ask for in bed but never dared?',
+				'How do you like it best: slow and deep, or fast and rough?',
+				'What is the riskiest place you would actually go through with it?',
+				'What sound or move of mine pushes you over the edge?',
+				'Which fantasy would you act out tonight if I said yes?',
+				'Do you like being watched while you undress?',
+				'What do you want me to say to you in the heat of the moment?',
+				'Which toy or prop are you most curious to use on each other?',
+				'What is the longest you could be teased before begging?',
+				'Would you rather be spanked or do the spanking, and how hard?',
+				'What did I once do that you have been craving ever since?',
+			],
+			dare: [
+				'Remove two items of clothing while {w} watches.',
+				'Give {w} a lap dance for one song.',
+				'Blindfold {w} and tease them for two minutes.',
+				'Kiss {w} from the neck down to the stomach.',
+				'Let {w} tie your wrists loosely with a scarf for the next two turns.',
+				'Act out the first minute of your favourite fantasy with {w}.',
+				'Use an ice cube on {w} wherever they allow.',
+				'Show {w} exactly how you like to be touched.',
+				'Do whatever {w} asks for one minute, within your limits.',
+				'Command {w} for one minute. They may refuse anything.',
+				'Undress {w} down to one layer without rushing.',
+				'Pause the game for five minutes alone together, rules optional.',
+				'Strip completely while {w} sits and watches.',
+				'Undress {w} completely, one piece at a time.',
+				'Kiss {w} everywhere except the spot they want most, for two minutes.',
+				'Give {w} a naked or nearly naked full body massage for three minutes.',
+				'Pin {w} down gently and kiss them until they ask for more.',
+				'Let {w} choose any place on your body to kiss for one full minute.',
+				'Touch yourself where you want {w} to touch you next.',
+				"Moan {w}'s name the way you do when it is really good.",
+				'Give {w} a playful spank, if they say yes, then kiss it better.',
+				"Grind slowly on {w}'s lap for one song.",
+				'Blindfold yourself and let {w} do as they like for two minutes.',
+				'Take {w} into the shower or bedroom for three minutes.',
+				'Tease {w} right to the edge, then stop and take your next turn.',
+				'Tell {w} in explicit detail what happens when this game ends.',
+			],
+		},
 	};
 	const seen = new Set(); // no repeats until a mood's deck runs out
 
@@ -203,6 +297,15 @@
 			const cs = [c0, c1];
 			const { who } = c0.cfg;
 			let mode = Object.hasOwn(MODES, store.todMode) ? store.todMode : 'fun';
+			const shown = (k) => !MODES[k].heat || adultOn();
+			const locked = (k) => (MODES[k].heat || 0) > heat.unlocked();
+			if (!shown(mode) || locked(mode)) mode = 'flirty'; // 18+ moods are agreed again after a reload
+			const choose = (k) => {
+				mode = k;
+				store.todMode = k;
+				save();
+				pick();
+			};
 			let swapped = false;
 
 			/* Same screen on both halves; only the player whose turn it is gets controls. */
@@ -226,6 +329,7 @@
 
 			function pick() {
 				const chips = Object.entries(MODES)
+					.filter(([k]) => shown(k))
 					.map(
 						([k, v]) =>
 							`<button type="button" class="todmode" data-a="mode:${k}" aria-pressed="${k === mode}">${v.icon} ${v.name}</button>`,
@@ -236,11 +340,14 @@
 					`<div class="todmodes" role="group" aria-label="Mood">${chips}</div><div class="btns"><button class="btn" type="button" data-a="truth">Truth</button><button class="btn" type="button" data-a="dare">Dare</button></div><button class="btn ghost" type="button" data-a="spin">Surprise me</button>`,
 					(a) => {
 						if (a.startsWith('mode:')) {
-							mode = a.slice(5);
-							store.todMode = mode;
-							save();
+							const k = a.slice(5);
 							sfx.tick();
-							pick();
+							if (!locked(k)) return choose(k);
+							heat.ask(cs, (h) => {
+								focus(who);
+								if (h >= MODES[k].heat) choose(k);
+								else choose(h ? 'spicy' : 'flirty');
+							});
 						} else if (a === 'spin') spin(0);
 						else show(a, draw(a, mode, nameOf(1 - who)));
 					},

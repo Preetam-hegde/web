@@ -232,7 +232,10 @@ function handle(link, msg) {
 			if (net !== link) {
 				net = link;
 				lobby.conn = null;
-				if (link.role === 'host') watchMirror();
+				if (link.role === 'host') {
+					watchMirror();
+					link.send({ t: 'adult', on: !!store.adult });
+				}
 				lobbySet('live', { note: '' });
 			}
 			break;
@@ -357,6 +360,10 @@ function replay(msg) {
 /* ── guest ───────────────────────────────────────────── */
 function guestHandle(link, msg) {
 	switch (msg.t) {
+		case 'adult':
+			link.adult = msg.on === true;
+			if (document.body.dataset.screen === 'hub') renderHub();
+			break;
 		case 'cup':
 			receiveCup(msg.state);
 			break;

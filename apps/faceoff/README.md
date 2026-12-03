@@ -1,6 +1,6 @@
 # Faceoff
 
-45 solo/duel games and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
+51 solo/duel games (six of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
 
 ## Run and check
 
@@ -38,6 +38,7 @@ For manual play, serve the repository root with `python3 -m http.server 4173` an
 | `js/cup-rules.js`, `js/cup.js`             | Five-game selection, validated standings, progression, room authority and Cup history                 |
 | `js/rules.js`                              | Pure board/scoring/geometry/colour/rhythm logic; no DOM                                               |
 | `js/arcade-rules.js`, `js/games/arcade.js` | Pure overlap/golf physics and the registered Stack/Pocket Golf controls                               |
+| `js/heat.js`                               | The 18+ level choice both players make before After Dark games and hot Truth or Dare moods            |
 | `js/game-ui.js`                            | Shared canvas, pointer, time-bar and beat-light helpers                                               |
 | `js/games/`                                | Private game packs that register their definitions                                                    |
 | `js/audio.js`, `share.js`, `icons.js`      | Sound cues, share images and icon rendering                                                           |

@@ -26,12 +26,15 @@ test('five in a row needs five and never wraps around an edge', () => {
 });
 
 test('truth or dare prompts and loser dares are unique and only use {w}', () => {
-	const prompts = ['../js/games/truth-dare.js', '../js/extras.js'].flatMap(
-		(path) =>
-			readFileSync(new URL(path, import.meta.url), 'utf8')
-				.split('\n')
-				.map((line) => line.trim())
-				.filter((line) => /^(['"]).*[.?]\1,$/.test(line)),
+	const prompts = [
+		'../js/games/truth-dare.js',
+		'../js/games/after-dark.js',
+		'../js/extras.js',
+	].flatMap((path) =>
+		readFileSync(new URL(path, import.meta.url), 'utf8')
+			.split('\n')
+			.map((line) => line.trim())
+			.filter((line) => /^(['"]).*[.?]\1,$/.test(line)),
 	);
 	assert(prompts.length > 150);
 	assert.equal(new Set(prompts).size, prompts.length);

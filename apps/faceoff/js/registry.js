@@ -46,6 +46,12 @@ const gameCatalog = {
 			icon: 'know',
 			blurb: 'Questions, dares and games to share.',
 		},
+		{
+			id: 'dark',
+			name: 'After Dark 18+',
+			icon: 'roulette',
+			blurb: 'Spicy and extreme games for two consenting adults.',
+		},
 	],
 };
 const GAMES = gameCatalog.games;

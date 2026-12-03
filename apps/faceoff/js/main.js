@@ -37,6 +37,7 @@ const gamesIn = (id) =>
 	GAMES.filter(
 		(g) =>
 			g.group === id &&
+			(id !== 'dark' || adultOn()) &&
 			(!solo() || canSolo(g)) &&
 			(mode !== 'group' || groupOk(g)),
 	);
@@ -45,7 +46,20 @@ const isRoom = () => mode === 'online' || mode === 'group';
 const bestOf = (g) => store.best[g.id]?.l;
 let catId = 'all';
 /* The newest games lead the catalogue. */
-const NEW_GAMES = ['reversi', 'five', 'nim', 'pig', 'penalty', 'tug'];
+const NEW_GAMES = [
+	'reversi',
+	'five',
+	'nim',
+	'pig',
+	'penalty',
+	'tug',
+	'never-dark',
+	'rather-dark',
+	'yes-maybe',
+	'love-dice',
+	'heat-ladder',
+	'strip-dice',
+];
 
 function go(next, opts = {}) {
 	step = next;
@@ -122,7 +136,7 @@ function quickGames() {
 			!g.duel &&
 			!g.coop &&
 			!g.words &&
-			g.group !== 'couple' &&
+			!['couple', 'dark'].includes(g.group) &&
 			(!solo() || canSolo(g)) &&
 			(mode !== 'group' || groupOk(g)) &&
 			(store.sound || (!g.requiresSound && g.id !== 'pitch')),

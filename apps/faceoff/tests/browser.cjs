@@ -117,6 +117,85 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 			});
 	}
 
+	await check(
+		'18+ modes stay hidden until the host switches them on',
+		async () => {
+			const dark = () =>
+				page.evaluate(() => {
+					catId = 'all';
+					renderHub();
+					return $$('[data-game="love-dice"], [data-go="dark"]').length;
+				});
+			assert.equal(await dark(), 0);
+			await begin('roulette', 'split');
+			assert.equal(
+				await page.evaluate(() => $$('[data-a^="mode:"]').length),
+				5,
+			);
+			await page.evaluate(() => {
+				toHub();
+				openSettings();
+				$$('#adultSeg button')[0].click();
+			});
+			assert.equal(await page.evaluate(() => store.adult), true);
+			await page.evaluate(() => toHub());
+			assert.equal(await dark(), 2);
+			const guest = await page.evaluate(() => {
+				net = { role: 'guest', adult: false, names: ['A', 'B'] };
+				const on = adultOn();
+				net = null;
+				return on;
+			});
+			assert.equal(
+				guest,
+				false,
+				'a guest follows the host, not its own setting',
+			);
+		},
+	);
+
+	await check('18+ gate: milder pick wins and Not tonight leaves', async () => {
+		const pickHeat = (p, h) =>
+			page.evaluate(({ p, h }) => $(`[data-h="${h}"]`, stageOf(p)).click(), {
+				p,
+				h,
+			});
+		await begin('love-dice', 'split');
+		await pickHeat(0, 2);
+		await pickHeat(1, 1);
+		assert.match(
+			await page.evaluate(() => $('.lbl', stageOf(0)).textContent),
+			/Spicy/,
+		);
+		await begin('love-dice', 'split');
+		await pickHeat(0, 2);
+		await pickHeat(1, 0);
+		assert.equal(
+			await page.evaluate(() => document.body.dataset.screen),
+			'hub',
+		);
+		// A page that has not agreed to Extreme must ask before showing that mood.
+		await begin('roulette', 'split');
+		const who = await page.evaluate(() => m.cfg.who);
+		await page.evaluate(
+			(who) => $('[data-a="mode:extreme"]', stageOf(who)).click(),
+			who,
+		);
+		assert.equal(await page.evaluate(() => !!$('[data-h]', stageOf(0))), true);
+		await pickHeat(0, 2);
+		await pickHeat(1, 0);
+		assert.equal(
+			await page.evaluate(
+				(who) =>
+					$('[data-a="mode:flirty"]', stageOf(who)).getAttribute(
+						'aria-pressed',
+					),
+				who,
+			),
+			'true',
+		);
+	});
+
 	// Real controls: scoreable input, rather than only the no-input fallback.
 	for (const game of games.filter((g) => !g.duel))
 		await check(`${game.id}: solo scoring controls`, async () => {

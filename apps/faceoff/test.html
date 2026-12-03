@@ -27,6 +27,7 @@
 		<script src="js/words.js"></script>
 		<script src="js/game-ui.js"></script>
 		<script src="js/question-deck.js"></script>
+		<script src="js/heat.js"></script>
 		<script src="js/games/timer.js"></script>
 		<script src="js/games/reaction.js"></script>
 		<script src="js/games/cut.js"></script>
@@ -38,6 +39,7 @@
 		<script src="js/games/quiz.js"></script>
 		<script src="js/games/duo.js"></script>
 		<script src="js/games/truth-dare.js"></script>
+		<script src="js/games/after-dark.js"></script>
 		<script src="js/games/tabletop.js"></script>
 		<script src="js/games/arcade.js"></script>
 		<script>
@@ -250,7 +252,7 @@
 				const rather = deck('rather', 'q', 30),
 					quiz = deck('know', 'q', 40),
 					flags = deck('flags', 's', 32);
-				eq('all 45 games registered', GAMES.length, 45);
+				eq('all 51 games registered', GAMES.length, 51);
 				eq(
 					'game IDs are unique',
 					new Set(GAMES.map((g) => g.id)).size,

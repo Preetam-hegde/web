@@ -84,6 +84,7 @@ const store = (() => {
 		big: true,
 		groupRounds: 3,
 		timed: true,
+		adult: false,
 	};
 	try {
 		return { ...d, ...JSON.parse(localStorage.getItem(STORE_KEY)) };
@@ -99,6 +100,8 @@ const save = () => {
 	}
 };
 let net = null; // the live link to the other phone (net.js), or null when both play on this one
+/* After Dark and the 18+ moods exist only when the host has switched them on. Two phones: the guest follows the host. */
+const adultOn = () => (net?.role === 'guest' ? !!net.adult : !!store.adult);
 const rawName = (p) => (net ? net.names[p] : store.names[p]) || ''; // online, the names come from the two phones, never from this phone's saved ones
 const nameOf = (p) => rawName(p).trim() || `Player ${p + 1}`;
 const initialOf = (p) => (rawName(p).trim()[0] || String(p + 1)).toUpperCase();

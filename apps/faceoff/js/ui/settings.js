@@ -100,6 +100,11 @@ function renderSettings() {
 		(v) => (store.big = v),
 	);
 	seg($('#dareSeg'), ON_OFF, store.dares, (v) => (store.dares = v));
+	seg($('#adultSeg'), ON_OFF, !!store.adult, (v) => {
+		store.adult = v;
+		if (net?.role === 'host') net.send({ t: 'adult', on: v });
+	});
+	if (net?.role === 'guest') $('#adultPanel').hidden = true; // the host decides
 	$('#seatSeg').hidden = store.mode === 'pass'; // seating only matters when two halves share the screen
 	$('#seatNote').textContent =
 		`${MODE_NOTES[store.mode]} ${store.mode === 'split' ? SEAT_NOTES[store.flip] : ''}`.trim();
