@@ -1,343 +1,321 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Reflex Arena — Pro FPS Aim Trainer</title>
-	<meta name="description" content="A fast-paced browser FPS aim trainer with four dynamic modes, combo-driven visual feedback, and deep performance analytics.">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-	<link rel="stylesheet" href="css/style.css">
-	<link rel="icon" type="image/svg+xml" href="../../v1/favicon.svg">
-	<script data-goatcounter="https://ptwo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</head>
-<body data-screen="menu">
-	<div id="vig" aria-hidden="true"></div>
-	<div id="toast" aria-hidden="true"></div>
-
-	<!-- In-game Crosshair & Hit Layer -->
-	<div id="crosshair">
-		<div class="crosshair-part xh-h"></div>
-		<div class="crosshair-part xh-v"></div>
-		<div class="crosshair-part xh-dot"></div>
-	</div>
-	<div id="hit-layer"></div>
-
-	<div id="app">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Reflex Arena: warm up before Valorant</title>
+		<meta
+			name="description"
+			content="A five-drill aim warm-up for Valorant players: your sensitivity, head-height targets, angle holding and counter-strafing."
+		/>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<link rel="stylesheet" href="css/style.css" />
+		<link rel="icon" type="image/svg+xml" href="../../v1/favicon.svg" />
+		<script
+			data-goatcounter="https://ptwo.goatcounter.com/count"
+			async
+			src="//gc.zgo.at/count.js"
+		></script>
+	</head>
+	<body data-screen="home">
 		<header class="topbar">
-			<button class="brand" type="button" data-go="menu">reflex</button>
+			<button class="brand" type="button" data-go="home">Reflex</button>
 			<nav aria-label="Primary">
-				<button type="button" data-go="menu">Play</button>
-				<button type="button" data-go="stats">Stats</button>
+				<button type="button" data-go="home">Warm-up</button>
+				<button type="button" data-go="history">History</button>
 				<button type="button" data-go="settings">Settings</button>
-				<a href="../../index.html">Portfolio ↗</a>
+				<a href="../../index.html">Portfolio</a>
 			</nav>
 		</header>
 
 		<main>
-			<!-- Menu Screen -->
-			<section class="screen" id="menu">
-				<h1 class="logo" aria-label="Reflex">
-					<span style="--i:0">R</span><span style="--i:1">E</span><span style="--i:2">F</span><span style="--i:3">L</span><span style="--i:4">E</span><span style="--i:5">X</span>
-				</h1>
-				<p class="tag">Aim true. Build muscle memory.</p>
+			<section class="screen" id="home">
+				<div class="hero">
+					<div class="hero-copy">
+						<h1>Warm up, then queue.</h1>
+						<p class="lead" id="routineSummary"></p>
 
-				<div class="modes" id="modes">
-					<button class="card" type="button" data-mode="gridshot">
-						<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-						<kbd>1</kbd>
-						<h3>Gridshot</h3>
-						<p>Speed & precision. 3 targets always active.</p>
-						<div class="best">best: <b id="best-gridshot">0</b> pts</div>
-					</button>
-
-					<button class="card" type="button" data-mode="tracking">
-						<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="m12 3v3m0 12v3m-9-9h3m12 0h3"/></svg>
-						<kbd>2</kbd>
-						<h3>Tracking</h3>
-						<p>Smoothness. Maintain lock on the moving orb.</p>
-						<div class="best">best: <b id="best-tracking">0</b> pts</div>
-					</button>
-
-					<button class="card" type="button" data-mode="reflex">
-						<svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-						<kbd>3</kbd>
-						<h3>Reflex</h3>
-						<p>Reaction speed. Instant spawn and despawn.</p>
-						<div class="best">best: <b id="best-reflex">0</b> pts</div>
-					</button>
-
-					<button class="card" type="button" data-mode="microshot">
-						<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/></svg>
-						<kbd>4</kbd>
-						<h3>Microshot</h3>
-						<p>Micro-adjustments. Tiny targets, tight clusters.</p>
-						<div class="best">best: <b id="best-microshot">0</b> pts</div>
-					</button>
-
-					<button class="card" type="button" data-mode="razor">
-						<svg viewBox="0 0 24 24"><path d="m13 2-2 7h4l-3 9 7-11h-4l3-5z"/></svg>
-						<kbd>5</kbd>
-						<h3>Razor</h3>
-						<p>Sudden death. One miss and it’s over.</p>
-						<div class="best">best: <b id="best-razor">0</b> pts</div>
-					</button>
-
-					<button class="card" type="button" data-mode="zen">
-						<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z"/><circle cx="12" cy="12" r="3"/><path d="M12 7v2m0 6v2m-5-5h2m6 0h2"/></svg>
-						<kbd>6</kbd>
-						<h3>Zen</h3>
-						<p>Infinite flow. Evolves as combo climbs.</p>
-						<div class="best">best: <b id="best-zen">0</b> pts</div>
-					</button>
-				</div>
-
-				<div class="selectors-row">
-					<div class="len" role="group" aria-label="Session length">
-						<span>Duration</span>
-						<button type="button" data-len="30">30s</button>
-						<button type="button" data-len="60">60s</button>
-						<button type="button" data-len="120">120s</button>
-					</div>
-
-					<div class="len" role="group" aria-label="Difficulty">
-						<span>Difficulty</span>
-						<button type="button" data-diff="easy">Easy</button>
-						<button type="button" data-diff="normal">Normal</button>
-						<button type="button" data-diff="hard">Hard</button>
-						<button type="button" data-diff="extreme">Extreme</button>
-					</div>
-				</div>
-
-				<p class="hint">Press <kbd>1</kbd>–<kbd>6</kbd> to jump in · <kbd>r</kbd> restarts · <kbd>esc</kbd> pauses / finishes & saves</p>
-				<div class="menu-watermark">Made with <span class="watermark-heart">❤️</span> by <strong>Preetam Ptwo</strong></div>
-			</section>
-
-			<!-- Play Screen -->
-			<section class="screen" id="play">
-				<div class="hud">
-					<div><b id="hTime">60</b><small>time</small></div>
-					<div><b id="hScore">0</b><small>score</small></div>
-					<div><b id="hAcc">100%</b><small>acc</small></div>
-					<div><b id="hStreak">0</b><small>streak</small></div>
-					<div><b id="hHits">0</b><small>hits</small></div>
-				</div>
-
-				<div id="pause-screen" class="pause-overlay" hidden>
-					<div class="pause-card">
-						<h2>PAUSED</h2>
-						<p class="hint">Press <kbd>space</kbd> to resume · <kbd>esc</kbd> to finish & save</p>
-						<div class="actions">
-							<button type="button" class="primary" id="btnResume">Resume <kbd>space</kbd></button>
-							<button type="button" id="btnFinish">Finish & Save <kbd>esc</kbd> / <kbd>f</kbd></button>
-							<button type="button" id="btnRestart">Restart <kbd>r</kbd></button>
-							<button type="button" data-go="settings">Settings</button>
-							<button type="button" id="btnQuit">Quit <kbd>q</kbd></button>
+						<div class="choices">
+							<div
+								class="seg"
+								data-choice="length"
+								role="group"
+								aria-label="Routine length"
+							>
+								<button type="button" value="quick">Quick</button>
+								<button type="button" value="standard">Standard</button>
+								<button type="button" value="full">Full</button>
+							</div>
+							<div
+								class="seg"
+								data-choice="difficulty"
+								role="group"
+								aria-label="Difficulty"
+							>
+								<button type="button" value="easy">Easy</button>
+								<button type="button" value="normal">Normal</button>
+								<button type="button" value="hard">Hard</button>
+							</div>
 						</div>
+
+						<button class="primary" type="button" id="startWarmup" data-start>
+							Start warm-up
+						</button>
+						<p class="warning" id="blocker" hidden></p>
+						<p class="muted" id="streak"></p>
 					</div>
+
+					<aside class="sens" aria-label="Your sensitivity">
+						<h2>Match your Valorant</h2>
+						<div class="sens-fields">
+							<label
+								>Sensitivity
+								<input
+									type="number"
+									data-number="sens"
+									min="0.01"
+									max="10"
+									step="0.001"
+									inputmode="decimal"
+								/>
+							</label>
+							<label
+								>Mouse DPI
+								<input
+									type="number"
+									data-number="dpi"
+									min="100"
+									max="32000"
+									step="50"
+									inputmode="numeric"
+								/>
+							</label>
+						</div>
+						<dl>
+							<div>
+								<dt>eDPI</dt>
+								<dd class="js-edpi"></dd>
+							</div>
+							<div>
+								<dt>cm for a full turn</dt>
+								<dd class="js-cm"></dd>
+							</div>
+						</dl>
+						<p class="muted">
+							Field of view is locked to Valorant’s 103°. Crosshair and enemy
+							colour are in Settings.
+						</p>
+					</aside>
 				</div>
 
-				<p class="hint" id="playHint">Click to capture mouse · ESC to pause</p>
+				<h2 class="section-title">The routine</h2>
+				<p class="muted">Pick any drill to practise it on its own.</p>
+				<ol class="routine" id="routine"></ol>
 			</section>
 
-			<!-- Results Screen -->
 			<section class="screen" id="results" aria-live="polite">
-				<p class="eyebrow" id="rMode">GRIDSHOT · NORMAL · 60S</p>
-				<div class="big">
-					<b id="rScore">0</b>
-					<span id="rUnit">pts</span>
-					<em id="rPb" hidden>new best</em>
-				</div>
-
-				<div class="kpis" id="rKpis"></div>
-
-				<div class="panel" id="rChart">
-					<div class="panel-head">
-						<h3>Session Timeline</h3>
-						<span class="subtext" id="rChartMeta">Hits & reaction pace</span>
-					</div>
-					<div id="rChartSvg"></div>
-				</div>
-
+				<h1 id="verdict"></h1>
+				<p class="lead" id="verdictText"></p>
+				<ul class="result-rows" id="resultRows"></ul>
 				<div class="actions">
-					<button type="button" class="primary" id="again">Play Again <kbd>enter</kbd></button>
-					<button type="button" data-go="stats">Stats</button>
-					<button type="button" data-go="menu">Menu <kbd>esc</kbd></button>
+					<button class="primary" type="button" data-start>
+						Run the warm-up again
+					</button>
+					<button type="button" id="retryDrill" data-drill=""></button>
+					<button type="button" data-go="home">Back to start</button>
 				</div>
 			</section>
 
-			<!-- Stats Screen -->
-			<section class="screen" id="stats">
-				<h2>Your aim, measured</h2>
-				<div class="kpis" id="sKpis"></div>
-
-				<div class="cols">
-					<div class="panel">
-						<div class="panel-head">
-							<h3>Score · last 30 runs</h3>
-							<div class="seg" id="sFilter" role="group" aria-label="Filter mode">
-								<button type="button" data-f="all">All</button>
-								<button type="button" data-f="gridshot">Grid</button>
-								<button type="button" data-f="tracking">Track</button>
-								<button type="button" data-f="reflex">Reflex</button>
-								<button type="button" data-f="microshot">Micro</button>
-								<button type="button" data-f="razor">Razor</button>
-								<button type="button" data-f="zen">Zen</button>
-							</div>
-						</div>
-						<div id="sChart"></div>
-					</div>
-
-					<div class="panel">
-						<h3>Personal bests</h3>
-						<ul class="bests" id="sBest"></ul>
-					</div>
+			<section class="screen" id="history">
+				<h1>Your history</h1>
+				<div id="historyEmpty">
+					<p class="lead">Run a warm-up and your trend shows up here.</p>
+					<button class="primary" type="button" data-go="home">
+						Go to the warm-up
+					</button>
 				</div>
-
-				<div class="panel">
-					<div class="panel-head">
-						<h3>Performance Breakdown</h3>
-						<div class="seg" id="sMetric" role="group" aria-label="Metric view">
-							<button type="button" data-m="accuracy">Accuracy</button>
-							<button type="button" data-m="pace">Reaction Pace</button>
-						</div>
-					</div>
-					<div id="sBreakdown"></div>
-				</div>
-
-				<div class="panel">
-					<h3>Recent runs</h3>
+				<div id="historyBody">
+					<p class="muted" id="trendNote"></p>
+					<ul class="trends" id="trends"></ul>
+					<h2 class="section-title">Recent sessions</h2>
 					<div class="table-wrap">
-						<table id="sRuns"></table>
+						<table>
+							<thead>
+								<tr>
+									<th>When</th>
+									<th>Session</th>
+									<th>Level</th>
+									<th>Scores</th>
+								</tr>
+							</thead>
+							<tbody id="log"></tbody>
+						</table>
 					</div>
+					<button type="button" id="resetHistory">Delete history</button>
 				</div>
-
-				<button type="button" class="ghost" id="resetStats">Reset stats</button>
 			</section>
 
-			<!-- Settings Screen -->
 			<section class="screen" id="settings">
-				<h2>Settings & Calibration</h2>
-
+				<h1>Settings</h1>
 				<div class="settings-grid">
-					<!-- Crosshair Designer -->
 					<div class="panel">
-						<div class="panel-head">
-							<h3>Crosshair Designer</h3>
-							<div class="seg" id="xhPresets" role="group" aria-label="Crosshair Presets">
-								<button type="button" data-xh="dot">Dot</button>
-								<button type="button" data-xh="cross">Cross</button>
-								<button type="button" data-xh="circle">Circle</button>
-								<button type="button" data-xh="plus">Plus</button>
-							</div>
-						</div>
-
-						<div class="xh-preview-container">
-							<div class="xh-preview-target"></div>
-							<div id="xh-preview" class="xh-preview">
-								<div class="crosshair-part xh-h"></div>
-								<div class="crosshair-part xh-v"></div>
-								<div class="crosshair-part xh-dot"></div>
-							</div>
-						</div>
-
-						<div class="controls-grid">
-							<div class="control-row">
-								<label for="xh-size">Size <span id="xh-size-val">10</span></label>
-								<input type="range" id="xh-size" min="4" max="32" value="10">
-							</div>
-							<div class="control-row">
-								<label for="xh-thick">Thickness <span id="xh-thick-val">2</span></label>
-								<input type="range" id="xh-thick" min="1" max="8" value="2">
-							</div>
-							<div class="control-row">
-								<label for="xh-gap">Center Gap <span id="xh-gap-val">0</span></label>
-								<input type="range" id="xh-gap" min="0" max="14" value="0">
-							</div>
-							<div class="control-row">
-								<label for="xh-outline">Outline <span id="xh-outline-val">0</span></label>
-								<input type="range" id="xh-outline" min="0" max="3" value="0">
-							</div>
-							<div class="control-row">
-								<label for="xh-color">Color</label>
-								<input type="color" id="xh-color" value="#00f0ff">
-							</div>
-							<div class="control-row">
-								<label for="xh-opacity">Opacity <span id="xh-opacity-val">100%</span></label>
-								<input type="range" id="xh-opacity" min="10" max="100" value="100">
-							</div>
-							<div class="control-row full">
-								<label class="check-label">
-									<input type="checkbox" id="xh-show-dot">
-									<span>Center Dot</span>
-								</label>
-							</div>
-						</div>
+						<h2>Crosshair</h2>
+						<div class="preview"><div class="crosshair"></div></div>
+						<div
+							class="swatches"
+							id="swatches"
+							role="group"
+							aria-label="Crosshair colour"
+						></div>
+						<label
+							>Line length
+							<input type="range" data-crosshair="length" min="1" max="14"
+						/></label>
+						<label
+							>Thickness
+							<input type="range" data-crosshair="thickness" min="1" max="6"
+						/></label>
+						<label
+							>Gap from centre
+							<input type="range" data-crosshair="gap" min="0" max="12"
+						/></label>
+						<label class="check"
+							><input type="checkbox" data-crosshair="dot" /> Centre dot</label
+						>
+						<label class="check"
+							><input type="checkbox" data-crosshair="outline" /> Black
+							outline</label
+						>
 					</div>
 
-					<!-- Mouse & Input Settings -->
 					<div class="panel">
-						<h3>Mouse & Controls</h3>
-						<div class="controls-grid">
-							<div class="control-row">
-								<label for="sens-profile">Profile</label>
-								<select id="sens-profile">
-									<option value="standard">Standard (Source / Apex / CS)</option>
-									<option value="valorant">Valorant (3.18x)</option>
-									<option value="overwatch">Overwatch / CoD</option>
-								</select>
-							</div>
-							<div class="control-row">
-								<label for="sensitivity">Sensitivity <span id="sens-val">1.00</span></label>
-								<input type="range" id="sensitivity" min="0.05" max="5.0" step="0.01" value="1.0">
-							</div>
-							<div class="control-row full">
-								<label class="check-label">
-									<input type="checkbox" id="mouse-accel">
-									<span>Mouse Acceleration (Dynamic speed multiplier)</span>
-								</label>
-							</div>
-							<div class="control-row">
-								<label for="fov">Field of View <span id="fov-val">75°</span></label>
-								<input type="range" id="fov" min="60" max="120" step="1" value="75">
-							</div>
-							<div class="control-row">
-								<label for="target-size">Target Size <span id="target-size-val">1.0x</span></label>
-								<input type="range" id="target-size" min="0.5" max="2.0" step="0.1" value="1.0">
-							</div>
+						<h2>Mouse</h2>
+						<div class="sens-fields">
+							<label
+								>Sensitivity
+								<input
+									type="number"
+									data-number="sens"
+									min="0.01"
+									max="10"
+									step="0.001"
+									inputmode="decimal"
+								/>
+							</label>
+							<label
+								>Mouse DPI
+								<input
+									type="number"
+									data-number="dpi"
+									min="100"
+									max="32000"
+									step="50"
+									inputmode="numeric"
+								/>
+							</label>
+						</div>
+						<label
+							>Fine-tune <span id="trimValue"></span>
+							<input
+								type="range"
+								data-number="trim"
+								min="0.5"
+								max="2"
+								step="0.01"
+							/>
+						</label>
+						<p class="muted">
+							A full turn should take <strong class="js-cm"></strong> cm of
+							mouse movement. If it takes more here, raise Fine-tune. If less,
+							lower it.
+						</p>
+
+						<h2>Enemy highlight</h2>
+						<div
+							class="seg"
+							data-choice="outline"
+							role="group"
+							aria-label="Enemy highlight colour"
+						>
+							<button type="button" value="red">Red</button>
+							<button type="button" value="yellow">Yellow</button>
+							<button type="button" value="purple">Purple</button>
 						</div>
 
-						<h3 style="margin-top: 24px;">Audio & Atmosphere</h3>
-						<div class="controls-grid">
-							<div class="control-row">
-								<label for="volume">Master Volume <span id="volume-val">30%</span></label>
-								<input type="range" id="volume" min="0" max="1" step="0.05" value="0.3">
-							</div>
-							<div class="control-row full">
-								<label class="check-label">
-									<input type="checkbox" id="sound-enabled" checked>
-									<span>Sound Effects (Hit pings, combo chords)</span>
-								</label>
-							</div>
-							<div class="control-row full">
-								<label class="check-label">
-									<input type="checkbox" id="particles-enabled" checked>
-									<span>3D Hit Particles & Shockwaves</span>
-								</label>
-							</div>
-						</div>
+						<h2>Screen and sound</h2>
+						<label class="check"
+							><input type="checkbox" id="fullscreen" /> Go fullscreen while
+							training</label
+						>
+						<label
+							>Volume
+							<input
+								type="range"
+								data-number="volume"
+								min="0"
+								max="1"
+								step="0.05"
+						/></label>
 					</div>
-				</div>
-
-				<div class="actions" style="margin-top: 18px;">
-					<button type="button" class="primary" data-go="menu">Done & Save</button>
 				</div>
 			</section>
 		</main>
-	</div>
 
-	<script src="js/game.js"></script>
-</body>
+		<footer>
+			<p>
+				Made by Preetam Ptwo. A fan-made trainer, not affiliated with Riot
+				Games. Valorant is a trademark of Riot Games.
+			</p>
+		</footer>
+
+		<div class="range-view">
+			<div id="stage"></div>
+			<div class="crosshair" id="aim"></div>
+			<div id="hitmarker" aria-hidden="true"></div>
+			<p id="say" aria-live="polite"></p>
+			<div id="speed" hidden><i></i></div>
+
+			<div class="hud">
+				<p id="hudName"></p>
+				<b id="hudTime"></b>
+				<p id="hudLive"></p>
+			</div>
+			<ol class="progress" id="progress"></ol>
+
+			<div id="intro" hidden>
+				<h2 id="introName"></h2>
+				<p id="introHint"></p>
+				<b id="introCount"></b>
+			</div>
+
+			<div id="overlay" hidden>
+				<div class="dialog">
+					<h2 id="overlayTitle"></h2>
+					<p id="overlayText"></p>
+					<p class="warning" id="rawNote" hidden>
+						This browser can’t give raw mouse input, so Windows acceleration may
+						apply. Chrome or Edge work best.
+					</p>
+					<div class="actions">
+						<button class="primary" type="button" id="resume">Start</button>
+						<button type="button" id="restartDrill">Restart drill</button>
+						<button type="button" id="skipDrill">Skip drill</button>
+						<button type="button" id="endSession">Back</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+		<script src="js/store.js"></script>
+		<script src="js/audio.js"></script>
+		<script src="js/range.js"></script>
+		<script src="js/drills.js"></script>
+		<script src="js/app.js"></script>
+	</body>
 </html>

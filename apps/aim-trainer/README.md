@@ -1,25 +1,28 @@
 # Reflex Arena
 
-Browser FPS aim trainer built with Three.js, procedural Web Audio and SVG analytics. No build step.
+A browser warm-up to run before queueing for Valorant. Five drills at head height, using your own sensitivity. Built with Three.js and plain JavaScript, no build step.
 
-## Modes
+## The routine
 
-| Key | Mode | Focus |
-|---|---|---|
-| 1 | Gridshot | Speed and precision with three simultaneous targets |
-| 2 | Tracking | Smooth target lock on moving orbs |
-| 3 | Reflex | Reaction time with instant spawn/despawn |
-| 4 | Microshot | Small targets in tight clusters |
-| 5 | Razor | Sudden death — one miss ends the run |
-| 6 | Zen | Endless warm-up; atmosphere and target count evolve with combo |
+| # | Drill | Trains | Score |
+|---|---|---|---|
+| 1 | Tracking | Staying on a strafing bot | % of time on target |
+| 2 | Flicks | Snapping to heads; one headshot kills, four body shots | Kills per minute |
+| 3 | Micro-adjust | Small corrections between close heads | Kills per minute |
+| 4 | Hold the angle | Crosshair placement and reaction to a peek | Median reaction (ms) |
+| 5 | Counter-strafe | Strafe with A/D, stop, then shoot | Kills per minute |
 
-## Features
+Quick, Standard and Full run about 3, 5 and 10 minutes. Any drill can also be played on its own.
 
-- Neon 3D arena with mode-coloured targets, particle bursts, hitmarkers and combo toasts
-- Procedural audio that rises in pitch along combo streaks (no sound files)
-- Results screen with session timeline, accuracy and reaction-time breakdowns
-- 30-run progression chart (filterable by mode), personal bests per mode, difficulty and duration, and a recent-sessions table
-- Calibration: live crosshair designer (size, thickness, gap, outline, colour, opacity, dot, presets), sensitivity profiles (Standard, Valorant, Overwatch), optional mouse acceleration, FOV 60–120°, target size 0.5–2×, volume and FX toggles
+After a warm-up, each score is compared with your average of the last five runs on the same difficulty, so you can see whether you are warm yet.
+
+## Matching Valorant
+
+- Enter your in-game sensitivity and mouse DPI. One mouse count turns `0.07 × sensitivity` degrees, as in Valorant.
+- Field of view is fixed at 103° horizontal on a 16:9 screen.
+- Raw mouse input is requested, so Windows acceleration is skipped (Chrome and Edge).
+- If a full turn takes a different distance than the page says, adjust **Fine-tune** in Settings. Some browsers scale mouse movement with the display scaling setting.
+- Counter-strafe movement is an approximation, not a copy of Valorant's.
 
 ## Controls
 
@@ -27,15 +30,22 @@ Browser FPS aim trainer built with Three.js, procedural Web Audio and SVG analyt
 |---|---|
 | Mouse | Aim |
 | Left click | Shoot (hold in Tracking) |
-| 1–4 | Launch a mode from the menu |
-| Esc | Pause / back to menu |
-| R | Restart session |
-| Enter | Play again from results |
+| A / D | Strafe (Counter-strafe) |
+| Esc | Pause |
+| Space or Enter | Resume |
+
+## Files
+
+| File | Contents |
+|---|---|
+| `js/store.js` | Settings, history, sensitivity maths |
+| `js/audio.js` | Procedural sound effects |
+| `js/range.js` | 3D range, bots, hit detection |
+| `js/drills.js` | The five drills |
+| `js/app.js` | Screens and session flow |
 
 ## Data
 
-Settings, crosshair, personal bests and history are stored in `localStorage` under `reflex:v2`.
+Settings and history are stored in `localStorage` under `reflex:v3`. Sensitivity (from the old Valorant profile) and volume are carried over from `reflex:v2`.
 
-## Tech
-
-Three.js r128, Web Audio API, hand-written SVG charts, plain CSS.
+A fan-made trainer, not affiliated with Riot Games.

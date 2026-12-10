@@ -85,12 +85,12 @@ const projects = [
 	{
 		name: "Reflex Arena",
 		shot: "resource/Image/projects/aim-trainer.jpg",
-		blurb: "Browser aim trainer with six drills, tunable FOV, target size and difficulty, and personal records.",
+		blurb: "A five-drill warm-up to run before Valorant: your sensitivity, head-height bots and counter-strafing.",
 		category: "games",
 		icon: "crosshair",
 		link: "apps/aim-trainer/index.html",
 		description:
-			"A browser-based FPS aim trainer with configurable FOV, target size, duration, and difficulty modes — track accuracy, hit rate, and personal records over sessions.",
+			"A browser warm-up for Valorant players: tracking, flicks, micro-adjustments, angle holding and counter-strafing at your own sensitivity, with each run compared against your recent average.",
 		tech: [
 			"HTML5",
 			"CSS3",
