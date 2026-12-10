@@ -91,6 +91,11 @@ class SoundEngine {
 		this.tone(140, 0.1, 0.2, { type: "square" });
 	}
 
+	playHurt() {
+		this.hiss(0.18, 0.5, "lowpass", 400);
+		this.tone(180, 0.22, 0.5, { type: "sawtooth", to: 60 });
+	}
+
 	playBodyHit() {
 		this.hiss(0.07, 0.4, "lowpass", 700);
 		this.tone(300, 0.09, 0.45, { type: "triangle", to: 130 });

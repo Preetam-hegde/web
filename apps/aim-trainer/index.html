@@ -14,7 +14,7 @@
 			href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap"
 			rel="stylesheet"
 		/>
-		<link rel="stylesheet" href="css/style.css?v=3" />
+		<link rel="stylesheet" href="css/style.css?v=4" />
 		<link rel="icon" type="image/svg+xml" href="../../v1/favicon.svg" />
 		<script
 			data-goatcounter="https://ptwo.goatcounter.com/count"
@@ -115,8 +115,62 @@
 				</div>
 
 				<h2 class="section-title">The routine</h2>
-				<p class="muted">Pick any drill to practise it on its own.</p>
+				<p class="muted">In order. Pick any drill to practise it on its own.</p>
 				<ol class="routine" id="routine"></ol>
+
+				<details class="why">
+					<summary>Why this routine</summary>
+					<ul>
+						<li>
+							Head level and flicks first, then movement, then peeking, about 10
+							to 15 minutes with a Deathmatch at the end: the shape most guides
+							share (<a
+								href="https://prosettings.net/blog/valorant-warmup-how-to/"
+								rel="noopener"
+								target="_blank"
+								>ProSettings</a
+							>,
+							<a
+								href="https://dignitas.gg/articles/the-best-way-to-warm-up-like-a-pro-in-valorant"
+								rel="noopener"
+								target="_blank"
+								>Dignitas</a
+							>).
+						</li>
+						<li>
+							Starting on crosshair placement, counter-strafing, and playing the
+							Deathmatch to practise rather than win: the routine of a
+							<a
+								href="https://gaviotache.github.io/radiant-routine.html"
+								rel="noopener"
+								target="_blank"
+								>three-time Radiant player</a
+							>.
+						</li>
+						<li>
+							Spray control isn’t here because this range can’t copy Valorant’s
+							recoil. Spend a minute on it in The Range.
+						</li>
+						<li>
+							The evidence is thin. The one controlled study we could read, a
+							<a
+								href="https://jyx.jyu.fi/jyx/Record/jyx_123456789_103912"
+								rel="noopener"
+								target="_blank"
+								>2025 master’s thesis with 16 players</a
+							>, found no significant effect of the warm-ups it tested, which
+							were physical and reaction drills. Treat this as a way to get your
+							hands going, not a proven boost.
+						</li>
+					</ul>
+				</details>
+
+				<h2 class="section-title">Extras</h2>
+				<p class="muted">
+					Not part of the warm-up. Guides disagree on whether tracking helps for
+					Valorant.
+				</p>
+				<ol class="routine extras" id="extras"></ol>
 			</section>
 
 			<section class="screen" id="results" aria-live="polite">
@@ -125,6 +179,11 @@
 				<p class="muted" id="resultStats"></p>
 				<ul class="result-rows" id="resultRows"></ul>
 				<p id="resultAim" class="lead"></p>
+				<p class="next-step" id="finishInGame">
+					Now in Valorant: a minute of spraying in The Range, then one
+					Deathmatch. Keep the crosshair at head height and stop before you
+					shoot.
+				</p>
 				<div class="actions">
 					<button class="primary" type="button" data-start>
 						Run the warm-up again
@@ -341,14 +400,14 @@
 		</div>
 
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-		<script src="js/store.js?v=3"></script>
-		<script src="js/audio.js?v=3"></script>
-		<script src="js/range.js?v=3"></script>
-		<script src="js/effects.js?v=3"></script>
-		<script src="js/feedback.js?v=3"></script>
-		<script src="js/analysis.js?v=3"></script>
-		<script src="js/history.js?v=3"></script>
-		<script src="js/drills.js?v=3"></script>
-		<script src="js/app.js?v=3"></script>
+		<script src="js/store.js?v=4"></script>
+		<script src="js/audio.js?v=4"></script>
+		<script src="js/range.js?v=4"></script>
+		<script src="js/effects.js?v=4"></script>
+		<script src="js/feedback.js?v=4"></script>
+		<script src="js/analysis.js?v=4"></script>
+		<script src="js/history.js?v=4"></script>
+		<script src="js/drills.js?v=4"></script>
+		<script src="js/app.js?v=4"></script>
 	</body>
 </html>

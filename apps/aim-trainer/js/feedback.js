@@ -131,6 +131,11 @@ class Feedback {
 		this.play(live, [{ scale: 1.35 }, { scale: 1 }], 200);
 	}
 
+	// Red edges when a bot shoots you.
+	hurt() {
+		this.play(this.el.edge, [{ opacity: 1 }, { opacity: 0 }], 600);
+	}
+
 	speed(speed, isAccurate) {
 		const el = this.el.speed;
 		el.classList.toggle("accurate", isAccurate);

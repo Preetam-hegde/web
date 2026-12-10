@@ -726,7 +726,7 @@ body[data-screen="play"] .range-view {
 #speed {
 	position: absolute;
 	left: 50%;
-	top: calc(50% + 26px);
+	top: calc(50% + 84px);
 	width: 90px;
 	height: 5px;
 	translate: -50% 0;
@@ -1148,6 +1148,56 @@ body[data-screen="analysis"] nav [data-go="analysis"] {
 	margin-bottom: 1.5rem;
 }
 
+/* ── Routine extras ──────────────────────────────────────── */
+/* Short drills still need room for their text. */
+.routine li {
+	min-width: 8.5rem;
+}
+
+.routine .in-game div {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.2rem;
+	width: 100%;
+	padding: 0.9rem 0.85rem;
+	border: 2px dashed var(--line);
+	border-top: 6px solid var(--signal);
+	font-size: 0.9rem;
+}
+
+.routine .in-game .seg-time {
+	color: var(--signal-dark);
+}
+
+.routine.extras li {
+	flex-grow: 0 !important;
+	flex-basis: 15rem;
+}
+
+.why {
+	margin-top: 0.75rem;
+}
+
+.why ul {
+	margin-top: 0.5rem;
+	padding-left: 1.1rem;
+	list-style: disc;
+	max-width: 85ch;
+}
+
+.why li + li {
+	margin-top: 0.35rem;
+}
+
+.next-step {
+	margin-bottom: 1.5rem;
+	padding: 0.9rem 1.1rem;
+	background: var(--wall);
+	border-left: 6px solid var(--signal);
+	font-weight: 600;
+}
+
 /* ── Small screens ───────────────────────────────────────── */
 @media (max-width: 860px) {
 	.hero,
@@ -1163,7 +1213,8 @@ body[data-screen="analysis"] nav [data-go="analysis"] {
 		flex-direction: column;
 	}
 
-	.routine li {
+	.routine li,
+	.routine.extras li {
 		flex-basis: auto;
 	}
 

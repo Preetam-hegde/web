@@ -90,7 +90,7 @@ const projects = [
 		icon: "crosshair",
 		link: "apps/aim-trainer/index.html",
 		description:
-			"A browser warm-up for Valorant players: tracking, flicks, micro-adjustments, angle holding and counter-strafing at your own sensitivity, with each run compared against your recent average.",
+			"A browser warm-up for Valorant players: head-level, flicks, micro-adjustments, counter-strafing and peek-and-clear at your own sensitivity, with aim analysis and a history of your runs.",
 		tech: [
 			"HTML5",
 			"CSS3",

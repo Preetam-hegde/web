@@ -8,7 +8,7 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const ROUTINES = {
 	quick: { name: "Quick", scale: 0.6 },
 	standard: { name: "Standard", scale: 1 },
-	full: { name: "Full", scale: 2 },
+	full: { name: "Full", scale: 1.5 },
 };
 const CROSSHAIR_COLOURS = [
 	"#00ff9d",
@@ -99,6 +99,7 @@ class WarmupApp {
 			shoot: (options) => this.shoot(options),
 			hit: (shot, result) => this.hit(shot, result),
 			breakStreak: () => this.breakStreak(),
+			hurt: () => this.hurt(),
 			track: (bot) => this.recorder.track(bot),
 			recordLag: (degrees) => this.recorder.addLag(degrees),
 			say: (text, tone) => this.feedback.say(text, tone),
@@ -134,29 +135,30 @@ class WarmupApp {
 	}
 
 	renderHome() {
-		const total = DRILLS.reduce(
+		const routine = ROUTINE_IDS.map(getDrill);
+		const total = routine.reduce(
 			(sum, drill) => sum + this.getDuration(drill),
 			0,
 		);
 		$("#routineSummary").textContent =
-			`Five drills, about ${formatMinutes(total)}, at your Valorant sens.`;
+			`Five drills, about ${formatMinutes(total)}, then one Deathmatch in Valorant.`;
 
-		$("#routine").innerHTML = DRILLS.map((drill) => {
-			const usual = getUsualValue(this.store, drill.id, this.store.difficulty);
-			const record =
-				usual === null
-					? "Not played yet"
-					: `Usual ${formatValue(drill, usual)} ${drill.unit}`;
-			return `
-				<li style="flex-grow: ${drill.seconds}">
-					<button type="button" data-drill="${drill.id}">
-						<span class="seg-time">${this.getDuration(drill)}s</span>
-						<strong>${drill.name}</strong>
-						<span>${drill.summary}</span>
-						<span class="seg-usual">${record}</span>
-					</button>
-				</li>`;
-		}).join("");
+		const deathmatch = `
+			<li class="in-game" style="flex-grow: 90">
+				<div>
+					<span class="seg-time">In Valorant</span>
+					<strong>Deathmatch</strong>
+					<span>Head level and stop to shoot. Practise, don’t chase the score.</span>
+				</div>
+			</li>`;
+		$("#routine").innerHTML =
+			routine.map((drill) => this.buildDrillButton(drill)).join("") +
+			deathmatch;
+		$("#extras").innerHTML = DRILLS.filter(
+			(drill) => !ROUTINE_IDS.includes(drill.id),
+		)
+			.map((drill) => this.buildDrillButton(drill))
+			.join("");
 
 		const { streak, daysAgo } = getWarmupStreak(this.store);
 		let note = "No warm-ups yet.";
@@ -172,6 +174,21 @@ class WarmupApp {
 		$("#startWarmup").disabled = Boolean(blocker);
 	}
 
+	buildDrillButton(drill) {
+		const usual = getUsualValue(this.store, drill.id, this.store.difficulty);
+		const record =
+			usual === null ? "Not played yet" : `Usual ${formatScore(drill, usual)}`;
+		return `
+			<li style="flex-grow: ${drill.seconds}">
+				<button type="button" data-drill="${drill.id}">
+					<span class="seg-time">${this.getDuration(drill)}s</span>
+					<strong>${drill.name}</strong>
+					<span>${drill.summary}</span>
+					<span class="seg-usual">${record}</span>
+				</button>
+			</li>`;
+	}
+
 	getBlocker() {
 		if (!this.range)
 			return "The range needs WebGL, which this browser has turned off.";
@@ -185,6 +202,7 @@ class WarmupApp {
 	}
 
 	renderResults(session, rows) {
+		$("#finishInGame").hidden = session.kind !== "warmup";
 		const stats = $("#resultStats");
 		stats.hidden = !session.kills;
 		stats.textContent = `${session.kills} kills. Best streak: ${session.bestStreak}.`;
@@ -275,11 +293,7 @@ class WarmupApp {
 			} else if (target.dataset.go) this.show(target.dataset.go);
 			else if (target.dataset.drill)
 				this.startSession([target.dataset.drill], "drill");
-			else
-				this.startSession(
-					DRILLS.map((drill) => drill.id),
-					"warmup",
-				);
+			else this.startSession(ROUTINE_IDS, "warmup");
 		});
 	}
 
@@ -490,7 +504,7 @@ class WarmupApp {
 		session.phase = "run";
 		session.clock = session.duration = this.getDuration(drill);
 		$("#intro").hidden = true;
-		$("#speed").hidden = drill.id !== "strafe";
+		$("#speed").hidden = !drill.strafes;
 		session.runner = drill.create(this.env);
 		this.sound.playGo();
 	}
@@ -775,6 +789,13 @@ class WarmupApp {
 		this.effects.death(shot.bot, isHead);
 		this.sound.playKill(session.streak, isHead);
 		this.feedback.kill({ streak: session.streak, isHead, ms });
+	}
+
+	// A bot got its shot off first.
+	hurt() {
+		this.sound.playHurt();
+		this.feedback.hurt();
+		this.breakStreak();
 	}
 
 	breakStreak() {

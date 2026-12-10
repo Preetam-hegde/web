@@ -6,15 +6,22 @@ A browser warm-up to run before queueing for Valorant. Five drills at head heigh
 
 | # | Drill | Trains | Score |
 |---|---|---|---|
-| 1 | Tracking | Staying on a strafing bot | % of time on target |
+| 1 | Head level | Crosshair placement; bots walk into it | % dropped with the first shot |
 | 2 | Flicks | Snapping to heads; one headshot kills, four body shots | Kills per minute |
 | 3 | Micro-adjust | Small corrections between close heads | Kills per minute |
-| 4 | Hold the angle | Crosshair placement and reaction to a peek | Median reaction (ms) |
-| 5 | Counter-strafe | Strafe with A/D, stop, then shoot | Kills per minute |
+| 4 | Counter-strafe | Strafe with A/D, stop, then shoot | Kills per minute |
+| 5 | Peek and clear | Strafe out of cover and shoot before the bot does | Kills per minute |
+| 6 | Deathmatch | In Valorant, not in the browser | |
 
-Quick, Standard and Full run about 3, 5 and 10 minutes. Any drill can also be played on its own.
+Quick, Standard and Full run about 5, 9 and 13 minutes. Extras (Tracking, Gridshot) and any routine drill can be played on their own.
 
 After a warm-up, each score is compared with your average of the last five runs on the same difficulty, so you can see whether you are warm yet.
+
+### Why this order
+
+- Flick and head-level work, then movement, then peeking, with a Deathmatch last, is the shape most guides share: [ProSettings](https://prosettings.net/blog/valorant-warmup-how-to/), [Dignitas](https://dignitas.gg/articles/the-best-way-to-warm-up-like-a-pro-in-valorant), [Gaviotache](https://gaviotache.github.io/radiant-routine.html).
+- The evidence is thin. A [2025 master's thesis](https://jyx.jyu.fi/jyx/Record/jyx_123456789_103912) with 16 players found no significant effect of the physical and reaction warm-ups it tested.
+- Spray control is left to Valorant's Range, because recoil isn't simulated.
 
 ## Feedback
 

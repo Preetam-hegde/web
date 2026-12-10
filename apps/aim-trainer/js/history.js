@@ -96,29 +96,35 @@ const getTrendNote = (values, lowerIsBetter) => {
 };
 
 const buildDrillCharts = (sessions) =>
-	DRILLS.map((drill) => {
-		const points = sessions
-			.flatMap((session) =>
-				session.results
-					.filter((result) => result.drill === drill.id)
-					.map((result) => ({ at: session.at, value: result.value })),
-			)
-			.slice(-30);
-		if (!points.length) {
-			return `<section class="finding"><h3>${drill.name}</h3><p class="muted">Not played on this level.</p></section>`;
-		}
-		const values = points.map((point) => point.value);
-		const best = drill.lowerIsBetter
-			? Math.min(...values)
-			: Math.max(...values);
-		const format = (value) => formatValue(drill, value);
-		return `<section class="finding">
+	DRILLS.filter(
+		(drill) =>
+			ROUTINE_IDS.includes(drill.id) ||
+			sessions.some((s) => s.results.some((r) => r.drill === drill.id)),
+	)
+		.map((drill) => {
+			const points = sessions
+				.flatMap((session) =>
+					session.results
+						.filter((result) => result.drill === drill.id)
+						.map((result) => ({ at: session.at, value: result.value })),
+				)
+				.slice(-30);
+			if (!points.length) {
+				return `<section class="finding"><h3>${drill.name}</h3><p class="muted">Not played on this level.</p></section>`;
+			}
+			const values = points.map((point) => point.value);
+			const best = drill.lowerIsBetter
+				? Math.min(...values)
+				: Math.max(...values);
+			const format = (value) => formatValue(drill, value);
+			return `<section class="finding">
 			<h3>${drill.name}</h3>
 			<p><span class="figure">${format(values.at(-1))} <small>${drill.unit}</small></span> latest, best ${format(best)}</p>
 			${drawChart(points, { lowerIsBetter: drill.lowerIsBetter, format })}
 			<p class="muted">${getTrendNote(values, drill.lowerIsBetter)}</p>
 		</section>`;
-	}).join("");
+		})
+		.join("");
 
 // Movement habits per session, from the sessions that still keep that data.
 const buildHabitCharts = (sessions) => {
