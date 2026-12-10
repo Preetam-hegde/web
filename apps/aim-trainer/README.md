@@ -44,6 +44,10 @@ After a warm-up, each score is compared with your average of the last five runs 
 | `js/drills.js` | The five drills |
 | `js/app.js` | Screens and session flow |
 
+## Deploying changes
+
+The live site's CDN caches CSS and JS for four hours. After editing any of them, raise the `?v=` number on the links in `index.html`, or visitors can get a new page with old files.
+
 ## Data
 
 Settings and history are stored in `localStorage` under `reflex:v3`. Sensitivity (from the old Valorant profile) and volume are carried over from `reflex:v2`.
