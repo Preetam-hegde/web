@@ -48,28 +48,48 @@ const placeAt = (yawDegrees, distance) => {
 	return { x: Math.sin(yaw) * distance, z: -Math.cos(yaw) * distance };
 };
 
-const makeTally = () => ({ shots: 0, hits: 0, headshots: 0, kills: 0 });
+const FIRE_INTERVAL = 1 / 9.75; // sustained fire, at the Vandal's rate
+
+const makeTally = () => ({
+	shots: 0,
+	hits: 0,
+	headshots: 0,
+	kills: 0,
+	misses: [],
+});
 
 // One bullet with Vandal-like damage. Returns true when it killed the bot.
 const fireShot = (env, tally) => {
 	tally.shots += 1;
-	const hit = env.range.castShot();
-	if (!hit) return false;
+	const shot = env.shoot();
+	if (!shot.bot) {
+		if (shot.miss) tally.misses.push(shot.miss);
+		return false;
+	}
 
 	tally.hits += 1;
-	const isHead = hit.part === "head";
-	hit.bot.hp -= isHead ? 160 : 40;
-	if (isHead) {
-		tally.headshots += 1;
-		env.sound.playHeadshot();
-	} else {
-		env.sound.playBodyHit();
-	}
-	env.showHit(isHead);
-	if (hit.bot.hp > 0) return false;
+	const isHead = shot.part === "head";
+	const damage = isHead ? 160 : 40;
+	shot.bot.hp -= damage;
+	if (isHead) tally.headshots += 1;
+	const killed = shot.bot.hp <= 0;
+	if (killed) tally.kills += 1;
+	env.hit(shot, { damage, isHead, killed });
+	return killed;
+};
 
-	tally.kills += 1;
-	return true;
+// Which way your misses tend to go, e.g. "misses lean low left".
+const getMissLean = (misses) => {
+	if (misses.length < 3) return [];
+	const mean = (key) =>
+		misses.reduce((sum, miss) => sum + miss[key], 0) / misses.length;
+	const yaw = mean("yaw");
+	const pitch = mean("pitch");
+	const words = [
+		pitch > 0.4 ? "low" : pitch < -0.4 ? "high" : "",
+		yaw > 0.4 ? "left" : yaw < -0.4 ? "right" : "",
+	].filter(Boolean);
+	return words.length ? [`misses lean ${words.join(" ")}`] : [];
 };
 
 const trackingDrill = {
@@ -83,8 +103,15 @@ const trackingDrill = {
 		const { range, level, input } = env;
 		const bot = range.addBot({ x: 0, z: -11, headScale: level.head });
 		let velocity = pickSign() * level.botSpeed;
+		// How far the crosshair trails the bot in the direction it is moving.
+		const noteLag = () => {
+			const { yaw } = range.getHeadOffset(bot);
+			if (Math.abs(yaw) < 6) env.recordLag(yaw * Math.sign(velocity));
+		};
 		let turnIn = randomBetween(0.35, 1.1);
 		let tickIn = 0;
+		let fireIn = 0;
+		let lock = 0;
 		let total = 0;
 		let onBot = 0;
 		let onHead = 0;
@@ -100,17 +127,35 @@ const trackingDrill = {
 				bot.group.position.x += velocity * dt;
 
 				total += dt;
-				if (!input.firing) return;
-				engaged = true;
-				const hit = range.castShot();
-				if (!hit) return;
-				onBot += dt;
-				if (hit.part === "head") onHead += dt;
-				tickIn -= dt;
-				if (tickIn <= 0) {
-					env.sound.playTrackTick();
-					tickIn = 0.11;
+				if (!input.firing) {
+					lock = 0;
+					fireIn = 0;
+					return;
 				}
+				engaged = true;
+
+				// Score is time on target. The bullets are what you see and hear.
+				const aim = range.castShot();
+				noteLag();
+				if (aim.bot) {
+					onBot += dt;
+					if (aim.part === "head") onHead += dt;
+					lock += dt;
+					tickIn -= dt;
+					if (tickIn <= 0) {
+						env.sound.playTrackTick(lock);
+						tickIn = 0.11;
+					}
+				} else {
+					lock = 0;
+				}
+
+				fireIn -= dt;
+				if (fireIn > 0) return;
+				fireIn += FIRE_INTERVAL;
+				const shot = env.shoot({ auto: true });
+				if (!shot.bot) return;
+				env.hit(shot, { isHead: shot.part === "head", auto: true });
 			},
 			shoot() {},
 			live: () => `${toPercent(onBot, total)}% on target`,
@@ -147,6 +192,7 @@ const flickDrill = {
 				...placeAt(yaw, randomBetween(9, 15)),
 				headScale: level.head,
 			});
+			env.track(bot);
 			bornAt = elapsed;
 		};
 		spawn();
@@ -156,10 +202,8 @@ const flickDrill = {
 				elapsed += dt;
 			},
 			shoot() {
-				env.sound.playShot();
 				if (!fireShot(env, tally)) return;
 				killTimes.push((elapsed - bornAt) * 1000);
-				range.removeBot(bot);
 				spawn();
 			},
 			live: () => `${tally.kills} kills`,
@@ -171,6 +215,7 @@ const flickDrill = {
 						`${toPercent(tally.hits, tally.shots)}% accuracy`,
 						`${toPercent(tally.headshots, tally.hits)}% of hits on the head`,
 						median === null ? "no kills" : `${Math.round(median)} ms to kill`,
+						...getMissLean(tally.misses),
 					],
 				};
 			},
@@ -201,6 +246,7 @@ const microDrill = {
 				headOnly: true,
 				headY: EYE_HEIGHT + randomBetween(-0.3, 0.3),
 			});
+			env.track(bot);
 		};
 		spawn();
 
@@ -209,15 +255,15 @@ const microDrill = {
 				elapsed += dt;
 			},
 			shoot() {
-				env.sound.playShot();
-				if (!fireShot(env, tally)) return;
-				range.removeBot(bot);
-				spawn();
+				if (fireShot(env, tally)) spawn();
 			},
 			live: () => `${tally.kills} kills`,
 			finish: () => ({
 				value: tally.shots ? getPerMinute(tally.kills, elapsed) : null,
-				details: [`${toPercent(tally.hits, tally.shots)}% accuracy`],
+				details: [
+					`${toPercent(tally.hits, tally.shots)}% accuracy`,
+					...getMissLean(tally.misses),
+				],
 			}),
 		};
 	},
@@ -315,20 +361,22 @@ const peekDrill = {
 					timer = SLIDE;
 				} else {
 					lost += 1;
+					env.breakStreak();
 					env.say("Too slow", "bad");
 					endPeek();
 				}
 			},
 			shoot() {
-				env.sound.playShot();
 				if (phase === "hidden") {
+					env.shoot({ quiet: true });
+					env.breakStreak();
 					early += 1;
 					env.say("Too early", "bad");
 					return;
 				}
 				if (!fireShot(env, tally)) return;
 				reactions.push(reaction * 1000);
-				env.say(`${Math.round(reaction * 1000)} ms`);
+				bot = null; // it is dying now, so wait() must not remove it
 				endPeek();
 			},
 			live: () => `${reactions.length} of ${peeks} peeks won`,
@@ -379,6 +427,13 @@ const strafeDrill = {
 		};
 		spawn();
 
+		// A bullet fired on the move flies wide and cannot hit.
+		const fireWild = (reason) => {
+			env.shoot({ spread: 3.5, ignoreBots: true, quiet: true });
+			env.sound.playBlocked();
+			env.say(reason, "bad");
+		};
+
 		const accelerate = (dt) => {
 			const wish = Number(input.right) - Number(input.left);
 			if (!wish) {
@@ -412,18 +467,17 @@ const strafeDrill = {
 				env.showSpeed(speed, speed <= STRAFE.accurate);
 			},
 			shoot() {
-				env.sound.playShot();
 				if (!hasStrafed) {
-					env.say("Strafe first", "bad");
+					fireWild("Strafe first");
 					return;
 				}
 				if (Math.abs(velocity) / STRAFE.max > STRAFE.accurate) {
 					movingShots += 1;
-					env.say("Still moving", "bad");
+					env.breakStreak();
+					fireWild("Still moving");
 					return;
 				}
 				if (!fireShot(env, tally)) return;
-				range.removeBot(bot);
 				spawn();
 				hasStrafed = false;
 			},
@@ -435,6 +489,7 @@ const strafeDrill = {
 					details: [
 						`${toPercent(tally.shots, total)}% of shots fired while stopped`,
 						`${toPercent(tally.hits, tally.shots)}% accuracy on those`,
+						...getMissLean(tally.misses),
 					],
 				};
 			},

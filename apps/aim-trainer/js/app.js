@@ -22,6 +22,9 @@ const INTRO_SECONDS = 3;
 
 const formatValue = (drill, value) =>
 	drill.unit === "kills/min" ? value.toFixed(1) : String(Math.round(value));
+// A value with its unit: "94% on target", "28.3 kills/min".
+const formatScore = (drill, value) =>
+	`${formatValue(drill, value)}${drill.unit.startsWith("%") ? "" : " "}${drill.unit}`;
 const formatMinutes = (seconds) => `${Math.round(seconds / 60)} min`;
 const formatDate = (time) =>
 	new Date(time).toLocaleString(undefined, {
@@ -93,10 +96,17 @@ class WarmupApp {
 			sound: this.sound,
 			input: this.input,
 			level: LEVELS.normal,
-			say: (text, tone) => this.say(text, tone),
-			showHit: (isHead) => this.showHit(isHead),
-			showSpeed: (speed, isAccurate) => this.showSpeed(speed, isAccurate),
+			shoot: (options) => this.shoot(options),
+			hit: (shot, result) => this.hit(shot, result),
+			breakStreak: () => this.breakStreak(),
+			track: (bot) => this.recorder.track(bot),
+			recordLag: (degrees) => this.recorder.addLag(degrees),
+			say: (text, tone) => this.feedback.say(text, tone),
+			showSpeed: (speed, isAccurate) => this.feedback.speed(speed, isAccurate),
 		};
+		this.feedback = new Feedback();
+		this.effects = this.range ? new Effects(this.range) : null;
+		this.recorder = new AimRecorder(this.range);
 
 		this.bindNavigation();
 		this.bindSettings();
@@ -114,6 +124,7 @@ class WarmupApp {
 		document.body.dataset.screen = screen;
 		if (screen === "home") this.renderHome();
 		if (screen === "history") this.renderHistory();
+		if (screen === "analysis") this.renderAnalysis();
 		window.scrollTo(0, 0);
 	}
 
@@ -174,6 +185,24 @@ class WarmupApp {
 	}
 
 	renderResults(session, rows) {
+		const stats = $("#resultStats");
+		stats.hidden = !session.kills;
+		stats.textContent = `${session.kills} kills. Best streak: ${session.bestStreak}.`;
+
+		const { shots, flicks } = this.recorder.export();
+		const summary = summariseFlicks(flicks);
+		const note = [
+			getShotNote(shots),
+			summary.count
+				? `Flicks: ${summary.over}% overshot, ${summary.under}% short.`
+				: "",
+		]
+			.filter(Boolean)
+			.join(" ");
+		$("#resultAim").textContent = note;
+		$("#resultAim").hidden = !note;
+		$("#seeAnalysis").hidden = !note;
+
 		const isWarmup = session.kind === "warmup";
 		const verdict = isWarmup
 			? getVerdict(rows)
@@ -186,7 +215,7 @@ class WarmupApp {
 		$("#verdict").textContent = verdict.title;
 		$("#verdictText").textContent = verdict.text;
 		$("#resultRows").innerHTML = rows
-			.map(({ drill, value, details, delta }) => {
+			.map(({ drill, value, details, delta, isBest }) => {
 				let change = '<span class="delta">First run</span>';
 				if (delta !== null) {
 					const percent = Math.round(Math.abs(delta) * 100);
@@ -198,7 +227,7 @@ class WarmupApp {
 				}
 				return `
 					<li>
-						<strong>${drill.name}</strong>
+						<strong>${drill.name}${isBest ? ' <em class="best">New best</em>' : ""}</strong>
 						<span class="figure">${formatValue(drill, value)} <small>${drill.unit}</small></span>
 						${change}
 						<p>${details.join(", ")}</p>
@@ -212,68 +241,19 @@ class WarmupApp {
 			retry.dataset.drill = verdict.retry.id;
 			retry.textContent = `Run ${verdict.retry.name} again`;
 		}
+
+		const isWarm =
+			isWarmup && !verdict.retry && rows.some((r) => r.delta !== null);
+		if (isWarm || rows.some((row) => row.isBest)) this.sound.playFanfare();
+	}
+
+	renderAnalysis() {
+		$("#report").innerHTML = buildReport(this.store);
 	}
 
 	renderHistory() {
-		const { sessions, difficulty } = this.store;
-		$("#historyEmpty").hidden = sessions.length > 0;
-		$("#historyBody").hidden = sessions.length === 0;
-		if (!sessions.length) return;
-
-		$("#trendNote").textContent =
-			`Last 20 runs of each drill on ${LEVELS[difficulty].name}. Higher on the line is better.`;
-		$("#trends").innerHTML = DRILLS.map((drill) => {
-			const values = getDrillValues(this.store, drill.id, difficulty).slice(
-				-20,
-			);
-			if (!values.length) {
-				return `<li><strong>${drill.name}</strong><span class="muted">Not played on this level.</span></li>`;
-			}
-			const best = drill.lowerIsBetter
-				? Math.min(...values)
-				: Math.max(...values);
-			return `
-				<li>
-					<strong>${drill.name}</strong>
-					<span class="figure">${formatValue(drill, values.at(-1))} <small>${drill.unit}</small></span>
-					${this.drawTrend(values, drill.lowerIsBetter)}
-					<span class="muted">Best of these: ${formatValue(drill, best)}</span>
-				</li>`;
-		}).join("");
-
-		$("#log").innerHTML = [...sessions]
-			.reverse()
-			.slice(0, 12)
-			.map((session) => {
-				const kind =
-					session.kind === "warmup"
-						? `${ROUTINES[session.length].name} warm-up`
-						: "Single drill";
-				const scores = session.results
-					.map((result) => {
-						const drill = getDrill(result.drill);
-						return drill
-							? `${drill.name} ${formatValue(drill, result.value)}`
-							: "";
-					})
-					.join(", ");
-				return `<tr><td>${formatDate(session.at)}</td><td>${kind}</td><td>${LEVELS[session.difficulty].name}</td><td>${scores}</td></tr>`;
-			})
-			.join("");
-	}
-
-	drawTrend(values, lowerIsBetter) {
-		const low = Math.min(...values);
-		const span = Math.max(...values) - low;
-		const points = values.map((value, index) => {
-			const x = values.length === 1 ? 100 : (index / (values.length - 1)) * 200;
-			const level = span ? (value - low) / span : 0.5;
-			const y = 44 - (lowerIsBetter ? 1 - level : level) * 40;
-			return `${x.toFixed(1)},${y.toFixed(1)}`;
-		});
-		const [lastX, lastY] = points.at(-1).split(",");
-		return `<svg viewBox="-4 0 208 48" role="img" aria-label="Trend over ${values.length} runs">
-			<polyline points="${points.join(" ")}"/><circle cx="${lastX}" cy="${lastY}" r="3.5"/></svg>`;
+		const level = this.historyLevel || this.store.difficulty;
+		$("#historyBody").innerHTML = buildHistory(this.store, level);
 	}
 
 	/* ── Settings ──────────────────────────────────────────── */
@@ -281,10 +261,18 @@ class WarmupApp {
 	bindNavigation() {
 		document.addEventListener("click", (event) => {
 			const target = event.target.closest(
-				"[data-go], [data-drill], [data-start]",
+				"[data-go], [data-drill], [data-start], [data-apply-sens], [data-history-level], #resetHistory",
 			);
 			if (!target || target.disabled) return;
-			if (target.dataset.go) this.show(target.dataset.go);
+			if (target.id === "resetHistory") {
+				this.deleteHistory();
+			} else if (target.dataset.historyLevel) {
+				this.historyLevel = target.dataset.historyLevel;
+				this.renderHistory();
+			} else if (target.dataset.applySens) {
+				this.store.sens = Number(target.dataset.applySens);
+				this.commit();
+			} else if (target.dataset.go) this.show(target.dataset.go);
 			else if (target.dataset.drill)
 				this.startSession([target.dataset.drill], "drill");
 			else
@@ -293,20 +281,20 @@ class WarmupApp {
 					"warmup",
 				);
 		});
+	}
 
-		$("#resetHistory").addEventListener("click", () => {
-			if (!confirm("Delete all warm-up history? This cannot be undone."))
-				return;
-			this.store.sessions = [];
-			saveStore(this.store);
-			this.renderHistory();
-		});
+	deleteHistory() {
+		if (!confirm("Delete all warm-up history? This cannot be undone.")) return;
+		this.store.sessions = [];
+		saveStore(this.store);
+		this.renderHistory();
 	}
 
 	commit() {
 		saveStore(this.store);
 		this.syncSettings();
 		if (document.body.dataset.screen === "home") this.renderHome();
+		if (document.body.dataset.screen === "analysis") this.renderAnalysis();
 	}
 
 	bindSettings() {
@@ -358,9 +346,11 @@ class WarmupApp {
 			});
 		});
 
-		$("#fullscreen").addEventListener("change", (event) => {
-			this.store.fullscreen = event.target.checked;
-			this.commit();
+		$$("[data-toggle]").forEach((field) => {
+			field.addEventListener("change", () => {
+				this.store[field.dataset.toggle] = field.checked;
+				this.commit();
+			});
 		});
 	}
 
@@ -387,7 +377,9 @@ class WarmupApp {
 			if (field.type === "checkbox") field.checked = value;
 			else field.value = value;
 		});
-		$("#fullscreen").checked = store.fullscreen;
+		$$("[data-toggle]").forEach((field) => {
+			field.checked = store[field.dataset.toggle];
+		});
 
 		const edpi = Math.round(store.sens * store.dpi);
 		$$(".js-edpi").forEach((el) => (el.textContent = edpi));
@@ -437,8 +429,15 @@ class WarmupApp {
 			length: this.store.length,
 			paused: true,
 			started: false,
+			streak: 0,
+			bestStreak: 0,
+			kills: 0,
+			lastNote: "",
+			played: 0,
 		};
 		this.env.level = LEVELS[this.session.difficulty];
+		this.effects.showTracers = this.store.tracers;
+		this.recorder.reset();
 		this.range.setOutline(this.store.outline);
 		this.range.resize();
 		this.show("play");
@@ -452,20 +451,27 @@ class WarmupApp {
 		const session = this.session;
 		const drill = getDrill(session.ids[session.index]);
 		session.phase = "intro";
-		session.clock = INTRO_SECONDS;
+		// An extra second when there is a result to read.
+		session.clock = INTRO_SECONDS + (session.lastNote ? 1 : 0);
+		session.streak = 0;
 		session.runner = null;
 		this.input.firing = false;
+		this.recorder.drop();
+		this.effects.clear();
+		this.feedback.clear();
 		this.range.clear();
 		this.range.resetView();
 
 		$("#intro").hidden = false;
 		$("#introName").textContent = drill.name;
 		$("#introHint").textContent = drill.hint;
-		$("#introCount").textContent = INTRO_SECONDS;
+		$("#introCount").textContent = session.clock;
+		$("#introLast").textContent = session.lastNote;
+		$("#introLast").hidden = !session.lastNote;
+		$("#hudTime").classList.remove("ending");
 		$("#hudName").textContent = drill.name;
 		$("#hudTime").textContent = this.getDuration(drill);
 		$("#hudLive").textContent = "";
-		$("#say").textContent = "";
 		$("#speed").hidden = true;
 
 		$("#progress").innerHTML = session.ids
@@ -493,15 +499,33 @@ class WarmupApp {
 		const session = this.session;
 		const id = session.ids[session.index];
 		const { value, details } = session.runner.finish();
-		if (value !== null) session.results.push({ drill: id, value, details });
+		session.lastNote = "";
+		if (value !== null) {
+			session.results.push({ drill: id, value, details });
+			session.lastNote = this.describeResult(getDrill(id), value);
+		}
 		session.index += 1;
 		if (session.index < session.ids.length) this.prepareDrill();
 		else this.finishSession();
 	}
 
+	describeResult(drill, value) {
+		const usual = getUsualValue(this.store, drill.id, this.session.difficulty);
+		const delta = getDelta(drill, value, usual);
+		let text = `${drill.name}: ${formatScore(drill, value)}`;
+		if (delta !== null) {
+			const percent = Math.round(Math.abs(delta) * 100);
+			const word = delta >= 0 ? "better" : "worse";
+			text += percent ? `, ${percent}% ${word} than usual` : ", same as usual";
+		}
+		return text;
+	}
+
 	finishSession() {
 		const session = this.session;
 		this.session = null;
+		this.effects.clear();
+		this.feedback.clear();
 		this.range.clear();
 		this.releaseCapture();
 		$("#overlay").hidden = true;
@@ -515,14 +539,30 @@ class WarmupApp {
 		const rows = session.results.map((result) => {
 			const drill = getDrill(result.drill);
 			const usual = getUsualValue(this.store, drill.id, session.difficulty);
-			return { ...result, drill, delta: getDelta(drill, result.value, usual) };
+			const past = getDrillValues(this.store, drill.id, session.difficulty);
+			const isBest =
+				past.length > 0 &&
+				(drill.lowerIsBetter
+					? result.value < Math.min(...past)
+					: result.value > Math.max(...past));
+			const delta = getDelta(drill, result.value, usual);
+			return { ...result, drill, delta, isBest };
 		});
 		recordSession(this.store, {
 			at: Date.now(),
 			kind: session.kind,
 			length: session.length,
 			difficulty: session.difficulty,
-			results: session.results.map(({ drill, value }) => ({ drill, value })),
+			results: session.results,
+			seconds: Math.round(session.played),
+			kills: session.kills,
+			bestStreak: session.bestStreak,
+			setup: {
+				sens: this.store.sens,
+				dpi: this.store.dpi,
+				trim: this.store.trim,
+			},
+			aim: this.recorder.export(),
 		});
 		this.renderResults(session, rows);
 		this.show("results");
@@ -594,6 +634,7 @@ class WarmupApp {
 			this.lockedAt = performance.now();
 			$("#overlay").hidden = true;
 		} else {
+			this.recorder.drop();
 			this.showOverlay(session.started ? "paused" : "start");
 		}
 	}
@@ -621,6 +662,7 @@ class WarmupApp {
 				this.capture();
 			} else if (id === "skipDrill") {
 				this.session.index += 1;
+				this.session.lastNote = "";
 				if (this.session.index >= this.session.ids.length) {
 					this.finishSession();
 					return;
@@ -641,6 +683,7 @@ class WarmupApp {
 				event.movementY,
 				getRadiansPerCount(this.store),
 			);
+			this.recorder.move();
 		});
 
 		document.addEventListener("mousedown", (event) => {
@@ -666,7 +709,7 @@ class WarmupApp {
 			if (this.session) {
 				setKey(event, true);
 				// A focused overlay button keeps its normal keyboard behaviour.
-				if (event.target.closest("button")) return;
+				if (event.target.closest?.("button")) return;
 				if (event.code === "Space") event.preventDefault();
 				// R is only a shortcut while paused: players tap it mid-fight to reload.
 				if (
@@ -683,30 +726,59 @@ class WarmupApp {
 		});
 	}
 
-	/* ── Feedback ──────────────────────────────────────────── */
+	/* ── Weapon ────────────────────────────────────────────── */
 
-	say(text, tone = "") {
-		const el = $("#say");
-		el.textContent = text;
-		el.className = tone;
-		el.getAnimations().forEach((animation) => animation.cancel());
-		el.animate([{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], {
-			duration: 900,
-			fill: "forwards",
-		});
+	// Fires one bullet and shows where it went. `quiet` skips the miss feedback.
+	shoot({ spread = 0, ignoreBots = false, quiet = false, auto = false } = {}) {
+		const shot = this.range.castShot({ spread, ignoreBots });
+		this.effects.fire(shot.point);
+		this.sound.playShot(auto);
+
+		// Aimed single shots feed the analysis. Further off than 25° wasn't aimed at that bot.
+		let target = null;
+		if (!quiet && !auto) {
+			target = shot.bot
+				? this.range.getHeadOffset(shot.bot)
+				: this.range.getNearestHead();
+			if (target && target.error >= 25) target = null;
+			if (target) this.recorder.addShot(target, shot.part);
+			this.recorder.closeFlick();
+		}
+		if (shot.bot) return shot;
+
+		if (shot.normal) this.effects.impact(shot.point, shot.normal);
+		if (quiet || auto) return shot;
+		this.sound.playMiss();
+		this.breakStreak();
+		if (target) {
+			shot.miss = target;
+			this.feedback.miss(target);
+		}
+		return shot;
 	}
 
-	showHit(isHead) {
-		const el = $("#hitmarker");
-		el.className = isHead ? "head" : "";
-		el.getAnimations().forEach((animation) => animation.cancel());
-		el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140 });
+	hit(shot, { damage, isHead, killed, auto }) {
+		this.effects.splash(shot, isHead);
+		this.feedback.hit(isHead, killed);
+		if (auto) return;
+
+		this.feedback.damage(this.range.project(shot.point), damage, isHead);
+		if (isHead) this.sound.playHeadshot();
+		else this.sound.playBodyHit();
+		if (!killed) return;
+
+		const session = this.session;
+		session.kills += 1;
+		session.streak += 1;
+		session.bestStreak = Math.max(session.bestStreak, session.streak);
+		const ms = (this.range.time - shot.bot.born) * 1000;
+		this.effects.death(shot.bot, isHead);
+		this.sound.playKill(session.streak, isHead);
+		this.feedback.kill({ streak: session.streak, isHead, ms });
 	}
 
-	showSpeed(speed, isAccurate) {
-		const el = $("#speed");
-		el.classList.toggle("accurate", isAccurate);
-		el.firstElementChild.style.transform = `scaleX(${Math.min(1, speed)})`;
+	breakStreak() {
+		if (this.session) this.session.streak = 0;
 	}
 
 	/* ── Loop ──────────────────────────────────────────────── */
@@ -715,6 +787,8 @@ class WarmupApp {
 		const session = this.session;
 		const before = Math.ceil(session.clock);
 		session.clock -= dt;
+		this.range.time += dt;
+		this.effects.update(dt);
 
 		if (session.phase === "intro") {
 			const left = Math.ceil(session.clock);
@@ -728,7 +802,13 @@ class WarmupApp {
 		}
 
 		session.runner.update(dt);
-		$("#hudTime").textContent = Math.max(0, Math.ceil(session.clock));
+		session.played += dt;
+		const left = Math.max(0, Math.ceil(session.clock));
+		if (left !== before && left > 0 && left <= 5) {
+			this.sound.playWarning();
+			$("#hudTime").classList.add("ending");
+		}
+		$("#hudTime").textContent = left;
 		$("#hudLive").textContent = session.runner.live();
 		const fill = $("#progress li.now i");
 		if (fill)

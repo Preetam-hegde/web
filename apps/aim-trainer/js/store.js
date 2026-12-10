@@ -31,6 +31,7 @@ const getDefaultStore = () => ({
 	},
 	volume: 0.3,
 	fullscreen: true,
+	tracers: true,
 	sessions: [],
 });
 
@@ -105,6 +106,8 @@ const getUsualValue = (store, drillId, difficulty) => {
 
 const recordSession = (store, session) => {
 	store.sessions.push(session);
+	// Movement data is bulky, so only recent sessions keep it.
+	store.sessions.slice(0, -40).forEach((old) => delete old.aim);
 	if (store.sessions.length > HISTORY_LIMIT)
 		store.sessions = store.sessions.slice(-HISTORY_LIMIT);
 	saveStore(store);
