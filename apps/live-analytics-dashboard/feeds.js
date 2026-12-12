@@ -138,14 +138,21 @@ export function loadLatestRelease(name, refresh) {
 	);
 }
 
-const statuses = [
-	{ key: "githubStatus", name: "GitHub", domain: "www.githubstatus.com" },
-	{
-		key: "cloudflareStatus",
-		name: "Cloudflare",
-		domain: "www.cloudflarestatus.com",
-	},
-];
+export const statuses = [
+	["githubStatus", "GitHub", "www.githubstatus.com"],
+	["cloudflareStatus", "Cloudflare", "www.cloudflarestatus.com"],
+	["npmStatus", "npm", "status.npmjs.org"],
+	["pythonStatus", "Python / PyPI", "status.python.org"],
+	["vercelStatus", "Vercel", "www.vercel-status.com"],
+	["netlifyStatus", "Netlify", "www.netlifystatus.com"],
+	["renderStatus", "Render", "status.render.com"],
+	["flyStatus", "Fly.io", "status.flyio.net"],
+	["digitaloceanStatus", "DigitalOcean", "status.digitalocean.com"],
+	["supabaseStatus", "Supabase", "status.supabase.com"],
+	["openaiStatus", "OpenAI", "status.openai.com"],
+	["claudeStatus", "Claude", "status.claude.com"],
+	["atlassianStatus", "Atlassian", "status.atlassian.com"],
+].map(([key, name, domain]) => ({ key, name, domain }));
 
 export async function loadServices(refresh) {
 	return Promise.all(
@@ -159,15 +166,16 @@ export async function loadServices(refresh) {
 						return {
 							description: data.status.description,
 							indicator: data.status.indicator,
-							incidents: data.incidents
+							incidents: (data.incidents ?? [])
 								.filter(
 									(item) => !["resolved", "postmortem"].includes(item.status),
 								)
 								.slice(0, 4)
 								.map((item) => ({
 									name: item.name,
-									url: item.shortlink,
+									url: item.shortlink || url,
 									status: item.status,
+									at: item.updated_at || item.created_at,
 								})),
 						};
 					},

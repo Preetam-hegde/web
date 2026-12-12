@@ -119,6 +119,36 @@ def service(domain):
 	}
 
 
+def arena(config):
+	params = urlencode({
+		'dataset': 'lmarena-ai/leaderboard-dataset', 'config': config,
+		'split': 'latest', 'offset': 0, 'length': 100,
+	})
+	data = fetch_json('https://datasets-server.huggingface.co/rows?' + params)
+	agent = config == 'agent_capability'
+	fields = ('index_score', 'index_score_ci_lower', 'index_score_ci_upper', 'session_count') if agent else (
+		'rating', 'rating_lower', 'rating_upper', 'vote_count',
+	)
+	rows = [entry['row'] for entry in data['rows'] if entry['row']['category'] == 'overall']
+	if not rows:
+		raise ValueError('Arena returned no overall rankings.')
+	snapshot_date = max(row['leaderboard_publish_date'] for row in rows)
+	models = []
+	for row in sorted(rows, key=lambda row: row['rank'] or float('inf')):
+		if row['leaderboard_publish_date'] != snapshot_date or not row['rank']:
+			continue
+		score, low, high, count = (row.get(key) for key in fields)
+		if score is None:
+			continue
+		models.append({
+			'name': row['model_name'], 'provider': row.get('organization'), 'license': row.get('license'),
+			'rank': int(row['rank']), 'score': round(score, 1), 'low': low, 'high': high, 'count': count,
+		})
+	if not models:
+		raise ValueError('Arena returned no scored models.')
+	return {'published': snapshot_date, 'models': models[:20]}
+
+
 def radar():
 	params = urlencode({'dateRange': '7d', 'aggInterval': '1d', 'mitigationProduct': 'DDOS', 'normalization': 'MIN0_MAX'})
 	data = fetch_json(
@@ -175,6 +205,9 @@ def main():
 		'lobsters': lobsters, 'changelog': changelog, 'kev': kev,
 		'githubStatus': lambda: service('www.githubstatus.com'),
 		'cloudflareStatus': lambda: service('www.cloudflarestatus.com'),
+		'arenaText': lambda: arena('text'),
+		'arenaWebdev': lambda: arena('webdev'),
+		'arenaAgent': lambda: arena('agent_capability'),
 		**{f'hn-{feed}': (lambda feed=feed: hn(feed)) for feed in ('top', 'new', 'ask', 'show')},
 	}
 	if os.getenv('CLOUDFLARE_RADAR_TOKEN'):

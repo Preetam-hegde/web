@@ -3,80 +3,97 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="color-scheme" content="light dark" />
+		<meta name="color-scheme" content="dark" />
+		<meta name="theme-color" content="#020f0a" />
+		<meta
+			name="description"
+			content="Games, study tools and small web apps by Preetam Hegde. Search or filter, then open any of them in your browser."
+		/>
 		<title>Apps | Preetam Hegde</title>
 		<link rel="icon" type="image/svg+xml" href="../v1/favicon.svg" />
-		<style>
-			body {
-				margin: 0;
-				font:
-					1rem/1.5 system-ui,
-					sans-serif;
-			}
-
-			main {
-				max-width: 42rem;
-				margin-inline: auto;
-				padding: clamp(2rem, 8vw, 5rem) 1.5rem;
-			}
-
-			h1 {
-				margin: 0.75rem 0 1rem;
-				font-size: 2.5rem;
-				letter-spacing: -0.04em;
-			}
-
-			a {
-				color: inherit;
-				text-underline-offset: 0.2em;
-			}
-
-			.app-list {
-				display: grid;
-				gap: 0 2rem;
-				margin: 0;
-				padding: 0;
-				list-style: none;
-			}
-
-			.app-list a {
-				display: block;
-				padding-block: 0.625rem;
-				border-block-end: 1px solid
-					color-mix(in srgb, currentColor 20%, transparent);
-			}
-
-			@media (min-width: 38rem) {
-				.app-list {
-					grid-template-columns: repeat(2, minmax(0, 1fr));
-				}
-			}
-		</style>
+		<link
+			rel="preload"
+			href="../v1/fonts/anton-400-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href="../v1/fonts/figtree-latin.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link rel="stylesheet" href="catalog.css" />
+		<script src="../projects.js" defer></script>
+		<script src="catalog.js" defer></script>
 	</head>
 	<body>
-		<main>
-			<a href="../">← Portfolio</a>
-			<h1>Apps</h1>
-			<ul class="app-list" role="list"></ul>
-			<noscript>Enable JavaScript to view the app list.</noscript>
+		<a class="skip-link" href="#catalog">Skip to the apps</a>
+
+		<header class="masthead">
+			<nav class="bar" aria-label="Primary navigation">
+				<a class="mark" href="../index.html">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+					</svg>
+					<span>Preetam Hegde</span>
+				</a>
+				<a class="back" href="../index.html">Portfolio</a>
+			</nav>
+			<h1>All apps</h1>
+			<p class="lead">
+				<span id="total">Small</span> games, study tools and experiments. Each
+				one opens in your browser.
+			</p>
+		</header>
+
+		<main id="catalog" tabindex="-1">
+			<div class="controls" id="controls" hidden>
+				<div class="search">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="11" cy="11" r="7" />
+						<path d="m20 20-4-4" />
+					</svg>
+					<input
+						id="search"
+						type="search"
+						placeholder="Search name, topic or tech"
+						aria-label="Search apps"
+						autocomplete="off"
+						spellcheck="false"
+						enterkeyhint="search"
+					/>
+					<kbd aria-hidden="true">/</kbd>
+				</div>
+				<div
+					class="filters"
+					id="filters"
+					role="group"
+					aria-label="Filter by category"
+				></div>
+			</div>
+			<p class="status" id="status" role="status"></p>
+			<div id="groups"></div>
+			<div class="empty" id="empty" hidden>
+				<h2>Nothing matches</h2>
+				<p>Try a shorter word, or clear the search and category.</p>
+				<button type="button" id="reset">Show all apps</button>
+			</div>
+			<noscript
+				><p class="status">
+					The app list needs JavaScript.
+					<a href="../index.html">Back to the portfolio</a>
+				</p></noscript
+			>
 		</main>
-		<script src="../projects.js"></script>
-		<script>
-			"use strict";
 
-			const apps = projects
-				.filter(({ link }) => link.startsWith("apps/"))
-				.sort((a, b) => a.name.localeCompare(b.name));
-			const appList = document.querySelector(".app-list");
-
-			for (const { name, link } of apps) {
-				const item = document.createElement("li");
-				const anchor = document.createElement("a");
-				anchor.href = `../${link}`;
-				anchor.textContent = name;
-				item.append(anchor);
-				appList.append(item);
-			}
-		</script>
+		<footer>
+			<p>
+				Looking for the live products too?
+				<a href="../index.html#projects">See selected work</a>
+			</p>
+		</footer>
 	</body>
 </html>

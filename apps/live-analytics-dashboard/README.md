@@ -1,6 +1,13 @@
 # DevPulse
 
-A single-page developer briefing for Hacker News, open-source discovery, engineering news, releases, and security. Open `index.html` from a static web server. The existing GitHub profile, npm, browser, network, and Plausible dashboards are available at `tools.html`. Existing `?user=…` and `?theme=…` links open Tools.
+A one-screen developer monitor in the style of World Monitor: a live infrastructure map, incidents, news, security advisories, models, repos, packages and runtime lifecycles. Open `index.html` from a static web server. The GitHub profile, npm, browser, network, and Plausible dashboards stay separate at `tools.html`. Existing `?user=…` and `?theme=…` links open Tools.
+
+## Map and controls
+
+- Layers: Cloudflare edge status (live), Google Cloud regions with active incidents (live), AWS regions (location only), USGS earthquakes M4.5+ (live), and tech headquarters (static).
+- Drag to pan; use the buttons, double-click, pinch or modifier-scroll to zoom. The time range filters earthquakes and resolved cloud incidents.
+- `⌘K` or `/` searches the loaded items in every panel. The view tabs and Panels menu choose what is shown.
+- The browser also reads provider status pages, the GitHub Advisory Database, Hugging Face, DEV Community, Stack Overflow, the npm downloads API and endoflife.date directly, with local caching. Coastlines and edge-site coordinates come from jsDelivr.
 
 ## Data and refresh
 

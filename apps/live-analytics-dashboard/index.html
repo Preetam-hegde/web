@@ -3,12 +3,12 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="theme-color" content="#101724" />
+		<meta name="theme-color" content="#0a1016" />
 		<meta
 			name="description"
-			content="Hacker News, open-source projects, releases, and security updates in one developer briefing."
+			content="A live monitor for developers: outages, exploited vulnerabilities, news, models, repos and releases on one screen."
 		/>
-		<title>DevPulse | Developer Briefing</title>
+		<title>DevPulse | Developer Monitor</title>
 		<link rel="icon" type="image/svg+xml" href="../../v1/favicon.svg" />
 		<link rel="stylesheet" href="briefing.css" />
 		<script
@@ -19,228 +19,325 @@
 		<script type="module" src="briefing.js"></script>
 	</head>
 	<body>
-		<a class="skip-link" href="#briefing">Skip to briefing</a>
+		<a class="skip-link" href="#briefing">Skip to dashboard</a>
 		<header class="site-header">
-			<div class="frame nav-row">
-				<a class="wordmark" href="./">DevPulse</a>
-				<nav aria-label="Briefing sections">
-					<a href="#hacker-news">Hacker News</a>
-					<a href="#discover">Discover</a>
-					<a href="#library">Repo Library</a>
-					<a href="#releases">News & Releases</a>
-					<a href="#security">Security</a>
-					<a href="#saved">Saved</a>
-				</nav>
-				<a class="tools-link" href="tools.html">Tools</a>
+			<a class="wordmark" href="./">DevPulse</a>
+			<div class="filters views" id="view-tabs" aria-label="Dashboard view">
+				<button type="button" data-feed="all" aria-pressed="true">All</button>
+				<button type="button" data-feed="ops" aria-pressed="false">Ops</button>
+				<button type="button" data-feed="news" aria-pressed="false">News</button>
+				<button type="button" data-feed="ai" aria-pressed="false">AI</button>
+				<button type="button" data-feed="code" aria-pressed="false">Code</button>
 			</div>
+			<select id="map-region" aria-label="Map region">
+				<option value="world">Global</option>
+				<option value="americas">Americas</option>
+				<option value="europe">Europe</option>
+				<option value="asia">Asia</option>
+				<option value="africa">Africa and Middle East</option>
+				<option value="oceania">Oceania</option>
+			</select>
+			<span id="condition" class="condition" data-level="Unknown" role="status">Checking</span>
+			<time id="clock" class="clock"></time>
+			<div class="deck-search">
+				<input id="deck-filter" type="search" aria-label="Filter every panel" placeholder="Search every panel  ( ⌘K )" />
+				<button type="button" class="outline-button" id="filter-clear" hidden>Clear</button>
+			</div>
+			<details class="panel-menu">
+				<summary>Panels</summary>
+				<div id="panel-options"></div>
+			</details>
+			<label class="auto"><input type="checkbox" id="auto-refresh" checked /> Auto</label>
+			<button type="button" class="outline-button" id="refresh">Refresh</button>
+			<a class="outline-button" href="tools.html">Tools</a>
 		</header>
-		<main id="briefing" class="frame">
-			<div class="page-intro">
-				<div>
-					<h1>Developer briefing</h1>
-					<p>
-						Follow the discussions, projects, and releases shaping what you
-						build.
-					</p>
+		<div class="ticker" id="ticker">
+			<div class="ticker-window"><div id="ticker-track" class="ticker-track"></div></div>
+			<button type="button" id="ticker-pause">Pause</button>
+		</div>
+		<main id="briefing" class="deck-wrap">
+			<h1 class="visually-hidden">Developer monitor</h1>
+			<div id="kpis" class="kpis"></div>
+			<div id="trends" class="trends" aria-label="Words trending in headlines"></div>
+			<section class="map-card" id="panel-map" aria-labelledby="map-title">
+				<header class="map-head">
+					<h2 id="map-title">Global dev infrastructure</h2>
+					<p class="source-status" id="map-status" role="status"></p>
+					<button type="button" class="outline-button" id="map-full">Fullscreen</button>
+				</header>
+				<div class="map-stage">
+					<svg id="map-svg" viewBox="0 20 1000 390" tabindex="0" role="img" aria-label="World map of edge locations, cloud regions and earthquakes. Drag or use arrow keys to pan, plus and minus to zoom. The incidents panel lists outages as text.">
+						<path id="map-land"></path>
+						<g id="map-markers"></g>
+					</svg>
+					<div class="overlay map-range filters" id="map-range" aria-label="Time range for incidents and earthquakes">
+						<button type="button" data-feed="1" aria-pressed="false">24h</button>
+						<button type="button" data-feed="7" aria-pressed="true">7d</button>
+						<button type="button" data-feed="30" aria-pressed="false">30d</button>
+						<button type="button" data-feed="0" aria-pressed="false">All</button>
+					</div>
+					<div class="overlay map-zoom">
+						<button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+						<button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+						<button type="button" id="zoom-home" aria-label="Reset the map">⌂</button>
+					</div>
+					<details class="overlay map-layers" open>
+						<summary>Layers</summary>
+						<label><input type="checkbox" data-layer="pops" checked /><span class="key operational">Cloudflare edge</span></label>
+						<label><input type="checkbox" data-layer="gcp" checked /><span class="key gcp">Google Cloud</span></label>
+						<label><input type="checkbox" data-layer="aws" checked /><span class="key aws">AWS regions</span></label>
+						<label><input type="checkbox" data-layer="quakes" checked /><span class="key quake">Earthquakes M4.5+</span></label>
+						<label><input type="checkbox" data-layer="hubs" /><span class="key hub">Tech HQs</span></label>
+					</details>
+					<details class="overlay map-legend">
+						<summary>Legend</summary>
+						<span class="key operational">Operational</span>
+						<span class="key under_maintenance">Maintenance</span>
+						<span class="key partial_outage">Re-routed</span>
+						<span class="key major_outage">Outage or active incident</span>
+						<span>AWS and HQ markers show location only.</span>
+						<span id="map-note"></span>
+					</details>
 				</div>
-				<div class="edition">
-					<time id="edition-date"></time>
-					<button type="button" class="outline-button" id="refresh">
-						Refresh feeds
-					</button>
-				</div>
-			</div>
-			<div class="primary-grid">
-				<section aria-labelledby="hacker-news" class="panel">
-					<header class="section-header">
+				<div id="map-detail" class="map-detail" aria-live="polite">Select a marker for details.</div>
+			</section>
+			<div id="deck" class="deck">
+				<section class="panel" id="panel-incidents" data-panel="incidents" data-group="ops" aria-labelledby="incidents-title">
+					<header class="panel-head">
+						<h2 id="incidents-title">Live incidents</h2>
+						<p class="source-status" id="incident-status" role="status"></p>
+					</header>
+					<div class="panel-body">
+						<div id="incident-list" class="feed"></div>
+					</div>
+				</section>
+				<section class="panel " id="panel-hn" data-panel="hn" data-group="news" aria-labelledby="hacker-news">
+					<header class="panel-head">
 						<h2 id="hacker-news">Hacker News</h2>
-						<p class="source-status" id="hn-status" role="status">
-							Loading Hacker News…
-						</p>
+						<p class="source-status" id="hn-status" role="status"></p>
 					</header>
 					<div class="filters" id="hn-filter" aria-label="Hacker News feed">
-						<button type="button" data-feed="top" aria-pressed="true">
-							Top
-						</button>
-						<button type="button" data-feed="new" aria-pressed="false">
-							New
-						</button>
-						<button type="button" data-feed="ask" aria-pressed="false">
-							Ask HN
-						</button>
-						<button type="button" data-feed="show" aria-pressed="false">
-							Show HN
-						</button>
+						<button type="button" data-feed="top" aria-pressed="true">Top</button>
+						<button type="button" data-feed="new" aria-pressed="false">New</button>
+						<button type="button" data-feed="ask" aria-pressed="false">Ask HN</button>
+						<button type="button" data-feed="show" aria-pressed="false">Show HN</button>
 					</div>
-					<div id="hn-list" class="feed"></div>
-					<button type="button" class="more-button" id="hn-more" hidden>
-						More stories
-					</button>
+					<div class="panel-body">
+						<div id="hn-list" class="feed"></div>
+						<button type="button" class="more-button" id="hn-more" hidden>More stories</button>
+					</div>
 				</section>
-
-				<section aria-labelledby="discover" class="panel">
-					<header class="section-header">
+				<section class="panel " id="panel-news" data-panel="news" data-group="news" aria-labelledby="news-title">
+					<header class="panel-head">
+						<h2 id="news-title">Engineering news</h2>
+						<p class="source-status" id="news-status" role="status"></p>
+					</header>
+					<div class="panel-body">
+						<div id="news-list" class="feed"></div>
+						<button type="button" class="more-button" id="news-more" hidden>More headlines</button>
+					</div>
+				</section>
+				<section class="panel " id="panel-activity" data-panel="activity" data-group="news" aria-labelledby="activity">
+					<header class="panel-head">
+						<h2 id="activity">Discussion activity</h2>
+						<p class="source-status" id="activity-status" role="status"></p>
+					</header>
+					<div class="activity-controls">
+						<select id="activity-range" aria-label="Activity time window">
+							<option value="24">Last 24 hours</option>
+							<option value="6">Last 6 hours</option>
+							<option value="">All sampled stories</option>
+						</select>
+					<div class="filters" id="activity-filter" aria-label="Activity metric">
+						<button type="button" data-feed="comments" aria-pressed="true">Comments</button>
+						<button type="button" data-feed="points" aria-pressed="false">Points</button>
+					</div>
+					</div>
+					<div class="panel-body">
+						<div class="activity-plot" role="group" aria-label="Hacker News stories by posting time">
+							<div id="activity-scale" class="activity-scale" aria-hidden="true"></div>
+							<div id="activity-points" class="activity-points"></div>
+						</div>
+						<div id="activity-axis" class="activity-axis" aria-hidden="true"></div>
+						<div id="activity-detail" class="activity-detail" aria-live="polite"></div>
+					</div>
+				</section>
+				<section class="panel " id="panel-discover" data-panel="discover" data-group="code" aria-labelledby="discover">
+					<header class="panel-head">
 						<h2 id="discover">GitHub Discover</h2>
-						<p class="source-status" id="repo-status" role="status">
-							Loading GitHub discovery…
-						</p>
+						<p class="source-status" id="repo-status" role="status"></p>
 					</header>
 					<div class="filters" id="repo-filter" aria-label="Repository feed">
-						<button type="button" data-feed="featured" aria-pressed="true">
-							Featured
-						</button>
-						<button type="button" data-feed="popular" aria-pressed="false">
-							Popular
-						</button>
-						<button type="button" data-feed="rising" aria-pressed="false">
-							Rising
-						</button>
-						<button type="button" data-feed="new" aria-pressed="false">
-							New
-						</button>
-						<button type="button" data-feed="skills" aria-pressed="false">
-							Agent Skills
-						</button>
+						<button type="button" data-feed="featured" aria-pressed="true">Featured</button>
+						<button type="button" data-feed="popular" aria-pressed="false">Popular</button>
+						<button type="button" data-feed="rising" aria-pressed="false">Rising</button>
+						<button type="button" data-feed="new" aria-pressed="false">New</button>
+						<button type="button" data-feed="skills" aria-pressed="false">Agent Skills</button>
 					</div>
 					<div class="repo-controls">
-						<input
-							id="repo-search"
-							type="search"
-							aria-label="Filter repos by name or topic"
-							placeholder="Filter by name or topic"
-						/>
+						<input id="repo-search" type="search" aria-label="Filter repos by name or topic" placeholder="Filter by name or topic" />
 						<select id="repo-language" aria-label="Repository language">
 							<option value="">All languages</option>
 						</select>
 					</div>
-					<div id="repo-list" class="feed"></div>
-					<button type="button" class="more-button" id="repo-more" hidden>
-						More repos
-					</button>
+					<div class="panel-body">
+						<div id="repo-list" class="feed"></div>
+						<button type="button" class="more-button" id="repo-more" hidden>More repos</button>
+					</div>
 				</section>
-			</div>
-
-			<section class="wide-section" aria-labelledby="library">
-				<header class="section-header">
-					<h2 id="library">GitHub Repo Library</h2>
-				</header>
-				<div class="panel">
-					<div class="library-starter">
-						<h3>Start with four</h3>
-						<p class="item-text">
-							Pick the tools that fill a gap in your workflow.
-						</p>
-						<ul id="library-starter" class="starter-links"></ul>
+				<section class="panel " id="panel-status" data-panel="status" data-group="ops" aria-labelledby="status-title">
+					<header class="panel-head">
+						<h2 id="status-title">Service status</h2>
+						<p class="source-status" id="service-status" role="status"></p>
+					</header>
+					<div class="panel-body">
+						<div id="service-list" class="providers"></div>
+						<div class="radar">
+							<h3>DDoS activity</h3>
+							<div id="radar-data"></div>
+							<a class="section-link" href="https://radar.cloudflare.com/security/application-layer">Open Cloudflare Radar</a>
+						</div>
 					</div>
-					<div class="library-controls">
-						<label for="library-category">Category</label>
-						<select id="library-category"></select>
-						<label for="library-search">Search</label>
-						<input
-							id="library-search"
-							type="search"
-							placeholder="Find a repo or topic"
-						/>
-						<button type="button" class="outline-button" id="library-copy">
-							Copy all GitHub links
-						</button>
+				</section>
+				<section class="panel " id="panel-security" data-panel="security" data-group="ops" aria-labelledby="security">
+					<header class="panel-head">
+						<h2 id="security">Exploited vulnerabilities</h2>
+						<p class="source-status" id="kev-status" role="status"></p>
+					</header>
+					<div class="panel-body">
+						<div id="kev-list" class="feed"></div>
+						<a class="section-link" href="https://cisagov.github.io/kev-data/">Open CISA catalog</a>
 					</div>
-					<p id="library-progress" class="source-status" role="status"></p>
-					<p id="library-status" class="source-status" role="status"></p>
-					<textarea
-						id="library-copy-fallback"
-						aria-label="GitHub checklist to copy"
-						rows="4"
-						readonly
-						hidden
-					></textarea>
-					<ul id="library-list" class="library-list" role="list"></ul>
-					<button type="button" class="more-button" id="library-more" hidden>
-						More from this category
-					</button>
-				</div>
-			</section>
-
-			<section class="wide-section" aria-labelledby="releases">
-				<header class="section-header">
-					<h2 id="releases">News &amp; Releases</h2>
-				</header>
-				<div class="secondary-grid">
-					<div class="panel subpanel">
-						<h3>Engineering news</h3>
-						<p id="news-status" class="source-status" role="status">
-							Loading engineering news…
-						</p>
-						<div id="news-list" class="feed"></div>
-						<button type="button" class="more-button" id="news-more" hidden>
-							More headlines
-						</button>
+				</section>
+				<section class="panel " id="panel-advisories" data-panel="advisories" data-group="ops" aria-labelledby="advisory-title">
+					<header class="panel-head">
+						<h2 id="advisory-title">Package advisories</h2>
+						<p class="source-status" id="advisory-status" role="status"></p>
+					</header>
+					<div class="panel-body">
+						<div id="advisory-list" class="feed"></div>
 					</div>
-					<div class="panel subpanel">
-						<h3>Release watch</h3>
-						<p class="hint">
-							Watch a repo from Discover, or add its GitHub name.
-						</p>
+				</section>
+				<section class="panel span-2" id="panel-models" data-panel="models" data-group="ai" aria-labelledby="models">
+					<header class="panel-head">
+						<h2 id="models">AI model rankings</h2>
+						<p class="source-status" id="model-status" role="status"></p>
+					</header>
+					<div class="filters" id="model-filter" aria-label="Arena benchmark">
+						<button type="button" data-feed="arenaText" aria-pressed="true">Text</button>
+						<button type="button" data-feed="arenaWebdev" aria-pressed="false">WebDev</button>
+						<button type="button" data-feed="arenaAgent" aria-pressed="false">Agent</button>
+					</div>
+					<div class="panel-body">
+						<p class="hint" id="model-method"></p>
+						<div class="model-legend">
+							<span data-vendor="anthropic">Anthropic</span>
+							<span data-vendor="google">Google</span>
+							<span data-vendor="openai">OpenAI</span>
+							<span data-vendor="other">Others</span>
+							<span class="range-key">Line shows rating interval</span>
+						</div>
+						<div id="model-podium" class="podium"></div>
+						<div id="model-axis" class="model-axis" aria-hidden="true"></div>
+						<div class="model-list" id="model-list"></div>
+						<button type="button" class="more-button" id="model-more" hidden>More models</button>
+						<div class="item-actions">
+							<a id="model-source" href="https://arena.ai/leaderboard/chat/text">Arena leaderboard</a>
+							<a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset">Dataset · CC BY 4.0</a>
+						</div>
+					</div>
+				</section>
+				<section class="panel " id="panel-ai" data-panel="ai" data-group="ai" aria-labelledby="ai-title">
+					<header class="panel-head">
+						<h2 id="ai-title">Trending in AI</h2>
+						<p class="source-status" id="hf-status" role="status"></p>
+					</header>
+					<div class="filters" id="hf-filter" aria-label="Hugging Face feed">
+						<button type="button" data-feed="models" aria-pressed="true">Models</button>
+						<button type="button" data-feed="papers" aria-pressed="false">Papers</button>
+					</div>
+					<div class="panel-body">
+						<div id="hf-list" class="feed"></div>
+					</div>
+				</section>
+				<section class="panel " id="panel-community" data-panel="community" data-group="news" aria-labelledby="community-title">
+					<header class="panel-head">
+						<h2 id="community-title">Community</h2>
+						<p class="source-status" id="community-status" role="status"></p>
+					</header>
+					<div class="filters" id="community-filter" aria-label="Community feed">
+						<button type="button" data-feed="devto" aria-pressed="true">DEV</button>
+						<button type="button" data-feed="stack" aria-pressed="false">Stack Overflow</button>
+					</div>
+					<div class="panel-body">
+						<div id="community-list" class="feed"></div>
+					</div>
+				</section>
+				<section class="panel " id="panel-packages" data-panel="packages" data-group="code" aria-labelledby="package-title">
+					<header class="panel-head">
+						<h2 id="package-title">Package pulse</h2>
+						<p class="source-status" id="package-status" role="status"></p>
+					</header>
+					<div class="filters" id="package-filter" aria-label="Package group">
+						<button type="button" data-feed="ui" aria-pressed="true">UI</button>
+						<button type="button" data-feed="tooling" aria-pressed="false">Tooling</button>
+						<button type="button" data-feed="server" aria-pressed="false">Server</button>
+						<button type="button" data-feed="ai" aria-pressed="false">AI SDKs</button>
+					</div>
+					<div class="panel-body">
+						<div id="package-list" class="feed"></div>
+					</div>
+				</section>
+				<section class="panel " id="panel-runtimes" data-panel="runtimes" data-group="code" aria-labelledby="runtime-title">
+					<header class="panel-head">
+						<h2 id="runtime-title">Runtime lifecycle</h2>
+						<p class="source-status" id="runtime-status" role="status"></p>
+					</header>
+					<div class="panel-body">
+						<div id="runtime-list" class="feed"></div>
+					</div>
+				</section>
+				<section class="panel " id="panel-releases" data-panel="releases" data-group="code" aria-labelledby="releases">
+					<header class="panel-head">
+						<h2 id="releases">Release watch</h2>
+					</header>
+					<div class="panel-body">
 						<form id="watch-form" class="watch-form">
-							<input
-								id="watch-input"
-								name="repository"
-								type="text"
-								aria-label="GitHub owner and repository"
-								placeholder="owner/repository"
-								required
-							/>
+							<input id="watch-input" name="repository" type="text" aria-label="GitHub owner and repository" placeholder="owner/repository" required />
 							<button type="submit" class="outline-button">Watch repo</button>
 						</form>
 						<p id="watch-status" class="source-status" role="status"></p>
 						<div id="watch-list" class="feed"></div>
 					</div>
-				</div>
-			</section>
-
-			<section class="wide-section" aria-labelledby="security">
-				<header class="section-header">
-					<h2 id="security">Security &amp; Status</h2>
-				</header>
-				<div class="secondary-grid">
-					<div class="panel subpanel">
-						<h3>Known exploited vulnerabilities</h3>
-						<p id="kev-status" class="source-status" role="status">
-							Loading CISA advisories…
-						</p>
-						<div id="kev-list" class="feed"></div>
-						<a class="section-link" href="https://cisagov.github.io/kev-data/"
-							>Open CISA catalog</a
-						>
+				</section>
+				<section class="panel " id="panel-saved" data-panel="saved" data-group="code news" aria-labelledby="saved">
+					<header class="panel-head">
+						<h2 id="saved">Saved for later</h2>
+					</header>
+					<div class="panel-body">
+						<p id="save-status" class="source-status" role="status"></p>
+						<div id="saved-list" class="feed"></div>
 					</div>
-					<div class="panel subpanel">
-						<h3>Service status</h3>
-						<p id="service-status" class="source-status" role="status">
-							Checking service providers…
-						</p>
-						<div id="service-list" class="feed"></div>
-						<div class="radar">
-							<h3>DDoS activity</h3>
-							<div id="radar-data"></div>
-							<a
-								class="section-link"
-								href="https://radar.cloudflare.com/security/application-layer"
-								>Open Cloudflare Radar</a
-							>
+				</section>
+				<section class="panel span-full library-panel" id="panel-library" data-panel="library" data-group="code" aria-labelledby="library">
+					<header class="panel-head">
+						<h2 id="library">Repo library</h2>
+					</header>
+					<div class="panel-body">
+						<div id="library-shelves" class="shelves" aria-label="Library category"></div>
+						<div class="library-controls">
+							<input id="library-search" type="search" aria-label="Search the library" placeholder="Find a repo or topic" />
+							<button type="button" class="outline-button" id="library-copy">Copy all GitHub links</button>
 						</div>
+						<p id="library-status" class="source-status" role="status"></p>
+						<textarea id="library-copy-fallback" aria-label="GitHub checklist to copy" rows="4" readonly hidden></textarea>
+						<ul id="library-list" class="library-list" role="list"></ul>
+						<button type="button" class="more-button" id="library-more" hidden>More from this category</button>
 					</div>
-				</div>
-			</section>
-
-			<section class="wide-section" aria-labelledby="saved">
-				<header class="section-header">
-					<h2 id="saved">Saved for later</h2>
-				</header>
-				<p id="save-status" class="source-status" role="status"></p>
-				<div id="saved-list" class="feed panel"></div>
-			</section>
+				</section>
+			</div>
 		</main>
-		<footer class="frame site-footer">
+		<footer class="site-footer">
 			<a href="../">All apps</a>
 			<a href="tools.html">Developer Tools</a>
 			<a href="../../">Portfolio</a>
