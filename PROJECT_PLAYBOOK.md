@@ -1,6 +1,6 @@
 # Project Playbook
 
-Maintenance guide for the portfolio and its mini-apps. See [AGENTS.md](AGENTS.md) for contributor conventions and [README.md](README.md) for the featured apps.
+Maintenance guide for the portfolio and its mini-apps. See [AGENTS.md](AGENTS.md) for contributor conventions and [README.md](README.md) for the project list.
 
 ## Repository map
 
@@ -31,7 +31,7 @@ Open [the modern portfolio](http://localhost:4173/index.html) and [the classic p
 3. Set `icon` to a key in `projectIcons`. If a new [Lucide icon](https://lucide.dev/icons) is needed, add its inner SVG markup to that map and let the UI set its color.
 4. For the modern portfolio, add a short `blurb` for a playground card or a `story` for a card in Selected work. Cards without a `story` appear in the filterable playground. The `featured` flag sets the **Live product** label. The classic portfolio uses `description`.
 5. Set `shot` to a relative screenshot path. Put new portfolio screenshots in `resource/Image/projects/` and use a 16:10 image, ideally 960 × 600 for Selected work or 640 × 400 for the playground. Cards use the project icon when `shot` is omitted.
-6. Update the featured table in `README.md` when the project belongs there. Check that the entry opens from both portfolios and that its category filter and screenshot work in the modern portfolio.
+6. Update the project list in `README.md`. Check that the entry opens from both portfolios and that its category filter and screenshot work in the modern portfolio.
 
 ## Update the resume
 

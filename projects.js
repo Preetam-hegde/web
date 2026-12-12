@@ -47,24 +47,6 @@ const projects = [
 		tech: ["TypeScript", "SVG", "Canvas API", "Web Audio API", "Game Design"],
 	},
 	{
-		name: "Bag & Blade",
-		shot: "resource/Image/projects/bag-and-blade.jpg",
-		blurb: "Tetris-grid inventory roguelike: rotate and place gear so adjacency synergies win fights.",
-		category: "games",
-		icon: "backpack",
-		link: "apps/bag-and-blade/index.html",
-		description:
-			"A medieval parchment inventory management RPG and spatial puzzle roguelike — arrange weapons, shields, and potions on a Tetris grid where rotation, placement, and adjacency synergies drive tactical combat.",
-		tech: [
-			"HTML5",
-			"CSS3",
-			"JavaScript",
-			"Web Audio API",
-			"Game Design",
-			"Pixel Art",
-		],
-	},
-	{
 		name: "VectorDrift",
 		shot: "resource/Image/projects/vectordrift.jpg",
 		blurb: "Bullet-hell grazing game. Dodge close to score, across four arenas and one brutal Hell Mode.",
@@ -135,25 +117,6 @@ const projects = [
 			"Web Audio API",
 			"Touch Input",
 			"Game Design",
-		],
-	},
-	{
-		name: "Synapse",
-		shot: "resource/Image/projects/synapse.jpg",
-		blurb: "Seven brain-training modes, from Stroop Duel to N-Back, for fast working-memory drills.",
-		category: "games",
-		icon: "brain",
-		link: "apps/synapse/index.html",
-		description:
-			"High-speed working memory and cognitive matrix — train visual memory, mental processing speed, and rapid pattern recall across Chimp Matrix, Stroop Duel, Spatial Span, Change Blindness, Visual Matrix, N-Back Flux, and Neural Link modes.",
-		tech: [
-			"HTML5",
-			"CSS3",
-			"JavaScript",
-			"Canvas API",
-			"Web Audio API",
-			"SVG Charts",
-			"Cognitive Benchmarks",
 		],
 	},
 	{
@@ -407,8 +370,6 @@ const projectIcons = {
 	zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
 	swords:
 		'<polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/> <line x1="13" x2="19" y1="19" y2="13"/> <line x1="16" x2="20" y1="16" y2="20"/> <line x1="19" x2="21" y1="21" y2="19"/> <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/> <line x1="5" x2="9" y1="14" y2="18"/> <line x1="7" x2="4" y1="17" y2="20"/> <line x1="3" x2="5" y1="19" y2="21"/>',
-	backpack:
-		'<path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/> <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/> <path d="M8 21v-5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v5"/> <path d="M8 10h8"/> <path d="M9 18h6"/>',
 };
 
 function projectIcon(name) {

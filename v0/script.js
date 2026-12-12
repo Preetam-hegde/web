@@ -8,12 +8,10 @@ function getGameProjects() {
     'apps/keystorm/index.html',
     'apps/faceoff/index.html',
     'apps/vectordrift/index.html',
-    'apps/synapse/index.html',
     'apps/dreamscape/index.html',
     'apps/bharatvarsha/index.html',
     'apps/particle-life/index.html',
-    'apps/natural-selection-sim/index.html',
-    'apps/bag-and-blade/index.html'
+    'apps/natural-selection-sim/index.html'
   ];
   return sharedProjects.filter(p => {
     return gameSlugs.includes(p.link) ||
@@ -186,7 +184,7 @@ function setupInteractiveShell() {
     '/': ['home/', 'projects/', 'games/', 'experience/', 'resume/', 'contact/', 'README.md'],
     '/home': ['about_me.txt', 'skills.json', 'resume.md', 'whoami.txt'],
     '/projects': ['featured.list', 'open <name-or-index>'],
-    '/games': ['aim-trainer', 'keystorm', 'faceoff', 'vectordrift', 'synapse', 'dreamscape', 'bharatvarsha', 'particle-life', 'natural-selection-sim'],
+    '/games': ['aim-trainer', 'keystorm', 'faceoff', 'vectordrift', 'dreamscape', 'bharatvarsha', 'particle-life', 'natural-selection-sim'],
     '/experience': ['career.log'],
     '/resume': ['summary.txt', 'skills.list', 'experience.list', 'highlights.list', 'resume.pdf'],
     '/contact': ['contact.txt', 'resume.md', 'resume.pdf']

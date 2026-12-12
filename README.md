@@ -1,54 +1,74 @@
-# Preetam Hegde — Portfolio
+# Preetam Hegde's Portfolio
 
-[Live site](https://preetamhegde.in) · [Modern UI](https://preetamhegde.in/index.html) · [Classic UI](https://preetamhegde.in/index-classic.html)
+[Modern portfolio](https://preetamhegde.in/) · [Classic terminal portfolio](https://preetamhegde.in/index-classic.html) · [GitHub](https://github.com/preetam-hegde) · [LinkedIn](https://www.linkedin.com/in/preetam-hegde-8b53311a7/)
 
-Source for [preetamhegde.in](https://preetamhegde.in): two portfolio front-ends (modern and terminal-style) plus a collection of self-contained mini-apps — games, simulations, visualizers and developer tools. Everything is static HTML/CSS/JS with no build step, hosted on GitHub Pages.
+This repository contains two versions of my portfolio and a collection of browser games, simulations, study labs, and tools. Both portfolios read the same [project catalog](projects.js). GitHub Pages serves the portfolio and bundled apps as static files.
 
-## Featured apps
+## Projects
 
-| App | What it is |
-|---|---|
-| [Wyrdboard](apps/wyrdboard/index.html) | Daily deduction game: question an oracle and name five hidden rules from 3,500 possibilities, with XP, badges and a records codex |
-| [Inkwell Editorial](https://inkwell.preetamhegde.in) | Full-stack editorial blog with AI-assisted writing, Supabase backend and admin analytics |
-| [System Design Prototype](https://sysdesign.preetamhegde.in) | Whiteboard for sketching distributed architectures, with diagram export |
-| [Bharatvarsha](apps/bharatvarsha/index.html) | Vedic-era strategy simulation with economy, events and progression |
-| [Reflex Arena](apps/aim-trainer/index.html) | Pre-match aim warm-up for Valorant with five drills and run-to-run comparison |
-| [Backend Bench](apps/backend-bench/index.html) | Study and build lab for backend engineering: HTTP on raw sockets, a write-ahead log, a job queue and three more, written in JavaScript or Python in the browser, then run on your machine |
-| [Keystorm](apps/keystorm/index.html) | Typing game with five modes and per-key analytics |
-| [Faceoff](apps/faceoff/index.html) | Two-player duels on one phone or two (room code): reflex, timing, perception, board and couple games, couple games, shareable result card |
-| [VectorDrift](apps/vectordrift/index.html) | Bullet-hell cursor-grazing game with post-run telemetry |
-| [Particle Life](apps/particle-life/index.html) | Artificial life & emergent ecosystem with multi-species physics and sound synthesis |
-| [DevPulse](apps/live-analytics-dashboard/index.html) | Real-time developer and systems telemetry dashboard |
-| [GeoLocation Explorer](apps/geo-location/index.html) | Geolocation, IP/phone lookup, coordinate conversion and mapping |
+### Publishing and design
 
-The full list, with tech tags, lives in [projects.js](projects.js).
+| Project | What it does |
+| --- | --- |
+| [Inkwell Editorial](https://inkwell.preetamhegde.in) | A reading and publishing platform with bookmarks, an AI drafting assistant, and an editorial analytics dashboard. |
+| [System Design Prototype](https://sysdesign.preetamhegde.in) | A whiteboard for drawing distributed systems and exporting architecture diagrams. |
 
-## Repository layout
+### Study labs and developer tools
 
-| Path | Purpose |
-|---|---|
-| `index.html`, `v1/` | Modern portfolio and its scripts/styles |
-| `index-classic.html`, `v0/` | Terminal-style portfolio and its scripts/styles |
-| `projects.js` | Shared project catalog and icon set used by both UIs |
-| `apps/<slug>/` | One folder per mini-app, entry point `index.html` |
-| `resource/` | Resume (`RESUME.md`, `pdf/`), parser (`resume-common.js`) and images |
+| Project | What it does |
+| --- | --- |
+| [Backend Bench](apps/backend-bench/index.html) | Build a job queue, rate limiter, and other backend components through six interactive JavaScript or Python labs. |
+| [DSA Study Studio](apps/analyser/index.html) | Practice data structures and algorithms with worked examples, interview questions, and interactive visualizations. |
+| [AI & ML Study Studio](apps/ai-ml-lab/index.html) | Study machine learning through lessons, numerical examples, interview questions, and visual experiments. |
+| [DevPulse: Live Telemetry Matrix](apps/live-analytics-dashboard/index.html) | Explore GitHub activity, Web Vitals, edge latency, and live telemetry streams. |
+
+### Games and simulations
+
+| Project | What it does |
+| --- | --- |
+| [Wyrdboard](apps/wyrdboard/index.html) | Solve a daily deduction puzzle by probing a stone and identifying five hidden rules. |
+| [Faceoff](apps/faceoff/index.html) | Play short two-player games on a shared device or join remotely with a room code. |
+| [VectorDrift](apps/vectordrift/index.html) | Dodge bullet patterns, score by grazing them, and review your run afterward. |
+| [Reflex Arena](apps/aim-trainer/index.html) | Warm up for Valorant with five aim drills and compare performance across runs. |
+| [Keystorm](apps/keystorm/index.html) | Play five typing modes and track speed and accuracy with per-key analytics. |
+| [Bharatvarsha](apps/bharatvarsha/index.html) | Guide a Vedic-era settlement through nine chapters of strategy and story. |
+| [Idle Empire Builder](apps/dreamscape/index.html) | Invest in real estate and automate an expanding idle-game economy. |
+| [Natural Selection Simulator](apps/natural-selection-sim/index.html) | Observe how inherited traits, competition, and biomes shape simulated populations. |
+| [Particle Life](apps/particle-life/index.html) | Adjust attraction and repulsion between particle species to see what patterns emerge. |
+| [Illusion Museum](apps/illusion-museum/index.html) | Explore interactive optical illusions, particle exhibits, and a 3D starfield. |
+| [Star Savior Guide](apps/star-savior-guide/index.html) | Browse character guides and tier lists, then build teams from your roster. |
+
+### Everyday tools
+
+| Project | What it does |
+| --- | --- |
+| [Dear Diary](apps/dear-diary/index.html) | Make and share digital scrapbook pages with stickers, photos, and freehand doodles. |
+| [GeoLocation Explorer](apps/geo-location/index.html) | View your browser-reported coordinates and accuracy on a map and share a location link. |
+| [Pomodoro Timer](apps/pomodoro/index.html) | Set work and break intervals with audio alerts and session history. |
+| [Random Quote Generator](apps/quote/index.html) | Fetch and share quotes from a public API. |
 
 ## Run locally
+
+From the repository root, start a static server with Python 3.
 
 ```bash
 python3 -m http.server 4173
 ```
 
-Then open <http://localhost:4173/index.html>. `npx http-server .` works too.
+Open the [modern portfolio](http://localhost:4173/index.html) or the [classic portfolio](http://localhost:4173/index-classic.html). Use either portfolio to launch an app, or open its `/apps/<slug>/index.html` route directly.
 
-## Adding a project
+## Repository layout
 
-1. Create `apps/<kebab-case-slug>/index.html` and keep its assets inside that folder, using relative paths.
-2. Add an entry to the `projects` array in `projects.js` (`name`, `category`, `icon`, `link`, `description`, `tech`). Both UIs read it, so no second list is needed.
-3. Open `index.html`, `index-classic.html` and the new app to check they load.
+| Path | Contents |
+| --- | --- |
+| [`index.html`](index.html) and [`v1/`](v1/) | Modern portfolio and its frontend assets |
+| [`index-classic.html`](index-classic.html) and [`v0/`](v0/) | Classic terminal portfolio and its frontend assets |
+| [`projects.js`](projects.js) | Project metadata and icons used by both portfolios |
+| [`apps/`](apps/) | Self-contained browser apps with their own entry points and assets |
+| [`resource/`](resource/) | Resume files and shared images |
 
-See [PROJECT_PLAYBOOK.md](PROJECT_PLAYBOOK.md) for details and [AGENTS.md](AGENTS.md) for contributor conventions.
+## Contributing
 
-## Contact
+Add the app under `apps/<kebab-case-slug>/`, register it in `projects.js`, and update the project list above. Keep local asset paths relative and verify that both portfolio views open the app. See the [project playbook](PROJECT_PLAYBOOK.md) and [repository guidelines](AGENTS.md) for development and testing details.
 
-[preetamhegde.in](https://preetamhegde.in) · [GitHub](https://github.com/preetam-hegde) · [LinkedIn](https://www.linkedin.com/in/preetam-hegde-8b53311a7/)
+GitHub Pages publishes the portfolio from `main`. The custom domain is configured in [`CNAME`](CNAME).
