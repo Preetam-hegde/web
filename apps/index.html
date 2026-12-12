@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="light dark" />
+		<title>Apps | Preetam Hegde</title>
+		<link rel="icon" type="image/svg+xml" href="../v1/favicon.svg" />
+		<style>
+			body {
+				margin: 0;
+				font:
+					1rem/1.5 system-ui,
+					sans-serif;
+			}
+
+			main {
+				max-width: 42rem;
+				margin-inline: auto;
+				padding: clamp(2rem, 8vw, 5rem) 1.5rem;
+			}
+
+			h1 {
+				margin: 0.75rem 0 1rem;
+				font-size: 2.5rem;
+				letter-spacing: -0.04em;
+			}
+
+			a {
+				color: inherit;
+				text-underline-offset: 0.2em;
+			}
+
+			.app-list {
+				display: grid;
+				gap: 0 2rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+
+			.app-list a {
+				display: block;
+				padding-block: 0.625rem;
+				border-block-end: 1px solid
+					color-mix(in srgb, currentColor 20%, transparent);
+			}
+
+			@media (min-width: 38rem) {
+				.app-list {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<a href="../">← Portfolio</a>
+			<h1>Apps</h1>
+			<ul class="app-list" role="list"></ul>
+			<noscript>Enable JavaScript to view the app list.</noscript>
+		</main>
+		<script src="../projects.js"></script>
+		<script>
+			"use strict";
+
+			const apps = projects
+				.filter(({ link }) => link.startsWith("apps/"))
+				.sort((a, b) => a.name.localeCompare(b.name));
+			const appList = document.querySelector(".app-list");
+
+			for (const { name, link } of apps) {
+				const item = document.createElement("li");
+				const anchor = document.createElement("a");
+				anchor.href = `../${link}`;
+				anchor.textContent = name;
+				item.append(anchor);
+				appList.append(item);
+			}
+		</script>
+	</body>
+</html>

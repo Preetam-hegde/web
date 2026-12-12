@@ -16,9 +16,9 @@ const { FACEOFF_VERSION, FACEOFF_STYLES } = require('../js/manifest.js');
 		await page.route(/fonts\.googleapis|fonts\.gstatic|gc\.zgo/, (route) =>
 			route.abort(),
 		);
-		await page.goto(
-			process.env.FACEOFF_URL || 'http://127.0.0.1:4173/apps/faceoff/',
-		);
+		const base =
+			process.env.FACEOFF_URL || 'http://127.0.0.1:4173/apps/faceoff/';
+		await page.goto(base);
 		await page.evaluate(async () => {
 			await faceoffReady;
 			await navigator.serviceWorker.ready;
@@ -38,7 +38,7 @@ const { FACEOFF_VERSION, FACEOFF_STYLES } = require('../js/manifest.js');
 			party: PARTY.length,
 		}));
 		await context.setOffline(true);
-		await page.reload();
+		await page.goto(new URL('index.html?offline-check=1', base).href);
 		const after = await page.evaluate(async () => {
 			await faceoffReady;
 			await loadWords();
