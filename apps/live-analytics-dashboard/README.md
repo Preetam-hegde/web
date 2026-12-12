@@ -1,41 +1,30 @@
 # DevPulse
 
-Real-time developer and systems telemetry dashboard with a cyber-HUD interface.
+A single-page developer briefing for Hacker News, open-source discovery, engineering news, releases, and security. Open `index.html` from a static web server. The existing GitHub profile, npm, browser, network, and Plausible dashboards are available at `tools.html`. Existing `?user=…` and `?theme=…` links open Tools.
 
-## Modules
+## Data and refresh
 
-**GitHub intelligence**
-- Profile reach (repos, followers, stars, forks, account age)
-- Top and starred repositories with live search by name, description or language
-- Activity streaks, commit velocity index (7-day vs 30-day pushes), 7×24 punchcard heatmap
-- Language donut chart and event-type breakdown
+- Hacker News and official provider status feeds refresh on demand, with browser caching when requests fail. Discussions load when expanded. The release watch reads public GitHub releases and excludes drafts and prereleases.
+- GitHub discovery, Lobsters, GitHub Changelog, CISA, and fallback items come from a timestamped JSON snapshot. Featured is curated. Popular ranks active repositories by total stars. New covers repositories created in the last 30 days. Rising ranks positive star gains among sampled repositories after a prior-day sample exists, and each entry identifies its baseline date.
+- `.github/workflows/devpulse-feeds.yml` refreshes the snapshot every six hours and can run manually. It publishes only to the `devpulse-data` branch, which the page reads from raw GitHub content. A bundled snapshot supplies the first visit and protects against a failed refresh. A source that fails retains its previous data and timestamp.
+- The public Cloudflare Radar dashboard is linked by default. To include its aggregate DDoS chart, set the repository Actions secret `CLOUDFLARE_RADAR_TOKEN` to a read token authorized for the Radar API. The collector publishes only daily relative volumes and timestamps.
+- Saved items and release watches are stored in this browser. Each visitor can watch up to eight repos to limit anonymous GitHub traffic.
 
-**Developer news**
-- Up to 12 Hacker News stories with scores, domains, authors and links to the discussion
-- Switch between Top, Show HN and Ask HN
+Run the bundled snapshot refresh locally with Python 3.10+ from the repository root:
 
-**Diagnostics and edge network**
-- Canvas FPS oscilloscope with average FPS and dropped frames
-- Navigation timing waterfall (DNS, TCP, TTFB, DOMContentLoaded, load)
-- Round-trip latency probes to global CDN endpoints with jitter and fastest-node detection
-- Hardware and network info (CPU cores, device memory, downlink, RTT, DOM node count)
-- NPM package stats from `api.npmjs.org`
-- Plausible web analytics, falling back to synthetic traffic when no token is set
-- Event log console
+```sh
+python3 apps/live-analytics-dashboard/data/collect.py apps/live-analytics-dashboard/data/feeds.json
+```
 
-**Experience**
-- Five themes: Cyber Neon, Deep Nebula, Solar Flare, Matrix Obsidian, Hyper Frost
-- Procedural UI sounds with mute, optional CRT scanline overlay
-- Auto-polling every 15, 30 or 60 seconds
-- JSON/CSV snapshot export; shareable URLs such as `?user=torvalds&theme=cyber-neon`
+The collector can use the optional `GITHUB_TOKEN` for higher API limits. Browser code never receives either token.
 
 ## Local Plausible proxy
 
-An optional Node proxy in `proxy/server.mjs` serves the dashboard and exposes `POST /api/plausible`, keeping the API key server-side.
+An optional Node proxy serves both pages and exposes `POST /api/plausible`. Only the local proxy reads the API key from the environment.
 
-```bash
+```sh
 cd apps/live-analytics-dashboard/proxy
 PLAUSIBLE_API_KEY=your_token_here npm start
 ```
 
-Open <http://localhost:4173/>, enable **Use Local Plausible Proxy**, set the **Plausible Site ID** and leave the API key field empty.
+Open <http://localhost:4173/tools.html>, enable **Use Local Plausible Proxy**, set the **Plausible Site ID**, and leave the API key field blank.

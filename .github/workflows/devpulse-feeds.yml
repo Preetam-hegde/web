@@ -1,0 +1,47 @@
+name: Refresh DevPulse feeds
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 */6 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devpulse-feed-publisher
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect public feeds
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLOUDFLARE_RADAR_TOKEN: ${{ secrets.CLOUDFLARE_RADAR_TOKEN }}
+        run: |
+          set -eu
+          git fetch --no-tags origin +refs/heads/devpulse-data:refs/remotes/origin/devpulse-data || true
+          if git show origin/devpulse-data:feeds.json > "$RUNNER_TEMP/devpulse-previous.json" 2>/dev/null; then
+            previous="$RUNNER_TEMP/devpulse-previous.json"
+          else
+            previous=apps/live-analytics-dashboard/data/feeds.json
+          fi
+          python3 apps/live-analytics-dashboard/data/collect.py "$RUNNER_TEMP/devpulse-feeds.json" "$previous"
+      - name: Publish snapshot on the data branch
+        run: |
+          set -eu
+          if git show-ref --verify --quiet refs/remotes/origin/devpulse-data; then
+            git switch --detach origin/devpulse-data
+          else
+            git switch --orphan devpulse-data
+          fi
+          cp "$RUNNER_TEMP/devpulse-feeds.json" feeds.json
+          git add feeds.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh DevPulse feeds'
+            git push origin HEAD:refs/heads/devpulse-data
+          fi

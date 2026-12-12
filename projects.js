@@ -192,14 +192,14 @@ const projects = [
 
 	// ── Web Apps & Platforms ────────────────────────────────────────────────
 	{
-		name: "DevPulse: Live Telemetry Matrix",
+		name: "DevPulse",
 		shot: "resource/Image/projects/live-analytics-dashboard.jpg",
-		story: "Five live data sources (GitHub analytics, client Web Vitals, global edge latency probes, a synthetic stream and Plausible metrics) fused into one real-time telemetry matrix.",
+		story: "A daily developer briefing with Hacker News discussions, GitHub discovery, releases, and security updates.",
 		category: "personal",
 		icon: "activity",
 		link: "apps/live-analytics-dashboard/index.html",
 		description:
-			"An over-engineered real-time developer and systems telemetry matrix fusing GitHub deep analytics, client Web Vitals, global edge latency probes, live synthetic streaming, and Plausible metrics.",
+			"Browse Hacker News threads, discover new open-source projects and agent skills, follow releases, and check security and service status. The Tools view includes GitHub profile lookup, npm stats, and browser diagnostics.",
 		tech: [
 			"HTML5",
 			"CSS3",

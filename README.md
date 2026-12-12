@@ -20,7 +20,7 @@ This repository contains two versions of my portfolio and a collection of browse
 | [Backend Bench](apps/backend-bench/index.html) | Build a job queue, rate limiter, and other backend components through six interactive JavaScript or Python labs. |
 | [DSA Study Studio](apps/analyser/index.html) | Practice data structures and algorithms with worked examples, interview questions, and interactive visualizations. |
 | [AI & ML Study Studio](apps/ai-ml-lab/index.html) | Study machine learning through lessons, numerical examples, interview questions, and visual experiments. |
-| [DevPulse: Live Telemetry Matrix](apps/live-analytics-dashboard/index.html) | Explore GitHub activity, Web Vitals, edge latency, and live telemetry streams. |
+| [DevPulse](apps/live-analytics-dashboard/index.html) | Read Hacker News, discover GitHub repositories, and follow releases and security updates. [Tools](apps/live-analytics-dashboard/tools.html) includes the original telemetry and diagnostics. |
 
 ### Games and simulations
 

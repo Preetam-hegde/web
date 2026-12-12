@@ -6,7 +6,10 @@
 .idea/
 *.swp
 *.swo
-.github
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/devpulse-feeds.yml
 
 # OS
 .DS_Store
