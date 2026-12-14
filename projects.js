@@ -240,6 +240,16 @@ const projects = [
 			"Web Audio API",
 		],
 	},
+	{
+		name: "Day Planner",
+		blurb: "A to-do list that turns plain words into a timed day, with a work board and a mood board.",
+		category: "personal",
+		icon: "notebook-pen",
+		link: "https://dp.preetamhegde.in",
+		description:
+			"A daily planner with plain-language task entry, an automatic timeline, habits, a focus timer and a mood board. Email sign-in keeps your data across devices, with optional AI help to plan, break down and sum up your day.",
+		tech: ["React", "TypeScript", "Tailwind CSS", "Supabase", "AI"],
+	},
 
 	// ── Interactive Studies & Visualizers (FCC) ──────────────────────────────
 	{
