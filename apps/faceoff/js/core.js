@@ -154,19 +154,48 @@ function focus(p) {
 	});
 }
 
-function profileImage(p) {
-	const image = document.createElement('img');
-	image.alt = '';
-	image.className = 'player-photo';
-	image.src = store.photos[p];
-	return image;
+const PROFILE_FACES = {
+	blob: 'Blob',
+	cat: 'Cat',
+	robot: 'Robot',
+	ghost: 'Ghost',
+};
+const PROFILE_EXPRESSIONS = {
+	smile: 'Smile',
+	wink: 'Wink',
+	surprised: 'Surprised',
+	grumpy: 'Grumpy',
+};
+
+function profileLook(p) {
+	const { face, expression } = store.avatars?.[p] || {};
+	return {
+		face: Object.hasOwn(PROFILE_FACES, face) ? face : p ? 'cat' : 'blob',
+		expression: Object.hasOwn(PROFILE_EXPRESSIONS, expression)
+			? expression
+			: p
+				? 'wink'
+				: 'smile',
+	};
 }
+
+function profileFace({ face, expression }) {
+	const avatar = document.createElement('span');
+	avatar.className = 'profile-face';
+	avatar.dataset.face = face;
+	avatar.dataset.expression = expression;
+	avatar.setAttribute('aria-hidden', 'true');
+	avatar.innerHTML =
+		'<i class="face-shape"><i class="face-eyes"></i><i class="face-mouth"></i></i>';
+	return avatar;
+}
+
 function head(p) {
 	const el = pane(p);
 	$('.pname', el).textContent = nameOf(p);
 	const avatar = $('.av', el);
-	avatar.textContent = initialOf(p);
-	if (!net && store.photos?.[p]) avatar.replaceChildren(profileImage(p));
+	if (net) avatar.textContent = initialOf(p);
+	else avatar.replaceChildren(profileFace(profileLook(p)));
 	const points = $('.ppts', el),
 		score = String(
 			m.game.headScore ? m.game.headScore(m.pts[p], m.round) : m.pts[p],

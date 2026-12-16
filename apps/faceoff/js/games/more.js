@@ -389,7 +389,7 @@
 			ctx.onCleanup(() => clearTimeout(idle));
 			const light = (i, loud) => {
 				pads[i].classList.add('lit');
-				if (loud) beep(SIMON[i][1], 240, { type: 'triangle', gain: 0.08 });
+				if (loud) beep(SIMON[i][1], 240, { type: 'sine', gain: 0.048 });
 				setTimeout(() => pads[i].classList.remove('lit'), 260);
 			};
 			const end = () =>
@@ -525,7 +525,7 @@
 					ui.guide(k, at.length);
 					ui.ring();
 					dots[k].classList.add('on');
-					if (audible(ctx)) beep(740, 110, { type: 'triangle', gain: 0.08 });
+					if (audible(ctx)) beep(740, 110, { type: 'sine', gain: 0.048 });
 				}),
 			);
 			ctx.after(LEAD + total + 500, () => {

@@ -1,6 +1,23 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.16.3",
+			"date": "2026-12-16",
+			"title": "Faceoff · Disco Dumpling",
+			"apps": {
+				"faceoff": {
+					"version": "v2 · Disco Dumpling",
+					"notes": [
+						"Make a face in Edit profile. Pick a Blob, Cat, Robot or Ghost, then give it a smile, a wink, a surprised look or a frown.",
+						"Each player’s animated face saves on this device and appears in the lobby and same-device matches. Avatars stay still when reduced motion is enabled.",
+						"Count through softer ticks, listen for a rising start cue, and hear distinct sounds for taps, lock-ins, misses and wins.",
+						"Stack, Pocket Golf, Mirror Me and Gravity Switch have their own action sounds. Hz Match, Simon and Copy the Rhythm play at a lower volume.",
+						"Moved the Portfolio link to the footer."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.16.2",
 			"date": "2026-12-16",
 			"title": "Faceoff · Wobbly Waffle",

@@ -71,6 +71,68 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 		await page.locator('[data-mode="two"]').click();
 		await page.locator('[data-session-setup]').click();
 		assert(await page.locator('#n1').isVisible());
+		const playerOne = page.getByRole('group', {
+			name: 'Player 1',
+			exact: true,
+		});
+		const playerTwo = page.getByRole('group', {
+			name: 'Player 2',
+			exact: true,
+		});
+		assert.equal(await playerOne.getByLabel('Face').inputValue(), 'blob');
+		assert.equal(await playerTwo.getByLabel('Face').inputValue(), 'cat');
+		await playerOne.getByLabel('Face').selectOption('robot');
+		await playerOne.getByLabel('Expression').selectOption('surprised');
+		await playerTwo.getByLabel('Face').selectOption('ghost');
+		await playerTwo.getByLabel('Expression').selectOption('grumpy');
+		const robot = '[data-face="robot"][data-expression="surprised"]';
+		const ghost = '[data-face="ghost"][data-expression="grumpy"]';
+		assert(await playerOne.locator(robot).isVisible());
+		assert(await playerTwo.locator(ghost).isVisible());
+		assert.equal(
+			await playerOne
+				.locator('.face-shape')
+				.evaluate((el) => getComputedStyle(el).animationName),
+			'none',
+			'avatars respect reduced motion',
+		);
+		await page.emulateMedia({ reducedMotion: 'no-preference' });
+		assert.equal(
+			await playerOne
+				.locator('.face-shape')
+				.evaluate((el) => getComputedStyle(el).animationName),
+			'face-bob',
+		);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.setViewportSize({ width: 320, height: 568 });
+		assert(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth <= innerWidth,
+			),
+		);
+		fs.mkdirSync(output, { recursive: true });
+		await page.screenshot({
+			path: `${output}/profile-320.png`,
+			fullPage: true,
+		});
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.reload();
+		await page.evaluate(() => window.faceoffReady);
+		assert(await page.locator(`[data-session-setup] ${robot}`).isVisible());
+		assert(await page.locator(`[data-session-setup] ${ghost}`).isVisible());
+		await page.locator('[data-quick]').click();
+		assert(await page.locator(`#pane0 ${robot}`).isVisible());
+		assert(await page.locator(`#pane1 ${ghost}`).isVisible());
+		await page.evaluate(() => toHub());
+		await page.locator('[data-session-setup]').click();
+		assert.equal(
+			await playerOne.getByLabel('Expression').inputValue(),
+			'surprised',
+		);
+		assert.equal(
+			await playerTwo.getByLabel('Expression').inputValue(),
+			'grumpy',
+		);
 		await page.locator('#hubBack').click();
 		await page.evaluate(() => {
 			store.history.push({ g: 'stop', t: Date.now() });
@@ -207,7 +269,7 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 		}
 		assert.deepEqual(errors, []);
 		console.log(
-			'Lobby: fast solo/phone starts, Cup entry, catalogue filters, rooms, muted Quick Match, guest authority, preference and responsive screenshots passed.',
+			'Lobby: fast solo/phone starts, Cup entry, catalogue filters, rooms, avatar editing and persistence, muted Quick Match, guest authority, preference and responsive screenshots passed.',
 		);
 	} finally {
 		await browser.close();

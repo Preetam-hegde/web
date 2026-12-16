@@ -91,3 +91,14 @@ Updated the six existing games and adult Truth or Dare, added five date games, f
 ## Named version reset
 
 The first public name is v1 · Wobbly Waffle. The cache keeps its own increasing number. Verified a first release, an unrelated commit, a retried hook and a second release in an isolated Git fixture. Chrome checked lobby contrast, local profile photo persistence and removal, match rules and the Settings label.
+
+## 2026-12-16 · Sound refresh
+
+- Added softer countdown, start, lock, input, miss, and win cues with distinct pitches and envelopes. Stack, Pocket Golf, quiz answers, Mirror Me, and Gravity Switch now use action-specific cues.
+- Made audio activation silent and lowered the level of the Hz Match, Simon, and Copy the Rhythm tones. Bumped the Faceoff cache to v42.
+- Chrome rendered all 12 cues with individual peaks below 0.05 of full scale. The Ready tap started audio, and the muted host still forwarded cues to the guest. Physical speaker and iOS playback remain unverified.
+
+## 2026-12-16 · Animated player avatars
+
+- Replaced local photo upload controls with four face styles and four expressions. Choices save per player and show in the editor, lobby, and same-device match headers.
+- Verified independent editing, reload persistence, match display, reduced motion, and the 320px profile layout in Chrome. The app shell uses cache v43.

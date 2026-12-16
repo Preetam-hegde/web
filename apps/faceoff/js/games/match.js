@@ -40,7 +40,7 @@
 			ctx.onCleanup(stopTone);
 			const tone = (f) => {
 				stopTone();
-				voice = beep(f, 600, { gain: 0.14 });
+				voice = beep(f, 600, { gain: 0.075 });
 			};
 			const submit = () => {
 				const hz = pitchHz(+slider.value),

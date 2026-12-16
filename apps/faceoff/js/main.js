@@ -157,12 +157,12 @@ function renderSession() {
 		(guest
 			? '<p class="session-note">Your host starts the games and Cups. Tap a game to read its rules.</p>'
 			: '');
-	if (step === 'home' && store.photos?.some(Boolean)) {
+	if (step === 'home' && !isRoom()) {
 		const label = $('[data-session-setup] span');
 		label.replaceChildren();
 		for (const p of solo() ? [0] : [0, 1]) {
 			if (p) label.append(' vs ');
-			if (store.photos[p]) label.append(profileImage(p));
+			label.append(profileFace(profileLook(p)));
 			label.append(nameOf(p));
 		}
 	}
@@ -197,96 +197,49 @@ function roomBoard() {
 	return `<div class="rb-tot"><span style="color:var(--p${me})">You <b>${w[me]}</b></span><small>wins · ${rows.length} played</small><span style="color:var(--p${you})"><b>${w[you]}</b> ${esc(nameOf(you))}</span></div><div class="rb-rows">${[...rows].reverse().map(line).join('')}</div>`;
 }
 
-/* Names and tally for one phone; who you are playing for two phones. */
-function renderProfilePhotos() {
-	const list = $('#profilePhotos');
+function renderProfileFaces() {
+	const list = $('#profileFaces');
 	list.replaceChildren();
 	for (const p of solo() ? [0] : [0, 1]) {
-		const row = document.createElement('div');
-		row.className = 'photo-row';
-		const preview = document.createElement('span');
-		preview.className = 'profile-preview';
-		if (store.photos?.[p]) preview.append(profileImage(p));
-		else preview.textContent = initialOf(p);
-		const file = document.createElement('input');
-		file.type = 'file';
-		file.accept = 'image/jpeg,image/png,image/webp';
-		file.hidden = true;
-		const choose = document.createElement('button');
-		choose.type = 'button';
-		choose.className = 'chipbtn';
-		choose.textContent = (store.photos?.[p] ? 'Change' : 'Add') + ' photo';
-		choose.setAttribute(
-			'aria-label',
-			choose.textContent + ' for player ' + (p + 1),
-		);
-		choose.onclick = () => file.click();
-		file.onchange = async () => {
-			const photo = file.files[0];
-			if (!photo) return;
-			choose.disabled = true;
-			try {
-				const bitmap = await createImageBitmap(photo);
-				const size = Math.min(bitmap.width, bitmap.height);
-				const canvas = document.createElement('canvas');
-				canvas.width = canvas.height = 128;
-				canvas
-					.getContext('2d')
-					.drawImage(
-						bitmap,
-						(bitmap.width - size) / 2,
-						(bitmap.height - size) / 2,
-						size,
-						size,
-						0,
-						0,
-						128,
-						128,
-					);
-				bitmap.close();
-				if (row.isConnected) savePhoto(p, canvas.toDataURL('image/jpeg', 0.84));
-			} catch {
-				$('#profileStatus').textContent =
-					'Choose another JPEG, PNG or WebP image.';
-			} finally {
-				choose.disabled = false;
-				file.value = '';
+		const look = profileLook(p);
+		const row = document.createElement('fieldset');
+		row.className = 'profile-editor';
+		row.innerHTML = `<legend>${solo() ? 'Your avatar' : `Player ${p + 1}`}</legend>
+			<div class="profile-controls">
+				<div class="profile-preview"></div>
+				<label>Face<select name="face"></select></label>
+				<label>Expression<select name="expression"></select></label>
+			</div>`;
+		const preview = $('.profile-preview', row);
+		preview.append(profileFace(look));
+		for (const [key, options] of [
+			['face', PROFILE_FACES],
+			['expression', PROFILE_EXPRESSIONS],
+		]) {
+			const select = row.elements.namedItem(key);
+			for (const [value, text] of Object.entries(options)) {
+				select.add(new Option(text, value, false, value === look[key]));
 			}
-		};
-		row.append(preview, choose, file);
-		if (store.photos?.[p]) {
-			const remove = document.createElement('button');
-			remove.type = 'button';
-			remove.className = 'chipbtn';
-			remove.textContent = 'Remove';
-			remove.onclick = () => savePhoto(p, '');
-			row.append(remove);
+			select.onchange = () => {
+				look[key] = select.value;
+				store.avatars ||= [];
+				store.avatars[p] = { ...look };
+				save();
+				preview.replaceChildren(profileFace(look));
+			};
 		}
 		list.append(row);
 	}
-	$('#profileStatus').textContent =
-		'Names and photos save on this device. Photos stay on this phone.';
 }
-function savePhoto(p, src) {
-	const photos = [...(store.photos || ['', ''])];
-	photos[p] = src;
-	try {
-		localStorage.setItem(STORE_KEY, JSON.stringify({ ...store, photos }));
-		store.photos = photos;
-		renderProfilePhotos();
-	} catch {
-		$('#profileStatus').textContent =
-			'Photo could not be saved. Check browser storage.';
-	}
-}
+
+/* Names and tally for one phone; who you are playing for two phones. */
 function renderSetup() {
 	const online = isRoom();
 	$('#names').hidden = online;
 	$('#profileTitle').hidden = online;
 	$('#profileTitle').textContent = solo() ? 'Your profile' : 'Player profiles';
-	$('#profilePhotos').hidden = online;
-	$('#profileStatus').hidden = online;
-	if (!online) renderProfilePhotos();
+	$('#profileFaces').hidden = online;
+	if (!online) renderProfileFaces();
 	$('#n1').closest('label').hidden = solo();
 	$('#n0').placeholder = solo() ? 'Your name' : 'Player 1';
 	$('#onbar').hidden = !online;
@@ -565,8 +518,6 @@ $('#partyList').onclick = (e) => {
 [0, 1].forEach((p) => {
 	$(`#n${p}`).oninput = (e) => {
 		store.names[p] = e.target.value;
-		const preview = $$('.profile-preview')[p];
-		if (preview && !store.photos?.[p]) preview.textContent = initialOf(p);
 		save();
 	};
 });

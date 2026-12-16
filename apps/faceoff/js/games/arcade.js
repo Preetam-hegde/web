@@ -139,7 +139,7 @@
 							' to go';
 				tower.push(overlap);
 				status.textContent = `${tower.length - 1} / 12 layers · ${Math.round((overlap.width / 0.44) * 100)}% width`;
-				sfx.key();
+				sfx.stack();
 				buzz(8);
 				if (tower.length - 1 >= R.STACK_LAYERS) return finish('Tower complete');
 				ui.draw();
@@ -308,7 +308,7 @@
 				strokes++;
 				last = performance.now();
 				debt = 0;
-				sfx.key();
+				sfx.putt();
 				controls();
 			};
 			ctx.on(shoot, 'click', putt);
@@ -475,7 +475,7 @@
 						const hit = cfg.cards[index++].answer === i;
 						if (hit) {
 							hits++;
-							sfx.key();
+							sfx.correct();
 						} else sfx.bad();
 						if (index === 10) return finish();
 						render(hit ? 'Correct' : 'Miss');
@@ -555,7 +555,7 @@
 					);
 				index++;
 				total++;
-				sfx.key();
+				sfx.step();
 				prompt.textContent = '✓ '.repeat(index) + '· '.repeat(size - index);
 				if (index === size) {
 					if (size === 6) return finish('Perfect!');
@@ -665,7 +665,7 @@
 							return false;
 						}
 						$('.arcade-status', stage).textContent = passed + ' / 12 gates';
-						sfx.key();
+						sfx.gate();
 					}
 				}
 				ui.draw();
