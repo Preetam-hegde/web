@@ -1,11 +1,11 @@
 'use strict';
 
 /* Restrained end-of-match feedback; gameplay controls own their pressed states. */
-const calmFx = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calmFx = matchMedia('(prefers-reduced-motion: reduce)');
 
 function confetti(colors) {
-	if (calmFx) return;
-	for (let i = 0; i < 20; i++) {
+	if (calmFx.matches) return;
+	for (let i = 0; i < 14; i++) {
 		const bit = document.createElement('i');
 		bit.className = 'conf';
 		bit.style.cssText = `left:${rand(2, 98)}vw;background:${choice(colors)}`;
@@ -14,13 +14,13 @@ function confetti(colors) {
 			[
 				{ transform: 'translateY(0) rotate(0)', opacity: 1 },
 				{
-					transform: `translate(${rand(-60, 60)}px,${innerHeight + 30}px) rotate(${rand(240, 720)}deg)`,
-					opacity: 0.9,
+					transform: `translate(${rand(-60, 60)}px,${Math.min(innerHeight * 0.52, 440)}px) rotate(${rand(240, 720)}deg)`,
+					opacity: 0,
 				},
 			],
 			{
-				duration: rand(1300, 2300),
-				delay: rand(0, 350),
+				duration: rand(520, 720),
+				delay: rand(0, 80),
 				easing: 'cubic-bezier(0.2,0.6,0.4,1)',
 				fill: 'forwards',
 			},

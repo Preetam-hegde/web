@@ -383,7 +383,7 @@
 						note = 'Bids ' + picks.join(' : ');
 						cs.forEach(
 							({ p, stage }) =>
-								(stage.innerHTML = `<div class="gname">${winner < 0 ? 'Unsold' : winner === p ? 'You won' : 'Rival won'}</div><div class="lbl">You bid ${picks[p]} · Rival bid ${picks[1 - p]}<br>Lots ${won[p]} – ${won[1 - p]}</div>`),
+								(stage.innerHTML = `<div class="gname">${winner < 0 ? 'Unsold' : winner === p ? 'You won' : 'Rival won'}</div><div class="lbl">You bid ${picks[p]} · Rival bid ${picks[1 - p]}<br>Lots ${won[p]} – ${won[1 - p]}<br>Coins left ${coins[p]} – ${coins[1 - p]}</div>`),
 						);
 						cs[0].after(1600, () => {
 							if (++lot <= 5) return bid();
@@ -418,9 +418,15 @@
 			const cells = Array(16).fill(null),
 				scores = [0, 0];
 			let open = false;
-			const end = () => {
+			const end = (square = null) => {
 				open = false;
-				cs.forEach((c) => c.done(scores[c.p], scores[c.p] + ' squares'));
+				const reason =
+					square === null
+						? 'Time up'
+						: `Square ${Number(square) + 1} was the last claim`;
+				cs.forEach((c) =>
+					c.done(scores[c.p], `${scores[c.p]} squares<small>${reason}</small>`),
+				);
 			};
 			function draw() {
 				drawBoth(
@@ -432,7 +438,7 @@
 						cells[i] = p;
 						scores[p]++;
 						sfx.key();
-						if (scores[p] === 9 || !cells.includes(null)) return end();
+						if (scores[p] === 9 || !cells.includes(null)) return end(i);
 						draw();
 					},
 				);
@@ -471,7 +477,11 @@
 				($('.gname', cs[other].stage).textContent = text);
 			const end = (hit) =>
 				finish(cs, hit ? other : caller, () =>
-					hit ? 'On time' : go ? 'Too slow' : 'False start',
+					hit
+						? 'Reacted to GO in time'
+						: go
+							? 'Missed GO · 900 ms elapsed'
+							: 'False start · tapped before GO',
 				);
 			cs[caller].stage.innerHTML =
 				'<div class="lbl">Trick your rival</div><div class="btns"><button class="btn ghost">Decoy ×2</button><button class="btn">Send GO</button></div>';

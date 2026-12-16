@@ -114,19 +114,15 @@ function reveal() {
 		);
 	focus(0);
 	(pass ? [0] : [0, 1]).forEach((p) => {
-		const big = !pass && !coop; // split screen and two phones: say it loud, in the player's own words
-		const state = champ < 0 ? 'draw' : champ === p ? 'win' : 'lose';
-		const title = big
-			? `<span class="bigv ${state}">${{ win: 'YOU WIN', lose: 'YOU LOSE', draw: 'DRAW' }[state]}</span><small>${state === 'win' ? '🏆 You win the match' : state === 'lose' ? `${esc(nameOf(champ))} wins the match` : 'Match drawn'}</small>`
-			: coop
-				? `💞 ${esc(sum.title)}`
-				: champ < 0
-					? 'Match drawn'
-					: pass
-						? `🏆 ${esc(nameOf(champ))} wins the match`
-						: champ === p
-							? '🏆 You win the match'
-							: `${esc(nameOf(champ))} wins the match`;
+		const title = coop
+			? `💞 ${esc(sum.title)}`
+			: champ < 0
+				? 'Match drawn'
+				: pass
+					? `🏆 ${esc(nameOf(champ))} wins the match`
+					: champ === p
+						? '🏆 You win the match'
+						: `${esc(nameOf(champ))} wins the match`;
 		const score = coop
 			? esc(sum.sub)
 			: pass
@@ -135,11 +131,12 @@ function reveal() {
 		const again = champ === -1 ? 'sudden' : 'again';
 		const s = paint(
 			p,
-			`<div class="hint">${verdict(p)[1]}</div>
-			<div class="res ${champ === p || (pass && champ >= 0) || coop ? 'win' : !pass && champ >= 0 ? 'lose' : 'tie'}">${title}</div><div class="hint">${score}</div>
-			${insight}
+			`<div class="res ${champ === p || (pass && champ >= 0) || coop ? 'win' : !pass && champ >= 0 ? 'lose' : 'tie'}">${title}</div><div class="result-score">${score}</div>
+			${coop ? '' : `<div class="last-round"><small>${m.rounds === 1 ? 'Round scores' : 'Final round · ' + verdict(p)[1]}</small><div class="rows">${rows(p)}</div></div>`}
+			<div class="btns"><button class="btn" type="button" data-act="${again}">${champ === -1 ? 'Sudden death' : 'Rematch'}</button><button class="btn ghost" type="button" data-act="hub">Hub</button></div>
+			${insight ? `<details class="result-details"><summary>Match breakdown</summary>${insight}</details>` : ''}
 			${dare ? `<div class="dare"><b>Dare</b> ${esc(dare)}</div>` : ''}
-			<div class="btns"><button class="btn" type="button" data-act="${again}">${champ === -1 ? 'Sudden death' : 'Rematch'}</button><button class="btn ghost" type="button" data-act="hub">Hub</button></div>`,
+`,
 			'scroll',
 			'result',
 		);
@@ -165,10 +162,20 @@ function soloReveal() {
 	m.run.push(r.label);
 	save();
 	both(head);
+	const comparison =
+		prev && ok
+			? beats
+				? `Previous best · ${esc(prev.l)}`
+				: r.score === prev.s
+					? 'You matched your best'
+					: `Best to beat · ${esc(prev.l)}`
+			: beats
+				? 'Your first record for this game'
+				: '';
 	const bestTxt = store.best[g.id]
 		? `Your best: <b>${esc(store.best[g.id].l)}</b>`
 		: 'No score yet. Keep going!';
-	const result = `<div class="res ${beats ? 'win' : 'tie'}">${beats ? '★ New personal best' : ok ? 'Round done' : 'No score'}</div><div class="rows"><div class="row me"><span>This round</span><b>${r.label}</b></div></div><div class="hint">${bestTxt}</div>`;
+	const result = `<div class="res ${beats ? 'win' : 'tie'}">${beats ? '★ New personal best' : ok ? 'Round done' : 'No score'}</div><div class="rows"><div class="row me"><span>This round</span><b>${r.label}</b></div></div><div class="hint">${comparison || bestTxt}</div>`;
 	if (m.round < m.rounds - 1) {
 		m.round++;
 		if (g.challenge) m.seed = Math.floor(Math.random() * 4294967296);
@@ -189,8 +196,11 @@ function soloReveal() {
 	focus(0);
 	const s = paint(
 		0,
-		`${result}<div class="rows">${m.run.map((l, i) => `<div class="row"><span>Round ${i + 1}</span><b>${l}</b></div>`).join('')}</div>
-		${challengeActions(g, r.score)}<div class="btns">${m.challenge?.day !== undefined ? '' : '<button class="btn" type="button" data-act="again">Play again</button>'}<button class="btn ghost" type="button" data-act="hub">Hub</button></div>`,
+		`${result}
+		${m.run.length > 1 ? `<details class="result-details"><summary>All ${m.run.length} rounds</summary><div class="rows">${m.run.map((l, i) => `<div class="row"><span>Round ${i + 1}</span><b>${l}</b></div>`).join('')}</div></details>` : ''}
+		${m.challenge?.day !== undefined ? challengeActions(g, r.score) : ''}
+		<div class="btns">${m.challenge?.day !== undefined ? '' : '<button class="btn" type="button" data-act="again">Play again</button>'}<button class="btn ghost" type="button" data-act="hub">Hub</button></div>
+		${m.challenge?.day === undefined ? challengeActions(g, r.score) : ''}`,
 		'scroll',
 		'result',
 	);

@@ -108,7 +108,10 @@ const { chromium } = require('playwright');
 		await host.clock.fastForward(1200);
 		await mirror();
 		assert.equal(await host.evaluate(() => m.final.champ), 0);
-		assert((await guest.locator('#pane1').innerText()).includes('YOU LOSE'));
+		assert.equal(
+			await guest.locator('#pane1 .res').textContent(),
+			(await host.evaluate(() => nameOf(0))) + ' wins the match',
+		);
 		const cues = await host.evaluate(() => {
 			sent = [];
 			sfx.win();

@@ -658,3 +658,72 @@ canvas {
 	margin-top: 10px;
 	text-align: left;
 }
+
+/* Shared match feedback and result hierarchy */
+#match button:enabled:active,
+#partyDock button:enabled:active {
+	scale: 0.97;
+}
+#match :is(button, summary):focus-visible,
+#partyDock button:focus-visible {
+	outline: 2px solid var(--sun);
+	outline-offset: 2px;
+}
+.stage[data-phase='result'] > .res {
+	font-size: clamp(22px, 5vmin, 36px);
+	font-weight: 800;
+	text-wrap: balance;
+}
+.stage[data-phase='result'] .result-score {
+	font: 700 clamp(17px, 4vmin, 25px) var(--mono);
+	overflow-wrap: anywhere;
+}
+.result-details {
+	width: min(100%, 360px);
+	text-align: center;
+}
+.result-details > summary {
+	padding: 8px;
+	cursor: pointer;
+	color: var(--mute);
+	font-size: 13px;
+}
+.result-details > .rows {
+	margin-inline: auto;
+}
+.stage[data-phase='result'] .row b {
+	overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+	#match button:enabled,
+	#partyDock button:enabled {
+		transition: scale 100ms ease-out;
+	}
+}
+.last-round {
+	width: min(100%, 300px);
+}
+.last-round > small {
+	display: block;
+	margin-bottom: 5px;
+	color: var(--mute);
+}
+.last-round > .rows {
+	padding-block: 8px;
+}
+.stage[data-phase='result'] > .btns > .btn {
+	min-width: min(120px, 42vw);
+	min-height: 44px;
+	padding: 8px 16px;
+}
+body[data-mode='split'] .stage[data-phase='result'] {
+	gap: 5px;
+	padding-top: 6px;
+	padding-bottom: 6px;
+}
+body[data-mode='split'] .stage[data-phase='result'] > .res {
+	font-size: clamp(17px, 4vmin, 28px);
+}
+body[data-mode='split'] .last-round > .rows {
+	padding-block: 4px;
+}

@@ -1,25 +1,12 @@
 'use strict';
 
 /* ── share card (a 1080x1920 story image) ────────────── */
-const wrapText = (g, text, maxW) => {
-	const lines = [];
-	let line = '';
-	text.split(' ').forEach((word) => {
-		const next = line ? `${line} ${word}` : word;
-		if (line && g.measureText(next).width > maxW) {
-			lines.push(line);
-			line = word;
-		} else line = next;
-	});
-	return line ? [...lines, line] : lines;
-};
-
 async function renderCard() {
 	// Keep the finished result even if a player quits while fonts are loading.
 	const {
 		game,
 		rounds,
-		final: { champ, dare, coop },
+		final: { champ, coop },
 	} = m;
 	const pts = [...m.pts],
 		names = [nameOf(0), nameOf(1)];
@@ -97,26 +84,6 @@ async function renderCard() {
 		g.fillStyle = '#7171eb';
 		g.font = `700 160px ${mono}`;
 		g.fillText('–', W / 2, 1270);
-	}
-
-	if (dare) {
-		g.font = `500 46px ${sans}`;
-		const lines = wrapText(g, dare, 820).slice(0, 4);
-		const boxH = 150 + lines.length * 62;
-		const top = 1470;
-		g.setLineDash([16, 12]);
-		g.lineWidth = 4;
-		g.strokeStyle = '#ff9bb0';
-		g.beginPath();
-		g.roundRect(100, top, W - 200, boxH, 36);
-		g.stroke();
-		g.setLineDash([]);
-		g.fillStyle = '#ff9bb0';
-		g.font = `700 38px ${sans}`;
-		g.fillText('LOSER’S DARE', W / 2, top + 72);
-		g.fillStyle = '#ffffff';
-		g.font = `500 46px ${sans}`;
-		lines.forEach((l, i) => g.fillText(l, W / 2, top + 142 + i * 62));
 	}
 
 	g.fillStyle = '#c9ccff';
@@ -260,6 +227,6 @@ function challengeActions(game, score) {
 		: '';
 	return (
 		verdict +
-		'<button class="btn" data-act="beat">Challenge a friend · Beat my score</button>'
+		'<button class="btn ghost" data-act="beat">Challenge a friend · Beat my score</button>'
 	);
 }

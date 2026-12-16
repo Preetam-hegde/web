@@ -249,6 +249,10 @@ const toon = (g, attr, status, isNew) =>
 	`<button class="toon" type="button" ${attr}="${g.id}" data-tone="${mascotTone(g.id)}"><span class="toon-art">${mascot(g.id)}${isNew ? '<i class="toon-new">New</i>' : ''}</span><span class="toon-plate"><b>${esc(g.name)}</b><small>${g.blurb}</small>${status ? `<span class="best">${status}</span>` : ''}</span></button>`;
 
 function status(g) {
+	if ((g.requiresSound || g.id === 'pitch') && !store.sound)
+		return 'Sound required';
+	if (mode === 'phone' && g.splitOnly && store.mode === 'pass')
+		return 'Split screen';
 	if (mode === 'group' || mode === 'online') return '';
 	if (solo()) return bestOf(g) ? `Best ${bestOf(g)}` : '';
 	return store.plays[g.id] ? `Played ${store.plays[g.id]}×` : '';
@@ -533,7 +537,7 @@ function showGameRules(g) {
 		/* a game whose intro needs a live config: the blurb will do */
 	}
 	const dlg = $('#rules');
-	dlg.innerHTML = `<div class="hero">${mascot(g.id)}</div><h3>${g.name}</h3><p>${g.blurb}</p><p class="how">${how}</p><p class="how">${g.lowerIsBetter ? 'Lowest score wins the round.' : 'Highest score wins the round.'}</p><button class="btn" type="button">Got it</button>`;
+	dlg.innerHTML = `<div class="hero">${mascot(g.id)}</div><h3>${g.name}</h3><p>${g.blurb}</p><p class="how">${how}</p><p class="how">${g.coop ? 'You score together.' : g.duel ? 'Equal scores draw the round.' : g.lowerIsBetter ? 'Lowest score wins. Equal scores draw the round.' : 'Highest score wins. Equal scores draw the round.'}</p><button class="btn" type="button">Got it</button>`;
 	$('button', dlg).onclick = () => dlg.close();
 	dlg.showModal();
 }

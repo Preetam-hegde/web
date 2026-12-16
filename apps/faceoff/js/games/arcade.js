@@ -131,7 +131,7 @@
 				}
 				$('.arcade-note', stage).textContent =
 					overlap.width / top.width > 0.97
-						? 'Perfect placement!'
+						? `Perfect placement · ${Math.round((100 * overlap.width) / top.width)}% kept`
 						: 'Lost ' +
 							Math.round(100 * (1 - overlap.width / top.width)) +
 							'% · ' +
@@ -550,7 +550,9 @@
 			function move(i) {
 				if (!active) return;
 				if (i !== cfg.moves[index])
-					return finish('Expected ' + arrows[cfg.moves[index]]);
+					return finish(
+						`Expected ${arrows[cfg.moves[index]]} · entered ${arrows[i]}`,
+					);
 				index++;
 				total++;
 				sfx.key();
@@ -634,10 +636,10 @@
 				g.lineTo(90, y + sign * 6);
 				g.fill();
 			});
-			const finish = () =>
+			const finish = (reason) =>
 				ctx.done(
 					Math.floor(elapsed),
-					passed + ' / 12 gates · ' + secs(elapsed) + 's',
+					`${passed} / 12 gates · ${secs(elapsed)}s<small>${reason}</small>`,
 				);
 			function update() {
 				const now = performance.now() - t0;
@@ -651,13 +653,15 @@
 					}
 					const x = gate(passed);
 					if (x < 104 && x + 32 > 76 && (cfg.top[passed] ? y < 146 : y > 94)) {
-						finish();
+						finish(
+							`Hit the ${cfg.top[passed] ? 'ceiling' : 'floor'} barrier at gate ${passed + 1}`,
+						);
 						return false;
 					}
 					if (x + 32 <= 76) {
 						passed++;
 						if (passed === 12) {
-							finish();
+							finish('Course clear');
 							return false;
 						}
 						$('.arcade-status', stage).textContent = passed + ' / 12 gates';

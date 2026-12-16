@@ -77,3 +77,9 @@ No outstanding automated failures. Remaining checks are physical-device audio/to
 2026-12-16 — Daily Faceoff, seeded solo challenge links, Sum Dash, Flip Signal, Stack feedback and Golf shot states. Cache v36. Passed 43 Node tests, 246 Chrome matrix checks, simulated network, visuals, lobby, arcade including isolated challenge replay, Cup and offline checks across runs. Native share mocked. No deployment.
 
 2026-12-16 — Added Blind Auction, Territory, Fake Out, Mirror Me and Gravity Switch in shared packs. v37 passed 43 unit tests, 262 Chrome matrix checks, simulated network, visuals, lobby, arcade, Cup and offline. Physical touch and public peer links remain untested.
+
+## Faceoff design pass
+
+- Updated shared feedback and results across solo, split, pass and multiplayer. Added previous-best comparisons and expandable match breakdowns.
+- Improved feedback in Blind Auction, Territory, Fake Out, Mirror Me, Gravity Switch and Stack. Removed optional dares from exported result cards.
+- Verified both split-screen Rematch controls fit at 320 × 568. Browser feedback and layouts were checked in Chrome. The first-time player review in DESIGN.md still needs human playtesting.

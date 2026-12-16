@@ -606,10 +606,9 @@ function grShow(msg) {
 		mine = place[me],
 		top = place.filter((p) => p === 1).length;
 	const state = mine === 1 ? (top > 1 ? 'draw' : 'win') : 'lose';
-	const word = { win: 'YOU WIN', lose: 'YOU LOSE', draw: 'DRAW' }[state];
 	const sub =
 		state === 'win'
-			? '🏆 You win the match'
+			? 'You win the match'
 			: state === 'draw'
 				? `Shared first with ${top - 1} more`
 				: `You finished ${grOrdinal(mine)} of ${place.filter((_, i) => !msg.gone[i] || msg.pts[i]).length}`;
@@ -641,7 +640,7 @@ function grShow(msg) {
 		: '<div class="hint">Waiting for the host…</div>';
 	const s = paint(
 		0,
-		`<div class="res ${state === 'win' ? 'win' : 'lose'}"><span class="bigv ${state}">${word}</span><small>${sub}</small></div>${table(standings)}<div class="insight"><div class="irows">${rounds}</div></div>${btns}`,
+		`<div class="res ${state === 'draw' ? 'tie' : state}">${sub}</div>${table(standings)}<details class="result-details"><summary>Match breakdown</summary><div class="insight"><div class="irows">${rounds}</div></div></details>${btns}`,
 		'scroll',
 		'result',
 	);
