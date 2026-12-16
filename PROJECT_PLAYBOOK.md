@@ -65,4 +65,10 @@ GitHub Pages publishes from `main`. The custom domain is `preetamhegde.in`, conf
 
 The Apps directory uses the most recent release that mentions an app as the version query on its entry URL. The release page revalidates the shared JSON with the server. GitHub Pages publishes these files with the rest of the site. External apps are deployed independently.
 
-The entry URL version refreshes the app document. If an app keeps long-lived asset URLs or uses an offline service worker, bump its affected asset versions using that app's existing scheme. For Faceoff, keep the manifest's `FACEOFF_VERSION` and the version queries in `index.html`, `styles.css` and `sw.js` in sync. The tracker records that version without taking over its offline cache.
+The entry URL version refreshes the app document. If an app keeps long-lived asset URLs or uses an offline service worker, bump its affected asset versions using that app's existing scheme. Faceoff uses a separate commit hook.
+
+### Faceoff versions
+
+Enable the tracked hook once in a new checkout with `git config --local core.hooksPath .githooks`. Check for existing hooks before switching directories. A commit with staged runtime changes under `apps/faceoff` advances the public release name and the offline cache counter. Reloading the app, running tests, updating documentation or committing another app leaves the release alone. The first named release is v1 · Wobbly Waffle, using cache 41 to avoid reusing an older cache.
+
+Stage a new entry in `apps/releases.json` with the changes users will see. The hook fills in the version. If no new entry exists, the hook generates one from the changed areas. It checks the previous commit to make retries idempotent and stops before overwriting unstaged edits to files it needs to stamp. The hook runs locally, so commits made through GitHub’s web editor or with hooks disabled bypass it.

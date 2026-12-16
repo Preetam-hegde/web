@@ -196,6 +196,66 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 		);
 	});
 
+	await check(
+		'After Dark: skips, private results and shared interest',
+		async () => {
+			const consent = () =>
+				page.evaluate(() => both((p) => $('[data-h="1"]', stageOf(p)).click()));
+			const records = () =>
+				page.evaluate(() =>
+					JSON.stringify([store.history, store.plays, store.series]),
+				);
+			const before = await records();
+			await begin('wishlist', 'split');
+			await consent();
+			await page.screenshot({ path: output + '/wishlist-play.png' });
+			await page.evaluate(() => {
+				$('.choice', stageOf(0)).click();
+				$('[data-pass]', stageOf(1)).click();
+			});
+			assert(
+				await page.evaluate(
+					() => m.skips === 1 && m.final && $('#share').hidden && !m.final.card,
+				),
+			);
+			await begin('yes-maybe', 'split');
+			await consent();
+			await page.evaluate(() =>
+				both((p) => $$('.choice', stageOf(p))[p].click()),
+			);
+			assert(
+				await page.evaluate(
+					() => m.pts[0] === 0 && m.res[0].label === 'Talk about it',
+				),
+			);
+			await begin('wishlist', 'split');
+			await consent();
+			await page.evaluate(() => both((p) => $('.choice', stageOf(p)).click()));
+			assert(
+				await page.evaluate(
+					() =>
+						m.pts[0] === 1 && stageOf(0).textContent.includes(m.res[0].label),
+				),
+			);
+			assert.equal(await records(), before);
+		},
+	);
+	await check('Heat Ladder renews consent before the next rung', async () => {
+		await begin('heat-ladder', 'split');
+		await page.evaluate(() => {
+			m.rounds = 8;
+			both((p) => $('[data-h="1"]', stageOf(p)).click());
+			for (let i = 0; i < 2; i++) {
+				$('[data-a="done"]', stageOf(i)).click();
+				both((p) => $('button', stageOf(p)).click());
+			}
+		});
+		assert(
+			await page.evaluate(
+				() => !!$('[data-h="0"]', stageOf(0)) && m.round === 2,
+			),
+		);
+	});
 	// Real controls: scoreable input, rather than only the no-input fallback.
 	for (const game of games.filter((g) => !g.duel))
 		await check(`${game.id}: solo scoring controls`, async () => {
@@ -501,7 +561,8 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 								? [$('.pane.on .stage')]
 								: [stageOf(0), stageOf(1)];
 							for (const st of stages) {
-								if ($('.choices button', st)) $('.choices button', st).click();
+								if ($('.choices button:enabled', st))
+									$('.choices button:enabled', st).click();
 								else if ($('.ttt', st)) {
 									if ($('.dhead', st).textContent.includes('your move'))
 										$$('.cell', st)
@@ -519,7 +580,7 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 								} else if ($('.dab', st)) {
 									if ($('.dhead', st).textContent.includes('your line'))
 										$('.edge:not(.on)', st)?.click();
-								} else if (!m.final) $('button', st)?.click();
+								} else if (!m.final) $('button:not([data-pass])', st)?.click();
 							}
 						});
 						await advance(1300);

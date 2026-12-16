@@ -1,6 +1,23 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.16.2",
+			"date": "2026-12-16",
+			"title": "Faceoff · Wobbly Waffle",
+			"apps": {
+				"faceoff": {
+					"version": "v1 · Wobbly Waffle",
+					"notes": [
+						"Added five date games and four mood settings for adults.",
+						"Added private matches, shared skips, renewed intensity choices and a new After Dark theme.",
+						"Removed the New badges and restored the lobby’s category order.",
+						"Improved game descriptions, added in-game rules and local player photos.",
+						"Added 100 After Dark prompts across Never Ever, Would You Rather, Yes, No, Maybe and Truth or Dare."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.16.1",
 			"date": "2026-12-16",
 			"title": "Release tracker and Faceoff polish",

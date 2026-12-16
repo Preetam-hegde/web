@@ -169,6 +169,16 @@
 			icon: '🌶️',
 			heat: 1,
 			truth: [
+				'What’s the most embarrassing thing you did to get my attention that actually worked?',
+				'Which of my texts made you put your phone down and grin like an idiot?',
+				'Be honest. When did you first zoom in on a photo of me?',
+				'What’s my most attractive completely useless skill?',
+				'If our chemistry had a warning label, what would it say?',
+				'What do I do in public that makes it very hard for you to act normal?',
+				'What’s a green flag of mine that you find weirdly hot?',
+				'Which outfit of mine deserves its own fan account?',
+				'What was the first thing you told your best friend about me? Give me the exact wording.',
+				'If we matched tonight with no history, what opening line would get a reply?',
 				'Where on your body do you most love to be kissed?',
 				'What is something I wear that you want to take off me?',
 				'What is the hottest memory you have of us?',
@@ -202,6 +212,31 @@
 			icon: '😈',
 			heat: 2,
 			truth: [
+				'If I kissed you once and then waited, where would you want the next kiss?',
+				'Which part of getting undressed together do you wish we’d slow down for?',
+				'What would you love me to whisper when we’re close enough that only you can hear?',
+				'What’s a spot I’ve kissed by accident that you’d like me to find on purpose?',
+				'What’s the first sign you’re losing your train of thought when I touch you?',
+				'If the lights went out mid-kiss, what would you want to feel next?',
+				'When we’re in bed together, what makes you feel especially wanted?',
+				'Which sound of mine would you recognise with your eyes closed?',
+				'What’s a touch you love so much you’d let the whole song play before moving?',
+				'If you could guide my hands for the first minute, where would you start?',
+				'What’s something you find incredibly sensual that has nothing to do with taking clothes off?',
+				'Which is more distracting — my lips at your ear or my fingers tracing your back?',
+				'When do you most want me to take the lead, and when would you rather surprise me?',
+				'What detail from a night together still comes back to you when you hear a certain song?',
+				'What’s the most intimate thing I could say to you after we’ve made love?',
+				'Finish this sentence out loud. “I almost asked you to stay the night when…”',
+				'What’s the boldest thing you’ve wanted to whisper to me across a crowded room?',
+				'Which five seconds of our last kiss would you put on repeat?',
+				'What do you wish I’d do more often when you say “come closer”?',
+				'If I gave you one minute to make me blush using only your voice, what’s your first line?',
+				'What’s something you’d love to hear me ask for directly?',
+				'Which version of me gets you in trouble fastest — dressed up, sleepy, or fresh out of the shower?',
+				'What’s one fantasy that’s hotter in your imagination than it would be in real life?',
+				'What’s the difference between a kiss that says “goodnight” and one that says “stay”?',
+				'What’s a tiny change in my voice that tells you exactly what I’m thinking?',
 				'What fantasy have you been too shy to tell me?',
 				'What do you want me to do to you tonight?',
 				'Do you prefer to take charge or give it up, and why?',
@@ -298,12 +333,21 @@
 			const { who } = c0.cfg;
 			let mode = Object.hasOwn(MODES, store.todMode) ? store.todMode : 'fun';
 			const shown = (k) => !MODES[k].heat || adultOn();
-			const locked = (k) => (MODES[k].heat || 0) > heat.unlocked();
-			if (!shown(mode) || locked(mode)) mode = 'flirty'; // 18+ moods are agreed again after a reload
+			$('#match').dataset.cat = 'couple';
+			let approved = 0;
+			const locked = (k) => (MODES[k].heat || 0) > approved;
+			if (!shown(mode) || locked(mode)) mode = 'flirty';
 			const choose = (k) => {
 				mode = k;
-				store.todMode = k;
-				save();
+				if (MODES[k].heat) {
+					approved = MODES[k].heat;
+					m.privateMatch ||= store.darkPrivate !== false;
+				} else {
+					approved = 0;
+					store.todMode = k;
+					save();
+				}
+				$('#match').dataset.cat = MODES[k].heat ? 'dark' : 'couple';
 				pick();
 			};
 			let swapped = false;
@@ -345,6 +389,7 @@
 							if (!locked(k)) return choose(k);
 							heat.ask(cs, (h) => {
 								focus(who);
+								approved = h;
 								if (h >= MODES[k].heat) choose(k);
 								else choose(h ? 'spicy' : 'flirty');
 							});
@@ -355,7 +400,7 @@
 			}
 
 			function spin(n) {
-				if (n >= 12) {
+				if (n >= 12 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
 					const kind = Math.random() < 0.5 ? 'truth' : 'dare';
 					return show(kind, draw(kind, mode, nameOf(1 - who)));
 				}
@@ -368,11 +413,12 @@
 			}
 
 			function show(kind, text) {
-				sfx.win();
+				sfx.tick();
 				screen(
 					`<div class="lbl">${MODES[mode].icon} ${MODES[mode].name}</div><div class="res ${kind === 'dare' ? 'lose' : 'win'}">${kind.toUpperCase()}</div><div class="quote">${esc(text)}</div>`,
 					`<div class="btns"><button class="btn" type="button" data-a="done">Done ✓</button><button class="btn ghost" type="button" data-a="skip">Skip</button></div>${swapped ? '' : '<button class="chipbtn" type="button" data-a="swap">Different one (once)</button>'}`,
 					(a) => {
+						if (a === 'skip') return heat.skip(cs);
 						if (a === 'swap') {
 							swapped = true;
 							return show(kind, draw(kind, mode, nameOf(1 - who)));
@@ -381,8 +427,9 @@
 						cs.forEach((x) => x.done(ok, ok ? 'Did it' : 'Skipped'));
 					},
 				);
+				if (MODES[mode].heat && !m.pass)
+					heat.offerPass(cs[1 - who], () => heat.skip(cs));
 			}
-
 			focus(who);
 			pick();
 		},

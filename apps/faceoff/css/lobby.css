@@ -298,17 +298,6 @@ button.brand {
 	display: grid;
 	place-items: center;
 }
-.toon-new {
-	position: absolute;
-	top: 0;
-	right: 0;
-	padding: 2px 7px;
-	border-radius: 99px;
-	background: var(--on-sun);
-	color: #fff;
-	font: 800 10px var(--sans);
-	font-style: normal;
-}
 .toon-plate {
 	display: grid;
 	gap: 4px;
@@ -448,4 +437,60 @@ button.brand {
 		grid-template-columns: 1.4fr 1fr;
 		align-items: center;
 	}
+}
+
+.toon .toon-plate small,
+.toon .best {
+	color: #171435;
+	opacity: 1;
+	font-weight: 700;
+}
+#profileTitle {
+	font: 800 20px var(--sans);
+}
+#profilePhotos:not([hidden]) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.photo-row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex: 1 1 245px;
+}
+.photo-row .chipbtn {
+	margin: 0;
+	min-height: 44px;
+}
+.profile-preview,
+.player-photo {
+	display: inline-grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	vertical-align: middle;
+	background: var(--deep);
+}
+.names-chip .player-photo {
+	width: 28px;
+	height: 28px;
+	margin-right: 6px;
+}
+.phead .player-photo {
+	width: 24px;
+	height: 24px;
+}
+#profileStatus,
+#buildLabel {
+	color: var(--mute);
+	font: 600 13px/1.5 var(--sans);
+}
+#matchRules {
+	padding: 6px 12px;
+	border: 1px solid var(--line);
+	color: var(--ink);
+	background: var(--bg);
+	font-size: 13px;
 }

@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Stamp the staged Faceoff runtime once per release commit."""
+import datetime
+import json
+import re
+import subprocess
+from pathlib import Path
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args], text=True)
+
+
+root = 'apps/faceoff/'
+files = git('diff', '--cached', '--name-only', '--', root).splitlines()
+if not any(name[len(root):].startswith(('js/', 'css/', 'data/')) or
+           name[len(root):] in ('index.html', 'styles.css', 'sw.js') for name in files):
+    raise SystemExit(0)
+
+manifest = root + 'js/manifest.js'
+tracker = 'apps/releases.json'
+paths = [manifest, root + 'index.html', root + 'styles.css', root + 'sw.js', tracker]
+staged = {path: git('show', ':' + path) for path in paths}
+previous = git('show', 'HEAD:' + manifest)
+last = re.search(r"FACEOFF_RELEASE = 'v(\d+) ", previous)
+number = int(last[1]) + 1 if last else 1
+names = ('Wobbly Waffle', 'Disco Dumpling', 'Turbo Pickle', 'Sneaky Samosa',
+         'Chaotic Croissant', 'Bouncy Biryani', 'Dizzy Dosa', 'Kung Fu Kiwi')
+label = f"v{number} · {names[(number - 1) % len(names)]}"
+cache = int(re.search(r'FACEOFF_VERSION = (\d+)', previous)[1]) + 1
+if not last:
+    cache = max(cache, 41)  # reserve the earlier v39/v40 development caches
+updated = {}
+for path in paths[:-1]:
+    updated[path] = re.sub(r'(?<=\?v=)\d+', str(cache), staged[path])
+updated[manifest] = re.sub(r"const FACEOFF_VERSION = \d+;\n(?:const FACEOFF_RELEASE = '[^']+';\n)?",
+                           f"const FACEOFF_VERSION = {cache};\nconst FACEOFF_RELEASE = '{label}';\n",
+                           updated[manifest], count=1)
+data = json.loads(staged[tracker])
+releases = data['releases']
+old_ids = {entry['id'] for entry in json.loads(git('show', 'HEAD:' + tracker))['releases']}
+pending = next((entry for entry in releases if entry['id'] not in old_ids
+                and 'faceoff' in entry['apps']), None)
+if pending:
+    pending['apps']['faceoff']['version'] = label
+else:
+    day = datetime.date.today().isoformat()
+    prefix = day.replace('-', '.') + '.'
+    suffix = max((int(item['id'][len(prefix):]) for item in releases
+                  if item['id'].startswith(prefix) and item['id'][len(prefix):].isdigit()), default=-1) + 1
+    areas = sorted({name[len(root):].split('/')[0] for name in files})
+    releases.insert(0, dict(id=prefix + str(suffix), date=day, title='Faceoff update',
+                            apps={'faceoff': dict(version=label, notes=['Updated ' + ', '.join(areas) + '.'])}))
+updated[tracker] = json.dumps(data, ensure_ascii=False, indent='\t') + '\n'
+changed = [path for path in paths if updated[path] != staged[path]]
+for path in changed:
+    if Path(path).read_text() != staged[path]:
+        raise SystemExit(f'Faceoff release stopped to preserve unstaged edits in {path}. Stage or set them aside first.')
+for path in changed:
+    Path(path).write_text(updated[path])
+if changed:
+    git('add', '--', *changed)
+print('Faceoff', label)

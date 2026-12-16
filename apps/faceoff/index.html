@@ -18,7 +18,7 @@
 			href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
 			rel="stylesheet"
 		/>
-		<link rel="stylesheet" href="styles.css?v=38" />
+		<link rel="stylesheet" href="styles.css?v=41" />
 		<link rel="icon" type="image/svg+xml" href="../../v1/favicon.svg" />
 		<script
 			data-goatcounter="https://ptwo.goatcounter.com/count"
@@ -62,6 +62,7 @@
 				id="setup"
 				aria-label="Players and options"
 			>
+				<h2 id="profileTitle">Player profiles</h2>
 				<div class="names" id="names">
 					<label class="who" style="--c: var(--p0)"
 						><i></i
@@ -82,6 +83,8 @@
 							aria-label="Player 2 name"
 					/></label>
 				</div>
+				<div id="profilePhotos"></div>
+				<p id="profileStatus" role="status"></p>
 				<div class="onbar" id="onbar" hidden></div>
 				<div class="roomboard" id="roomboard"></div>
 				<div class="series" id="series" hidden></div>
@@ -132,7 +135,7 @@
 		<main id="settings" class="screen">
 			<header class="topbar">
 				<button type="button" class="brand" id="settingsBack">← faceoff</button>
-				<span></span>
+				<a id="buildLabel" href="../releases.html?app=faceoff"></a>
 			</header>
 			<h2 class="stats-title">Settings</h2>
 			<div
@@ -209,6 +212,31 @@
 				</section>
 				<section class="panel" id="adultPanel" data-set="two">
 					<h3>After Dark 18+</h3>
+					<div class="opts">
+						<div
+							class="seg"
+							id="privateSeg"
+							role="group"
+							aria-label="Private matches"
+						>
+							<span>Private matches</span>
+						</div>
+					</div>
+					<p class="note">
+						Private matches leave no score history on either phone and disable
+						sharing. Applies to After Dark and adult Truth or Dare.
+					</p>
+					<label for="darkMood">Date mood</label>
+					<select id="darkMood">
+						<option value="romantic">Romantic</option>
+						<option value="playful">Playful</option>
+						<option value="adventure">Adventurous</option>
+						<option value="deep">Deep connection</option>
+					</select>
+					<p class="note">
+						Sets the theme for the new date games. Both players still choose the
+						intensity.
+					</p>
 					<div class="opts">
 						<div
 							class="seg"
@@ -297,7 +325,8 @@
 				<div class="stage"></div>
 			</section>
 			<div class="mid">
-				<button id="share" type="button" hidden>Share</button
+				<button id="matchRules" type="button">Rules</button
+				><button id="share" type="button" hidden>Share</button
 				><button id="quit" type="button">Quit</button>
 			</div>
 			<section class="pane" id="pane0">
@@ -310,7 +339,7 @@
 			</section>
 		</main>
 
-		<script src="js/manifest.js?v=38"></script>
-		<script src="js/boot.js?v=38"></script>
+		<script src="js/manifest.js?v=41"></script>
+		<script src="js/boot.js?v=41"></script>
 	</body>
 </html>

@@ -45,22 +45,6 @@ const isGuest = () => net?.role === 'guest' || grp?.role === 'guest';
 const isRoom = () => mode === 'online' || mode === 'group';
 const bestOf = (g) => store.best[g.id]?.l;
 let catId = 'all';
-/* The newest games lead the catalogue. */
-const NEW_GAMES = [
-	'reversi',
-	'five',
-	'nim',
-	'pig',
-	'penalty',
-	'tug',
-	'never-dark',
-	'rather-dark',
-	'yes-maybe',
-	'love-dice',
-	'heat-ladder',
-	'strip-dice',
-];
-
 function go(next, opts = {}) {
 	step = next;
 	if (opts.mode) mode = opts.mode;
@@ -160,7 +144,7 @@ function renderSession() {
 		names = solo() ? esc(nameOf(0)) : `${esc(nameOf(0))} vs ${esc(nameOf(1))}`;
 	$('#session').innerHTML =
 		(step === 'home'
-			? `<button class="names-chip" type="button" data-session-setup><span>${names}</span><b>Names &amp; options</b></button>`
+			? `<button class="names-chip" type="button" data-session-setup><span>${names}</span><b>Edit profile</b></button>`
 			: '') +
 		`<div class="session-actions"><button class="session-quick" type="button" data-quick${guest || !quickGames().length ? ' disabled' : ''}><span class="session-action-title">Quick Match</span><small>A surprise game, rules first</small></button><section class="session-cup" aria-label="Faceoff Cup"><h2>Faceoff Cup <small>5 games, ${solo() ? 'your bests' : 'one winner'}</small></h2><div class="cup-presets">${presets.map((preset) => `<button type="button" data-cup="${preset.id}" title="${esc(preset.blurb)}"${guest ? ' disabled' : ''}>${esc(preset.name.replace(/ Cup$/, ''))}</button>`).join('')}</div></section></div>` +
 		(solo()
@@ -173,6 +157,15 @@ function renderSession() {
 		(guest
 			? '<p class="session-note">Your host starts the games and Cups. Tap a game to read its rules.</p>'
 			: '');
+	if (step === 'home' && store.photos?.some(Boolean)) {
+		const label = $('[data-session-setup] span');
+		label.replaceChildren();
+		for (const p of solo() ? [0] : [0, 1]) {
+			if (p) label.append(' vs ');
+			if (store.photos[p]) label.append(profileImage(p));
+			label.append(nameOf(p));
+		}
+	}
 }
 
 function launchGame(g) {
@@ -205,9 +198,95 @@ function roomBoard() {
 }
 
 /* Names and tally for one phone; who you are playing for two phones. */
+function renderProfilePhotos() {
+	const list = $('#profilePhotos');
+	list.replaceChildren();
+	for (const p of solo() ? [0] : [0, 1]) {
+		const row = document.createElement('div');
+		row.className = 'photo-row';
+		const preview = document.createElement('span');
+		preview.className = 'profile-preview';
+		if (store.photos?.[p]) preview.append(profileImage(p));
+		else preview.textContent = initialOf(p);
+		const file = document.createElement('input');
+		file.type = 'file';
+		file.accept = 'image/jpeg,image/png,image/webp';
+		file.hidden = true;
+		const choose = document.createElement('button');
+		choose.type = 'button';
+		choose.className = 'chipbtn';
+		choose.textContent = (store.photos?.[p] ? 'Change' : 'Add') + ' photo';
+		choose.setAttribute(
+			'aria-label',
+			choose.textContent + ' for player ' + (p + 1),
+		);
+		choose.onclick = () => file.click();
+		file.onchange = async () => {
+			const photo = file.files[0];
+			if (!photo) return;
+			choose.disabled = true;
+			try {
+				const bitmap = await createImageBitmap(photo);
+				const size = Math.min(bitmap.width, bitmap.height);
+				const canvas = document.createElement('canvas');
+				canvas.width = canvas.height = 128;
+				canvas
+					.getContext('2d')
+					.drawImage(
+						bitmap,
+						(bitmap.width - size) / 2,
+						(bitmap.height - size) / 2,
+						size,
+						size,
+						0,
+						0,
+						128,
+						128,
+					);
+				bitmap.close();
+				if (row.isConnected) savePhoto(p, canvas.toDataURL('image/jpeg', 0.84));
+			} catch {
+				$('#profileStatus').textContent =
+					'Choose another JPEG, PNG or WebP image.';
+			} finally {
+				choose.disabled = false;
+				file.value = '';
+			}
+		};
+		row.append(preview, choose, file);
+		if (store.photos?.[p]) {
+			const remove = document.createElement('button');
+			remove.type = 'button';
+			remove.className = 'chipbtn';
+			remove.textContent = 'Remove';
+			remove.onclick = () => savePhoto(p, '');
+			row.append(remove);
+		}
+		list.append(row);
+	}
+	$('#profileStatus').textContent =
+		'Names and photos save on this device. Photos stay on this phone.';
+}
+function savePhoto(p, src) {
+	const photos = [...(store.photos || ['', ''])];
+	photos[p] = src;
+	try {
+		localStorage.setItem(STORE_KEY, JSON.stringify({ ...store, photos }));
+		store.photos = photos;
+		renderProfilePhotos();
+	} catch {
+		$('#profileStatus').textContent =
+			'Photo could not be saved. Check browser storage.';
+	}
+}
 function renderSetup() {
 	const online = isRoom();
 	$('#names').hidden = online;
+	$('#profileTitle').hidden = online;
+	$('#profileTitle').textContent = solo() ? 'Your profile' : 'Player profiles';
+	$('#profilePhotos').hidden = online;
+	$('#profileStatus').hidden = online;
+	if (!online) renderProfilePhotos();
 	$('#n1').closest('label').hidden = solo();
 	$('#n0').placeholder = solo() ? 'Your name' : 'Player 1';
 	$('#onbar').hidden = !online;
@@ -245,8 +324,8 @@ function renderSetup() {
 }
 
 /* One character per game. Filters narrow the catalogue without leaving the screen. */
-const toon = (g, attr, status, isNew) =>
-	`<button class="toon" type="button" ${attr}="${g.id}" data-tone="${mascotTone(g.id)}"><span class="toon-art">${mascot(g.id)}${isNew ? '<i class="toon-new">New</i>' : ''}</span><span class="toon-plate"><b>${esc(g.name)}</b><small>${g.blurb}</small>${status ? `<span class="best">${status}</span>` : ''}</span></button>`;
+const toon = (g, attr, status) =>
+	`<button class="toon" type="button" ${attr}="${g.id}" data-tone="${mascotTone(g.id)}"><span class="toon-art">${mascot(g.id)}</span><span class="toon-plate"><b>${esc(g.name)}</b><small>${g.blurb}</small>${status ? `<span class="best">${status}</span>` : ''}</span></button>`;
 
 function status(g) {
 	if ((g.requiresSound || g.id === 'pitch') && !store.sound)
@@ -275,23 +354,15 @@ function renderLibrary() {
 				list: gamesIn(c.id),
 			})).filter((f) => f.list.length),
 		],
-		active = filters.find((f) => f.id === catId) || filters[0],
-		isNew = (g) => NEW_GAMES.includes(g.id),
-		list =
-			active.id === 'all'
-				? [
-						...active.list.filter(isNew),
-						...active.list.filter((g) => !isNew(g)),
-					]
-				: active.list;
+		active = filters.find((f) => f.id === catId) || filters[0];
 	$('#filters').innerHTML = filters
 		.map(
 			(f) =>
 				`<button type="button" data-go="${f.id}" aria-pressed="${f === active}">${esc(f.name)}<small>${f.list.length}</small></button>`,
 		)
 		.join('');
-	$('#games').innerHTML = list
-		.map((g) => toon(g, 'data-game', status(g), isNew(g)))
+	$('#games').innerHTML = active.list
+		.map((g) => toon(g, 'data-game', status(g)))
 		.join('');
 }
 
@@ -494,6 +565,8 @@ $('#partyList').onclick = (e) => {
 [0, 1].forEach((p) => {
 	$(`#n${p}`).oninput = (e) => {
 		store.names[p] = e.target.value;
+		const preview = $$('.profile-preview')[p];
+		if (preview && !store.photos?.[p]) preview.textContent = initialOf(p);
 		save();
 	};
 });
@@ -529,15 +602,21 @@ if ('serviceWorker' in navigator) {
 document.addEventListener('contextmenu', (e) => e.preventDefault()); // long-press must not open menus mid-game
 
 /* Rules sheet: what a game is and how it is scored. Guests in a room see this instead of starting the game. */
-function showGameRules(g) {
+$('#matchRules').onclick = () => {
+	const game = net?.role === 'guest' ? net.rulesGame : m?.game;
+	if (game) showGameRules(game, true);
+};
+function showGameRules(g, inMatch = false) {
 	let how = g.blurb;
 	try {
-		how = g.intro(g.config(0));
+		if (!inMatch) how = g.intro(g.config(0));
+		else if (net?.role === 'guest') how = esc(net.how || g.blurb);
+		else if (m?.game === g && m.cfg) how = g.intro(m.cfg);
 	} catch {
 		/* a game whose intro needs a live config: the blurb will do */
 	}
 	const dlg = $('#rules');
-	dlg.innerHTML = `<div class="hero">${mascot(g.id)}</div><h3>${g.name}</h3><p>${g.blurb}</p><p class="how">${how}</p><p class="how">${g.coop ? 'You score together.' : g.duel ? 'Equal scores draw the round.' : g.lowerIsBetter ? 'Lowest score wins. Equal scores draw the round.' : 'Highest score wins. Equal scores draw the round.'}</p><button class="btn" type="button">Got it</button>`;
+	dlg.innerHTML = `<div class="hero">${mascot(g.id)}</div><h3>${g.name}</h3><p>${g.blurb}</p><p class="how">${how}</p><p class="how">${g.coop ? 'You score together.' : g.duel ? 'Equal scores draw the round.' : g.lowerIsBetter ? 'Lowest score wins. Equal scores draw the round.' : 'Highest score wins. Equal scores draw the round.'}</p>${inMatch ? '<p>Timers continue while rules are open.</p>' : ''}<button class="btn" type="button">${inMatch ? 'Back to game' : 'Got it'}</button>`;
 	$('button', dlg).onclick = () => dlg.close();
 	dlg.showModal();
 }
@@ -567,6 +646,7 @@ document.addEventListener(
 	true,
 );
 
+$('#buildLabel').textContent = FACEOFF_RELEASE;
 renderHub();
 
 // A friend's invite link opens straight into joining their room.

@@ -100,6 +100,18 @@ function renderSettings() {
 		(v) => (store.big = v),
 	);
 	seg($('#dareSeg'), ON_OFF, store.dares, (v) => (store.dares = v));
+	seg(
+		$('#privateSeg'),
+		ON_OFF,
+		store.darkPrivate !== false,
+		(v) => (store.darkPrivate = v),
+	);
+	const mood = $('#darkMood');
+	mood.value = store.darkMood || 'romantic';
+	mood.onchange = () => {
+		store.darkMood = mood.value;
+		save();
+	};
 	seg($('#adultSeg'), ON_OFF, !!store.adult, (v) => {
 		store.adult = v;
 		if (net?.role === 'host') net.send({ t: 'adult', on: v });

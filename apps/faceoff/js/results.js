@@ -23,18 +23,21 @@ function reveal() {
 		l: [m.res[0].label, m.res[1].label],
 		pts: [...m.pts],
 	});
-	const pass = m.pass;
+	const pass = m.pass,
+		skipped = m.cfg?.skipped;
 	// Split screen speaks to each player ("You win"); a shared screen names people instead.
 	const verdict = (p) =>
-		coop
-			? m.game.verdict(m.res[0].score)
-			: w < 0
-				? ['tie', 'Draw']
-				: pass
-					? ['win', `${esc(nameOf(w))} takes it`]
-					: w === p
-						? ['win', 'You win the round']
-						: ['lose', `${esc(nameOf(w))} takes it`];
+		skipped
+			? ['tie', 'Skipped together']
+			: coop
+				? m.game.verdict(m.res[0].score)
+				: w < 0
+					? ['tie', 'Draw']
+					: pass
+						? ['win', `${esc(nameOf(w))} takes it`]
+						: w === p
+							? ['win', 'You win the round']
+							: ['lose', `${esc(nameOf(w))} takes it`];
 	const rows = (p) =>
 		pass
 			? [0, 1]
@@ -66,10 +69,15 @@ function reveal() {
 			: m.pts[0] > m.pts[1]
 				? 0
 				: 1; // -1 draw, -2 together
-	const sum = coop ? m.game.summary(m.pts[0], m.rounds) : null;
-	const h2h = headToHead(champ); // read before this match is added to the history
-	if (!net && champ >= 0) store.series[champ]++; // the tally is for the two regulars on this phone
-	{
+	const played = m.rounds - (m.skips || 0);
+	const sum = coop
+		? played
+			? m.game.summary(m.pts[0], played)
+			: { title: 'No prompts played', sub: 'Skipped together' }
+		: null;
+	const h2h = m.privateMatch ? null : headToHead(champ); // read before this match is added to the history
+	if (!m.privateMatch && !net && champ >= 0) store.series[champ]++; // the tally is for the two regulars on this phone
+	if (!m.privateMatch) {
 		const entry = {
 			g: m.game.id,
 			n: [nameOf(0), nameOf(1)],
@@ -85,7 +93,7 @@ function reveal() {
 		}
 		save();
 	}
-	if (net?.role === 'host') {
+	if (!m.privateMatch && net?.role === 'host') {
 		// the room scoreboard: every match played on this link, kept by the host and copied to the guest
 		const row = {
 			g: m.game.id,
@@ -99,14 +107,14 @@ function reveal() {
 		net.send({ t: 'board', b: net.board });
 	}
 	const dare =
-		champ >= 0 && store.dares
+		champ >= 0 && store.dares && !m.privateMatch && m.game.group !== 'dark'
 			? choice(allDares()).replace('{w}', nameOf(champ))
 			: '';
 	m.final = { champ, dare, coop: sum };
-	const insight = coop ? '' : insights(champ, h2h);
-	m.final.card = renderCard(); // built now so the Share tap can hand it straight to the share sheet
-	$('#share').hidden = false;
-	if (champ !== -1)
+	const insight = coop || m.privateMatch ? '' : insights(champ, h2h);
+	if (!m.privateMatch) m.final.card = renderCard(); // built now so the Share tap can hand it straight to the share sheet
+	$('#share').hidden = !!m.privateMatch;
+	if (champ !== -1 && played)
 		confetti(
 			champ >= 0
 				? [['#ff7a59', '#35d6c8'][champ], '#ffd24d', '#fff']
@@ -128,12 +136,22 @@ function reveal() {
 			: pass
 				? `${esc(nameOf(0))} · ${m.pts[0]} – ${m.pts[1]} · ${esc(nameOf(1))}`
 				: `${m.pts[p]} – ${m.pts[1 - p]}`;
-		const again = champ === -1 ? 'sudden' : 'again';
+		const again = champ === -1 && played ? 'sudden' : 'again';
+		let recap = '';
+		if (!coop)
+			recap = `<div class="last-round"><small>${m.rounds === 1 ? 'Round scores' : 'Final round · ' + verdict(p)[1]}</small><div class="rows">${rows(p)}</div></div>`;
+		else if (m.game.group === 'dark' && !skipped) {
+			const [first, second] = m.res;
+			recap =
+				first.label === second.label
+					? `<div class="hint">${first.label}</div>`
+					: `<div class="rows">${rows(p)}</div>`;
+		}
 		const s = paint(
 			p,
 			`<div class="res ${champ === p || (pass && champ >= 0) || coop ? 'win' : !pass && champ >= 0 ? 'lose' : 'tie'}">${title}</div><div class="result-score">${score}</div>
-			${coop ? '' : `<div class="last-round"><small>${m.rounds === 1 ? 'Round scores' : 'Final round · ' + verdict(p)[1]}</small><div class="rows">${rows(p)}</div></div>`}
-			<div class="btns"><button class="btn" type="button" data-act="${again}">${champ === -1 ? 'Sudden death' : 'Rematch'}</button><button class="btn ghost" type="button" data-act="hub">Hub</button></div>
+			${recap}
+			<div class="btns"><button class="btn" type="button" data-act="${again}">${again === 'sudden' ? 'Sudden death' : 'Rematch'}</button><button class="btn ghost" type="button" data-act="hub">Hub</button></div>
 			${insight ? `<details class="result-details"><summary>Match breakdown</summary>${insight}</details>` : ''}
 			${dare ? `<div class="dare"><b>Dare</b> ${esc(dare)}</div>` : ''}
 `,

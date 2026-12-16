@@ -370,12 +370,19 @@ function guestHandle(link, msg) {
 		case 'sound':
 			if (Object.hasOwn(sfx, msg.name)) sfx[msg.name]();
 			break;
+		case 'rules':
+			if (link.rulesGame?.id === msg.gid && typeof msg.how === 'string')
+				link.how = msg.how;
+			break;
 		case 'match':
+			link.how = '';
 			if (!msg.cupId) cancelCup();
 			link.celebrated = false;
+			link.rulesGame = GAMES.find((game) => game.id === msg.gid);
 			enterMatch(msg.cat);
 			break;
 		case 'ui': {
+			if (msg.cat) $('#match').dataset.cat = msg.cat;
 			seat1().dataset.turn = msg.turn || '';
 			if (document.body.dataset.screen !== 'match') enterMatch(msg.cat);
 			const tpl = document.createElement('template');
@@ -440,6 +447,7 @@ function guestHandle(link, msg) {
 			if (link.local && m) makeCtx(1).fail('Timed out');
 			break;
 		case 'hub':
+			$('#rules').close();
 			link.local = false;
 			toHub();
 			break;

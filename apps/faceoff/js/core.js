@@ -154,10 +154,19 @@ function focus(p) {
 	});
 }
 
+function profileImage(p) {
+	const image = document.createElement('img');
+	image.alt = '';
+	image.className = 'player-photo';
+	image.src = store.photos[p];
+	return image;
+}
 function head(p) {
 	const el = pane(p);
 	$('.pname', el).textContent = nameOf(p);
-	$('.av', el).textContent = initialOf(p);
+	const avatar = $('.av', el);
+	avatar.textContent = initialOf(p);
+	if (!net && store.photos?.[p]) avatar.replaceChildren(profileImage(p));
 	const points = $('.ppts', el),
 		score = String(
 			m.game.headScore ? m.game.headScore(m.pts[p], m.round) : m.pts[p],
@@ -191,6 +200,7 @@ function startMatch(
 	if (m) bump();
 	rounds = game.rounds || rounds; // some games fix their own length
 	const mine = (m = {
+		privateMatch: game.group === 'dark' && store.darkPrivate !== false,
 		challenge,
 		seed:
 			solo && game.challenge
@@ -216,7 +226,7 @@ function startMatch(
 	document.body.dataset.mode = net ? 'online' : mine.pass ? 'pass' : 'split'; // phone-keyboard games are always pass-and-play, sync games always split. Two phones: split rules, one half each
 	document.body.dataset.seat = 0;
 	$('#match').dataset.cat = game.group;
-	net?.send({ t: 'match', cat: game.group, cupId });
+	net?.send({ t: 'match', cat: game.group, gid: game.id, cupId });
 	$('#share').hidden = true;
 	window.scrollTo(0, 0);
 	focus(0);
@@ -247,6 +257,7 @@ function startMatch(
 }
 
 function toHub() {
+	$('#rules').close();
 	cancelCup();
 	if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
 	if (m) bump();
@@ -265,6 +276,12 @@ function quit() {
 
 /* Split: each player taps Ready on their own half and the round starts when both have. Pass: one Ready. */
 function showReady(body, label, onBoth) {
+	if (net?.role === 'host' && m.cfg)
+		net.send({
+			t: 'rules',
+			gid: m.game.id,
+			how: plainText(m.game.intro(m.cfg)),
+		});
 	m.ready = [false, false];
 	const seats = m.pass ? [0] : [0, 1];
 	focus(0);

@@ -83,3 +83,11 @@ No outstanding automated failures. Remaining checks are physical-device audio/to
 - Updated shared feedback and results across solo, split, pass and multiplayer. Added previous-best comparisons and expandable match breakdowns.
 - Improved feedback in Blind Auction, Territory, Fake Out, Mirror Me, Gravity Switch and Stack. Removed optional dares from exported result cards.
 - Verified both split-screen Rematch controls fit at 320 × 568. Browser feedback and layouts were checked in Chrome. The first-time player review in DESIGN.md still needs human playtesting.
+
+## After Dark v40
+
+Updated the six existing games and adult Truth or Dare, added five date games, four mood choices, private-by-default results, shared skips and renewed intensity checks. Passed 43 unit tests, 274 Chrome gameplay checks, simulated networking, lobby, arcade, Cup and offline checks. Focused local checks covered 20 mood/game combinations, private skips and opting back into history. Real-device play and public peer connections remain unverified.
+
+## Named version reset
+
+The first public name is v1 · Wobbly Waffle. The cache keeps its own increasing number. Verified a first release, an unrelated commit, a retried hook and a second release in an isolated Git fixture. Chrome checked lobby contrast, local profile photo persistence and removal, match rules and the Settings label.
