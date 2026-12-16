@@ -163,6 +163,13 @@ function renderSession() {
 			? `<button class="names-chip" type="button" data-session-setup><span>${names}</span><b>Names &amp; options</b></button>`
 			: '') +
 		`<div class="session-actions"><button class="session-quick" type="button" data-quick${guest || !quickGames().length ? ' disabled' : ''}><span class="session-action-title">Quick Match</span><small>A surprise game, rules first</small></button><section class="session-cup" aria-label="Faceoff Cup"><h2>Faceoff Cup <small>5 games, ${solo() ? 'your bests' : 'one winner'}</small></h2><div class="cup-presets">${presets.map((preset) => `<button type="button" data-cup="${preset.id}" title="${esc(preset.blurb)}"${guest ? ' disabled' : ''}>${esc(preset.name.replace(/ Cup$/, ''))}</button>`).join('')}</div></section></div>` +
+		(solo()
+			? '<button class="names-chip" type="button" data-daily><span>Daily Faceoff</span><b>' +
+				(store.daily?.day === todayNumber()
+					? '✓ 3/3 · Replay'
+					: '3 games · Play today') +
+				'</b></button>'
+			: '') +
 		(guest
 			? '<p class="session-note">Your host starts the games and Cups. Tap a game to read its rules.</p>'
 			: '');
@@ -418,6 +425,8 @@ $('#modes').onclick = (e) => {
 	if (id === 'group') go(grp ? 'session' : 'room', { mode: 'group' });
 };
 $('#session').onclick = (e) => {
+	if (solo() && e.target.closest('[data-daily]'))
+		return dailyRound(todayNumber(), 0);
 	if (e.target.closest('[data-quick]')) return startQuickMatch();
 	if (e.target.closest('[data-session-setup]')) return go('session');
 	const preset = e.target.closest('[data-cup]')?.dataset.cup;
@@ -567,3 +576,5 @@ if (invite) {
 	lobby.invite = invite.toUpperCase().slice(0, 4);
 	go('room', { mode: 'online' });
 } // ask for a name before joining
+
+if (!groupInvite && !invite && location.hash) openChallenge();

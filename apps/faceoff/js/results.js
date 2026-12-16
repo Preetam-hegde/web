@@ -143,7 +143,7 @@ function reveal() {
 			'scroll',
 			'result',
 		);
-		$$('button', s).forEach((b) => (b.onclick = () => FINAL[b.dataset.act]()));
+		$$('button', s).forEach((b) => (b.onclick = () => FINAL[b.dataset.act](b)));
 	});
 }
 
@@ -171,7 +171,8 @@ function soloReveal() {
 	const result = `<div class="res ${beats ? 'win' : 'tie'}">${beats ? '★ New personal best' : ok ? 'Round done' : 'No score'}</div><div class="rows"><div class="row me"><span>This round</span><b>${r.label}</b></div></div><div class="hint">${bestTxt}</div>`;
 	if (m.round < m.rounds - 1) {
 		m.round++;
-		m.cfg = g.config(m.round);
+		if (g.challenge) m.seed = Math.floor(Math.random() * 4294967296);
+		m.cfg = g.config(m.round, m.seed);
 		both(head);
 		return showReady(() => `${result}<hr>${introHtml()}`, 'Next', startRound);
 	}
@@ -189,11 +190,11 @@ function soloReveal() {
 	const s = paint(
 		0,
 		`${result}<div class="rows">${m.run.map((l, i) => `<div class="row"><span>Round ${i + 1}</span><b>${l}</b></div>`).join('')}</div>
-		<div class="btns"><button class="btn" type="button" data-act="again">Play again</button><button class="btn ghost" type="button" data-act="hub">Hub</button></div>`,
+		${challengeActions(g, r.score)}<div class="btns">${m.challenge?.day !== undefined ? '' : '<button class="btn" type="button" data-act="again">Play again</button>'}<button class="btn ghost" type="button" data-act="hub">Hub</button></div>`,
 		'scroll',
 		'result',
 	);
-	$$('button', s).forEach((b) => (b.onclick = () => FINAL[b.dataset.act]()));
+	$$('button', s).forEach((b) => (b.onclick = () => FINAL[b.dataset.act](b)));
 }
 
 /* Wins between these two names in this game before today's match, from the saved history. */
@@ -256,7 +257,29 @@ function insights(champ, h2h) {
 }
 
 const FINAL = {
-	again: () => startMatch(m.game, m.rounds, m.solo),
+	beat: (b) =>
+		sendChallenge(
+			b,
+			nameOf(0) +
+				' scored ' +
+				targetLabel(m.game.id, m.res[0].score) +
+				' in ' +
+				m.game.name +
+				'. Can you beat it?',
+			{ beat: m.game.id, seed: m.seed, score: m.res[0].score, name: nameOf(0) },
+		),
+	nextDaily: () =>
+		dailyRound(m.challenge.day, m.challenge.index + 1, m.challenge.lines),
+	shareDaily: (b) =>
+		sendChallenge(
+			b,
+			'Daily Faceoff · ' +
+				new Date(m.challenge.day * 86400000).toISOString().slice(0, 10) +
+				' UTC\n' +
+				m.challenge.lines.join('\n'),
+			{ daily: 1 },
+		),
+	again: () => startMatch(m.game, m.rounds, m.solo, null, m.challenge),
 	hub: quit,
 	sudden() {
 		m.rounds++;

@@ -292,6 +292,29 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 			} else if (id === 'size') {
 				await advance(2000);
 				await page.locator(`${st} button`).click();
+			} else if (id === 'sumdash' || id === 'reverse') {
+				for (let i = 0; i < 10; i++)
+					await page
+						.locator(st + ' .signal-pad button')
+						.nth(await page.evaluate((i) => m.cfg.cards[i].answer, i))
+						.click();
+				assert.equal(await page.evaluate(() => m.res[0].score), 10);
+			} else if (id === 'mirror') {
+				for (let n = 2; n <= 6; n++) {
+					await advance(2600);
+					await page.evaluate((n) => {
+						for (const i of m.cfg.moves.slice(0, n))
+							$$('button', stageOf(0))[i].click();
+					}, n);
+				}
+				assert.equal(await page.evaluate(() => m.res[0].score), 20);
+			} else if (id === 'gravity') {
+				await page.evaluate(() => {
+					m.cfg.top.fill(false);
+					$('button', stageOf(0)).click();
+				});
+				await advance(14500);
+				assert.match(await page.evaluate(() => m.res[0].label), /12 \/ 12/);
 			} else if (id === 'stack') {
 				await page.locator(`${st} .stack-drop`).click();
 				await advance(25000);
@@ -336,6 +359,30 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 						for (let i = 0; i < 13; i++) await advance(300);
 					}
 					await mine('done');
+				} else if (game.id === 'auction') {
+					for (let i = 0; i < 5; i++) {
+						await page.evaluate(() => {
+							if (m.pass && !$('.bid-pad', stageOf(0)))
+								$('button', stageOf(0)).click();
+							$$('.bid-pad button', stageOf(0))[2].click();
+							if (m.pass) $('button', stageOf(1)).click();
+							$$('.bid-pad button', stageOf(1))[1].click();
+						});
+						await advance(1800);
+					}
+					assert.equal(await page.evaluate(() => m.res[0].score), 5);
+				} else if (game.id === 'territory') {
+					await advance(1300);
+					await page.evaluate(() => {
+						for (let i = 0; i < 9; i++)
+							$$('.claim-grid button', stageOf(0))[i].click();
+					});
+				} else if (game.id === 'fakeout') {
+					await page.evaluate(() => {
+						$('button', stageOf(0)).click();
+						$('button', stageOf(1)).click();
+					});
+					assert.equal(await page.evaluate(() => m.res[0].score), 1);
 				} else if (game.id === 'pig') {
 					for (let k = 0; k < 200 && !(await state()).final; k++) {
 						await page.evaluate(() => {

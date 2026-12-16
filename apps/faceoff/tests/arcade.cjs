@@ -71,6 +71,46 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-arcade';
 			);
 			for (let i = 0; i < 4; i++) await page.clock.fastForward(700);
 		};
+		await page.evaluate(() => {
+			store.sound = false;
+			Object.defineProperty(navigator, 'share', {
+				value: async (data) => {
+					window.sent = data;
+				},
+			});
+			go('home', { mode: 'solo' });
+		});
+		await page.click('[data-daily]');
+		const complete = async () => {
+			await page.evaluate(() => $('button', stageOf(0)).click());
+			for (let i = 0; i < 4; i++) await page.clock.fastForward(700);
+			await page.clock.fastForward(40000);
+		};
+		for (let i = 0; i < 3; i++) {
+			if (i) await page.click('[data-act="nextDaily"]');
+			await complete();
+		}
+		await page.click('[data-act="shareDaily"]');
+		assert.equal(await page.evaluate(() => store.daily.lines.length), 3);
+		assert.match(await page.evaluate(() => sent.url), /#daily/);
+		await page.click('[data-act="hub"]');
+		await page.evaluate(() =>
+			startMatch(
+				GAMES.find((g) => g.id === 'sumdash'),
+				1,
+				true,
+			),
+		);
+		const cfg = await page.evaluate(() => m.cfg);
+		await complete();
+		await page.click('[data-act="beat"]');
+		const peer = await browser.newPage();
+		await peer.route(/fonts\.google|gc\.zgo/, (r) => r.abort());
+		await peer.goto(await page.evaluate(() => sent.url));
+		await peer.evaluate(() => window.faceoffReady);
+		assert.deepEqual(await peer.evaluate(() => m.cfg), cfg);
+		assert.equal(await peer.evaluate(() => m.challenge.target), 0);
+		await peer.close();
 		await begin('stack');
 		await page.locator('#pane0 .stack-drop').click();
 		assert.match(
@@ -138,6 +178,21 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-arcade';
 			{ width: 844, height: 390 },
 		]) {
 			await page.setViewportSize(viewport);
+			await begin('mirror', 'split', { moves: [0, 1, 2, 3, 0, 1] });
+			await page.clock.fastForward(1500);
+			const target = await page
+				.locator('#pane1 .signal-question')
+				.boundingBox();
+			const x = target.x + target.width / 2,
+				y = target.y + target.height / 2;
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			await page.mouse.move(x, y + (viewport.width === 320 ? 32 : -32));
+			await page.mouse.up();
+			assert.match(
+				await page.locator('#pane1 .signal-question').textContent(),
+				/✓/,
+			);
 			for (const id of ['stack', 'golf']) {
 				await begin(id, 'split');
 				for (const seat of [0, 1]) {

@@ -146,3 +146,120 @@ async function shareResult() {
 }
 
 $('#share').onclick = shareResult;
+
+// Only a seed and an informal target travel in the link. Rebuild all controls locally.
+const dailyIds = ['stack', 'sumdash', 'golf', 'reverse'];
+const todayNumber = () => Math.floor(Date.now() / 86400000);
+function dailyRound(day, index, lines = []) {
+	const game = GAMES.find(
+		(g) => g.id === dailyIds[(day + index) % dailyIds.length],
+	);
+	startMatch(game, 1, true, null, {
+		day,
+		index,
+		lines,
+		seed: (Math.imul(day, 2654435761) + index) >>> 0,
+	});
+}
+function targetLabel(id, score) {
+	if (id === 'stack')
+		return (
+			Math.floor(score / 1000) +
+			' layers · ' +
+			Math.round((score % 1000) / 4.4) +
+			'% width'
+		);
+	if (id === 'golf')
+		return score < 1000
+			? score + ' shots'
+			: Math.floor((score - 1000) / 10) + ' away · ' + (score % 10) + ' shots';
+	return score + '/10';
+}
+function challengeIntro(c) {
+	return (
+		'<div class="hint">' +
+		(c.day !== undefined
+			? 'Daily Faceoff · ' + (c.index + 1) + '/3'
+			: 'Beat ' + esc(c.name) + ' · ' + targetLabel(m.game.id, c.target)) +
+		'</div>'
+	);
+}
+function openChallenge() {
+	const params = new URLSearchParams(location.hash.slice(1));
+	if (params.has('daily')) return dailyRound(todayNumber(), 0);
+	const game = GAMES.find((g) => g.challenge && g.id === params.get('beat'));
+	const seed = Number(params.get('seed')),
+		target = Number(params.get('score'));
+	if (
+		!game ||
+		!params.get('seed') ||
+		!params.get('score') ||
+		seed !== seed >>> 0 ||
+		!Number.isInteger(target) ||
+		target < 0
+	)
+		return;
+	const valid =
+		game.id === 'stack'
+			? target <= 12440 && target % 1000 <= 440
+			: game.id === 'golf'
+				? (target >= 1 && target <= 5) ||
+					(target >= 1000 && target <= 13005 && target % 10 <= 5)
+				: target <= 10;
+	if (valid)
+		startMatch(game, 1, true, null, {
+			seed,
+			target,
+			name: (params.get('name') || 'Player').slice(0, 14),
+		});
+}
+async function sendChallenge(button, text, params) {
+	const url =
+		location.origin + location.pathname + '#' + new URLSearchParams(params);
+	try {
+		if (navigator.share)
+			return await navigator.share({ title: 'Faceoff', text, url });
+		await navigator.clipboard.writeText(text + '\n' + url);
+		button.textContent = 'Copied!';
+	} catch (error) {
+		if (error.name !== 'AbortError')
+			window.prompt('Copy your Faceoff challenge', url);
+	}
+}
+function challengeActions(game, score) {
+	const c = m.challenge;
+	if (c?.day !== undefined) {
+		c.lines.push(game.name + ' · ' + targetLabel(game.id, score));
+		if (c.index < 2)
+			return (
+				'<button class="btn" data-act="nextDaily">Next game · ' +
+				(c.index + 2) +
+				'/3</button>'
+			);
+		store.daily = { day: c.day, lines: c.lines };
+		save();
+		return (
+			'<div class="hint">Daily Faceoff · 3/3<br>' +
+			c.lines.map(esc).join('<br>') +
+			'</div><button class="btn" data-act="shareDaily">Share daily results</button>'
+		);
+	}
+	if (!game.challenge || !Number.isFinite(score)) return '';
+	const verdict = c
+		? '<div class="hint">' +
+			(score === c.target
+				? 'Draw'
+				: (game.lowerIsBetter ? score < c.target : score > c.target)
+					? 'You won'
+					: 'You lost') +
+			' · ' +
+			esc(c.name) +
+			' scored ' +
+			targetLabel(game.id, c.target) +
+			'</div>'
+		: '';
+	return (
+		verdict +
+		'<button class="btn" data-act="beat">Challenge a friend · Beat my score</button>'
+	);
+}

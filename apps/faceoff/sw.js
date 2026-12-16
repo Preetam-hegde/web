@@ -1,7 +1,7 @@
 'use strict';
 
 /* The same ordered manifest powers startup and the offline shell. The dictionary is cached on demand. */
-importScripts('./js/manifest.js?v=35');
+importScripts('./js/manifest.js?v=37');
 const CACHE = `faceoff-v${FACEOFF_VERSION}`;
 const ROOT = new URL(self.registration.scope);
 const INDEX = new URL('index.html', ROOT);

@@ -605,3 +605,29 @@
 		font-size: 11px;
 	}
 }
+.bid-pad,
+.claim-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+	width: min(98%, 300px);
+}
+.bid-pad .choice,
+.claim-grid button {
+	border-radius: 10px;
+	min-height: 0;
+	height: clamp(30px, 6vh, 56px);
+	padding: 0;
+	font-weight: 800;
+}
+.claim-grid {
+	width: min(96%, 26vh);
+}
+.claim-grid button {
+	color: white;
+	border: 1px solid #ffffff60;
+}
+.claim-grid button:disabled {
+	color: #17165f;
+	opacity: 1;
+}

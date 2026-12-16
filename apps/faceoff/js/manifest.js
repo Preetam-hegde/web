@@ -1,7 +1,7 @@
 'use strict';
 
 /* Both boot.js and the service worker use this order. Add a new pack after its shared helpers. */
-const FACEOFF_VERSION = 35;
+const FACEOFF_VERSION = 37;
 const FACEOFF_SCRIPTS = [
 	'js/registry.js',
 	'js/rules.js',

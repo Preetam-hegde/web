@@ -1,6 +1,6 @@
 # Faceoff
 
-51 solo/duel games (six of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
+58 solo/duel games (six of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
 
 ## Run and check
 
@@ -18,6 +18,14 @@ npm run format:check
 The lobby shows every game as a character under the player switch, with category filters, Quick Match and Faceoff Cup on the same screen. It remembers solo/one-phone play; joining another phone always remains explicit. Quick Match avoids its previous pick and respects room eligibility and sound requirements.
 
 Faceoff Cup selects five distinct games from Mixed, Reflex or Precision presets. Each game is one round: a win earns 3 points, shared first earns 1 each, and failed attempts earn 0. The host advances room Cups. Solo Cups count personal bests across five games and update the usual per-game records. Cup completion writes one history entry; quitting does not write an unfinished Cup. Shared-phone party cards keep their separate social flow.
+
+Solo → Daily Faceoff rotates three of Stack, Pocket Golf, Sum Dash and Flip Signal at midnight UTC. A daily link opens the current day. The last completed daily summary stays in the existing browser store. Sum Dash and Flip Signal give one point per correct answer across ten prompts in 15 seconds.
+
+For those four games, the solo result can share the final round via the system share sheet or clipboard. The URL fragment includes the player name, game ID, seed and unverified score. The recipient plays one matching round. No account, broker or backend is involved. Keep seeded generation stable for existing links.
+
+Blind Auction uses the shared secret-turn flow. Each player has ten coins for five lots. Both bids are spent and tied lots go unsold. Pass mode hides the handoff. Territory and Fake Out require simultaneous input. Territory gives each square to the first tap received on the host. Fake Out alternates the caller over four rounds with a 900 ms reaction window.
+
+Mirror Me accepts swipes or arrow buttons in sequences of two through six moves. Gravity Switch uses a fixed 5 ms physics step, with survival time as the score. Both use the ordinary solo, duel and room lifecycle.
 
 Stack ends after 12 layers, a miss or 24 seconds; most layers wins and retained width breaks ties. Pocket Golf supports pulling back from the ball or using the Aim/Power controls; it ends after a hole, five shots or 35 seconds. A holed ball always beats an unfinished course, and the same course is supplied to competitors.
 

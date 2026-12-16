@@ -73,3 +73,7 @@ Final checks on 2026-11-11:
 - App Prettier and `git diff --check` passed. The bundled game client played both Stack and Golf and produced screenshots plus text state without console errors. Inspected actual lobby, Cup and arcade screenshots. Reports: /tmp/faceoff-cup-final; focused arcade screenshots: /tmp/faceoff-arcade; client output: /tmp/faceoff-cup-game-client.
 
 No outstanding automated failures. Remaining checks are physical-device audio/touch/autoplay, Firefox/iOS and public PeerJS/WebRTC connectivity. All changes remain local and uncommitted; no push or deployment.
+
+2026-12-16 — Daily Faceoff, seeded solo challenge links, Sum Dash, Flip Signal, Stack feedback and Golf shot states. Cache v36. Passed 43 Node tests, 246 Chrome matrix checks, simulated network, visuals, lobby, arcade including isolated challenge replay, Cup and offline checks across runs. Native share mocked. No deployment.
+
+2026-12-16 — Added Blind Auction, Territory, Fake Out, Mirror Me and Gravity Switch in shared packs. v37 passed 43 unit tests, 262 Chrome matrix checks, simulated network, visuals, lobby, arcade, Cup and offline. Physical touch and public peer links remain untested.

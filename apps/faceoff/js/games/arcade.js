@@ -2,7 +2,17 @@
 	'use strict';
 
 	const R = ArcadeRules;
+	function randomFor(seed) {
+		if (seed === undefined) return Math.random;
+		return () => {
+			seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+			return seed / 4294967296;
+		};
+	}
+
 	Object.assign(GAME_ICONS, {
+		sumdash: '<path d="M3 7h10M8 2v10M12 15h9M12 20h9"/>',
+		reverse: '<path d="M4 7h16l-5-5M20 17H4l5 5"/>',
 		stack: '<path d="M4 18h16v4H4zM6 11h14v4H6zM3 4h14v4H3z"/>',
 		golf: '<path d="M16 17V3l6 3-6 3M3 20h18"/><circle cx="7" cy="16" r="2"/>',
 	});
@@ -45,7 +55,11 @@
 		group: 'timing',
 		lowerIsBetter: false,
 		blurb: 'Drop moving blocks. Keep the overlap, build the tallest tower.',
-		config: () => ({ speed: rand(0.34, 0.42), phase: rand(0, 2) }),
+		challenge: true,
+		config: (_, seed) => {
+			const rng = randomFor(seed);
+			return { speed: 0.34 + rng() * 0.08, phase: rng() * 2 };
+		},
 		intro: () =>
 			`Tap the board or <b>Drop block</b> to build a tower<br><small>Only the overlap stays. 12 layers or 24 seconds. Most layers wins; wider breaks ties.</small>`,
 		play(ctx) {
@@ -115,6 +129,14 @@
 					sfx.bad();
 					return finish('Missed the tower');
 				}
+				$('.arcade-note', stage).textContent =
+					overlap.width / top.width > 0.97
+						? 'Perfect placement!'
+						: 'Lost ' +
+							Math.round(100 * (1 - overlap.width / top.width)) +
+							'% · ' +
+							(11 - (tower.length - 1)) +
+							' to go';
 				tower.push(overlap);
 				status.textContent = `${tower.length - 1} / 12 layers · ${Math.round((overlap.width / 0.44) * 100)}% width`;
 				sfx.key();
@@ -160,10 +182,13 @@
 		group: 'perception',
 		lowerIsBetter: true,
 		blurb: 'Pull back and putt around the bumpers. Five shots, one pocket.',
-		config: () => ({
+		challenge: true,
+		config: (_, seed) => ({
 			width: 1000,
 			height: 600,
-			...JSON.parse(JSON.stringify(choice(COURSES))),
+			...JSON.parse(
+				JSON.stringify(COURSES[Math.floor(randomFor(seed)() * COURSES.length)]),
+			),
 		}),
 		intro: () =>
 			`Drag <b>back from the ball</b> and release to putt<br><small>Or set Aim and Power, then Shoot. 5 shots · 35 seconds. Hole in fewer shots, otherwise closest wins.</small>`,
@@ -192,6 +217,13 @@
 			const controls = () => {
 				$('.golf-angle-value', stage).textContent = `${aim.value}°`;
 				$('.golf-power-value', stage).textContent = `${power.value}%`;
+				shoot.textContent = moving()
+					? 'Rolling…'
+					: drag
+						? 'Release to putt'
+						: strokes === 4
+							? 'Final shot'
+							: 'Shoot';
 				shoot.disabled = aim.disabled = power.disabled = moving() || !!drag;
 				status.textContent = `${strokes} / 5 shots · ${Math.round(Math.hypot(ball.x - cfg.hole.x, ball.y - cfg.hole.y))} away`;
 			};
@@ -364,6 +396,288 @@
 				ui.draw();
 			});
 			ctx.after(R.GOLF_MS, finish);
+		},
+	});
+
+	// Both games use the same four controls, clock and scoring.
+	for (const arithmetic of [true, false]) {
+		const arrows = ['↑', '→', '↓', '←'];
+		const rule = arithmetic
+			? 'Tap the answer'
+			: 'Follow green arrows. Reverse pink ones';
+		registerGame({
+			id: arithmetic ? 'sumdash' : 'reverse',
+			name: arithmetic ? 'Sum Dash' : 'Flip Signal',
+			group: arithmetic ? 'brain' : 'reflex',
+			icon: arithmetic ? '+' : '↔',
+			challenge: true,
+			lowerIsBetter: false,
+			blurb: rule + '. Ten prompts in 15 seconds.',
+			intro: () =>
+				rule +
+				'<br><small>10 prompts · 15 seconds · +1 per hit, mistakes skip the prompt.</small>',
+			config: (_, seed) => {
+				const rng = randomFor(seed),
+					pick = (n) => Math.floor(rng() * n);
+				return {
+					cards: Array.from({ length: 10 }, (_, i) => {
+						if (!arithmetic) {
+							const dir = pick(4),
+								flip = pick(2);
+							return {
+								question: (flip ? 'Opposite ' : 'Follow ') + arrows[dir],
+								flip,
+								options: arrows,
+								answer: (dir + 2 * flip) % 4,
+							};
+						}
+						const a = 5 + pick(6 + i * 3),
+							b = 1 + pick(5 + i),
+							minus = pick(2),
+							answer = pick(4);
+						return {
+							question: a + (minus ? ' − ' : ' + ') + b,
+							answer,
+							options: arrows.map((_, j) => a + (minus ? -b : b) + j - answer),
+						};
+					}),
+				};
+			},
+			play(ctx) {
+				const { stage, cfg } = ctx;
+				stage.classList.add('signal-game');
+				stage.innerHTML =
+					header('') +
+					'<strong class="signal-question"></strong><div class="signal-pad">' +
+					arrows
+						.map(() => '<button type="button" class="btn"></button>')
+						.join('') +
+					'</div>';
+				const buttons = $$('.signal-pad button', stage),
+					question = $('.signal-question', stage),
+					end = performance.now() + 15000;
+				let index = 0,
+					hits = 0;
+				function render(feedback) {
+					const card = cfg.cards[index];
+					$('.arcade-status', stage).textContent =
+						feedback + ' · ' + hits + '/10';
+					question.textContent = card.question;
+					question.style.color = card.flip ? '#ff93bd' : '#92ffdf';
+					buttons.forEach(
+						(button, i) => (button.textContent = card.options[i]),
+					);
+				}
+				const finish = () => ctx.done(hits, hits + ' / 10 correct');
+				buttons.forEach((button, i) =>
+					ctx.on(button, 'click', () => {
+						if (performance.now() >= end) return finish();
+						const hit = cfg.cards[index++].answer === i;
+						if (hit) {
+							hits++;
+							sfx.key();
+						} else sfx.bad();
+						if (index === 10) return finish();
+						render(hit ? 'Correct' : 'Miss');
+					}),
+				);
+				render('Go');
+				ctx.loop(() => {
+					$('.arcade-time', stage).textContent =
+						Math.max(0, Math.ceil((end - performance.now()) / 1000)) + 's';
+				});
+				ctx.after(15000, finish);
+			},
+		});
+	}
+
+	registerGame({
+		id: 'mirror',
+		name: 'Mirror Me',
+		icon: '🪞',
+		group: 'match',
+		lowerIsBetter: false,
+		blurb: 'Memorise the arrows, then swipe the sequence from memory.',
+		config: () => ({
+			moves: Array.from({ length: 6 }, () => Math.floor(Math.random() * 4)),
+		}),
+		intro: () =>
+			'Watch, then swipe or tap the arrows in order.<br><small>Repeat sequences of 2 to 6 moves. One mistake ends the run. 7 seconds per attempt.</small>',
+		play(ctx) {
+			const { stage, cfg } = ctx,
+				arrows = ['↑', '→', '↓', '←'];
+			stage.classList.add('signal-game');
+			stage.style.touchAction = 'none';
+			ctx.onCleanup(() => stage.style.removeProperty('touch-action'));
+			stage.innerHTML =
+				header('') +
+				'<strong class="signal-question"></strong><div class="signal-pad">' +
+				arrows
+					.map((a) => '<button class="btn" type="button">' + a + '</button>')
+					.join('') +
+				'</div>';
+			const prompt = $('.signal-question', stage),
+				status = $('.arcade-status', stage),
+				buttons = $$('button', stage);
+			let size = 2,
+				index = 0,
+				total = 0,
+				active = false,
+				start = null;
+			const finish = (reason) =>
+				ctx.done(total, total + ' / 20 moves<small>' + reason + '</small>');
+			function preview() {
+				active = false;
+				start = null;
+				index = 0;
+				buttons.forEach((b) => (b.disabled = true));
+				status.textContent = 'Watch · ' + size + ' moves';
+				prompt.textContent = cfg.moves
+					.slice(0, size)
+					.map((i) => arrows[i])
+					.join(' ');
+				ctx.after(700 + size * 300, () => {
+					active = true;
+					buttons.forEach((b) => (b.disabled = false));
+					status.textContent = 'Your turn · swipe or tap';
+					prompt.textContent = '· '.repeat(size);
+					const level = size;
+					ctx.after(7000, () => {
+						if (size === level) finish('Time up');
+					});
+				});
+			}
+			function move(i) {
+				if (!active) return;
+				if (i !== cfg.moves[index])
+					return finish('Expected ' + arrows[cfg.moves[index]]);
+				index++;
+				total++;
+				sfx.key();
+				prompt.textContent = '✓ '.repeat(index) + '· '.repeat(size - index);
+				if (index === size) {
+					if (size === 6) return finish('Perfect!');
+					size++;
+					preview();
+				}
+			}
+			let suppress = 0;
+			buttons.forEach((b, i) =>
+				ctx.on(b, 'click', (e) => {
+					if (!e.detail || performance.now() > suppress) move(i);
+				}),
+			);
+			ctx.on(stage, 'pointerdown', (e) => {
+				if (active) {
+					start = e;
+					e.target.setPointerCapture?.(e.pointerId);
+				}
+			});
+			ctx.on(stage, 'pointerup', (e) => {
+				if (!start || start.pointerId !== e.pointerId) return;
+				const direction = flippedStage(stage) ? -1 : 1,
+					x = (e.clientX - start.clientX) * direction,
+					y = (e.clientY - start.clientY) * direction;
+				start = null;
+				if (Math.max(Math.abs(x), Math.abs(y)) < 20) return;
+				suppress = performance.now() + 150;
+				move(Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : y > 0 ? 2 : 0);
+			});
+			preview();
+		},
+	});
+
+	registerGame({
+		id: 'gravity',
+		name: 'Gravity Switch',
+		icon: '🪐',
+		group: 'reflex',
+		lowerIsBetter: false,
+		blurb: 'Flip between floor and ceiling to clear twelve gates.',
+		config: () => ({
+			top: Array.from({ length: 12 }, () => Math.random() < 0.5),
+		}),
+		intro: () =>
+			'Tap to reverse gravity. Avoid the coral barriers.<br><small>Start on the floor. Clear 12 gates. Distance breaks ties.</small>',
+		play(ctx) {
+			const { stage, cfg } = ctx;
+			stage.classList.add('arcade-game');
+			stage.innerHTML =
+				header('0 / 12 gates') +
+				board('Gravity course with ceiling and floor barriers') +
+				'<div class="arcade-note">Avoid coral · tap to flip</div><button class="btn">Flip gravity</button>';
+			let y = 222,
+				v = 0,
+				sign = 1,
+				elapsed = 0,
+				passed = 0;
+			const t0 = performance.now(),
+				gate = (i) => 480 + i * 240 - elapsed * 0.24;
+			const ui = boardUi(ctx, 600, 240, (g) => {
+				g.fillStyle = '#17165f';
+				g.fillRect(0, 0, 600, 240);
+				g.fillStyle = '#706ffd';
+				for (let i = 0; i < 12; i++)
+					g.fillRect((i * 54 + 648 - elapsed * 0.06) % 648, 118, 10, 3);
+				g.fillStyle = '#ff7975';
+				cfg.top.forEach((top, i) =>
+					g.fillRect(gate(i), top ? 0 : 108, 32, 132),
+				);
+				g.fillStyle = '#96ffda';
+				g.beginPath();
+				g.arc(90, y, 14, 0, Math.PI * 2);
+				g.fill();
+				g.fillStyle = '#17165f';
+				g.beginPath();
+				g.moveTo(83, y - sign * 4);
+				g.lineTo(97, y - sign * 4);
+				g.lineTo(90, y + sign * 6);
+				g.fill();
+			});
+			const finish = () =>
+				ctx.done(
+					Math.floor(elapsed),
+					passed + ' / 12 gates · ' + secs(elapsed) + 's',
+				);
+			function update() {
+				const now = performance.now() - t0;
+				while (elapsed + 5 <= now) {
+					elapsed += 5;
+					v += sign * 0.1;
+					y += v;
+					if (y <= 18 || y >= 222) {
+						y = Math.max(18, Math.min(222, y));
+						v = 0;
+					}
+					const x = gate(passed);
+					if (x < 104 && x + 32 > 76 && (cfg.top[passed] ? y < 146 : y > 94)) {
+						finish();
+						return false;
+					}
+					if (x + 32 <= 76) {
+						passed++;
+						if (passed === 12) {
+							finish();
+							return false;
+						}
+						$('.arcade-status', stage).textContent = passed + ' / 12 gates';
+						sfx.key();
+					}
+				}
+				ui.draw();
+				return true;
+			}
+			function flip() {
+				if (update()) {
+					sign *= -1;
+					v = 0;
+					buzz(8);
+				}
+			}
+			ctx.on(ui.canvas, 'pointerdown', flip);
+			ctx.on($('button', stage), 'click', flip);
+			ctx.loop(update);
+			ctx.after(14000, update);
 		},
 	});
 })();

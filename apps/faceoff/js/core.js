@@ -180,11 +180,22 @@ function head(p) {
 const introHtml = () =>
 	`<div class="hero">${mascot(m.game.id)}</div><div class="gtitle">${m.game.name}</div><div class="lbl">${m.game.intro(m.cfg)}</div>`;
 
-function startMatch(game, rounds = store.rounds, solo = false, cupId = null) {
+function startMatch(
+	game,
+	rounds = store.rounds,
+	solo = false,
+	cupId = null,
+	challenge = null,
+) {
 	if (!cupId) cancelCup();
 	if (m) bump();
 	rounds = game.rounds || rounds; // some games fix their own length
 	const mine = (m = {
+		challenge,
+		seed:
+			solo && game.challenge
+				? (challenge?.seed ?? Math.floor(Math.random() * 4294967296))
+				: undefined,
 		game,
 		rounds,
 		round: 0,
@@ -211,8 +222,12 @@ function startMatch(game, rounds = store.rounds, solo = false, cupId = null) {
 	focus(0);
 	both(head);
 	const go = () => {
-		mine.cfg = game.config(0);
-		showReady(introHtml, 'Ready', startRound);
+		mine.cfg = game.config(0, mine.seed);
+		showReady(
+			challenge ? () => challengeIntro(challenge) + introHtml() : introHtml,
+			'Ready',
+			startRound,
+		);
 	};
 	if (!game.words || WORDS.ready) return go();
 	both((p) => paint(p, '<div class="lbl">Loading the word list…</div>'));

@@ -340,4 +340,172 @@
 			c0.after(1500 + TUG_MS, end);
 		},
 	});
+
+	registerGame({
+		id: 'auction',
+		name: 'Blind Auction',
+		icon: '🪙',
+		group: 'brain',
+		lowerIsBetter: false,
+		duel: true,
+		rounds: 1,
+		blurb: 'Spend ten coins across five secret bids. Win the most lots.',
+		config: () => ({}),
+		intro: () =>
+			'Both bids are spent, even on a tie.<br><small>Higher bid wins the lot. Equal bids leave it unsold. Look away while your rival bids.</small>',
+		play(...cs) {
+			const coins = [10, 10],
+				won = [0, 0];
+			let lot = 1,
+				note = '10 coins each';
+			function bid() {
+				const picks = [null, null];
+				turns(
+					(p, next) => {
+						const st = cs[p].stage;
+						st.innerHTML = `<div class="dhead">Lot ${lot}/5 · You won ${won[p]} · ${coins[p]} coins left</div><div class="bid-pad">${Array.from({ length: coins[p] + 1 }, (_, i) => '<button type="button" class="choice">' + i + '</button>').join('')}</div><small>Tap your bid · ${note}</small>`;
+						$$('.choice', st).forEach(
+							(button, i) =>
+								(button.onclick = () => {
+									if (picks[p] !== null) return;
+									picks[p] = i;
+									coins[p] -= i;
+									sfx.lock();
+									st.innerHTML = '<div class="lbl">Bid sealed ✓</div>';
+									next();
+								}),
+						);
+					},
+					() => {
+						const winner =
+							picks[0] === picks[1] ? -1 : Number(picks[1] > picks[0]);
+						if (winner >= 0) won[winner]++;
+						note = 'Bids ' + picks.join(' : ');
+						cs.forEach(
+							({ p, stage }) =>
+								(stage.innerHTML = `<div class="gname">${winner < 0 ? 'Unsold' : winner === p ? 'You won' : 'Rival won'}</div><div class="lbl">You bid ${picks[p]} · Rival bid ${picks[1 - p]}<br>Lots ${won[p]} – ${won[1 - p]}</div>`),
+						);
+						cs[0].after(1600, () => {
+							if (++lot <= 5) return bid();
+							cs.forEach((c) =>
+								c.done(
+									won[c.p],
+									won[c.p] + ' lots · ' + coins[c.p] + ' coins left',
+								),
+							);
+						});
+					},
+					lot > 1,
+				);
+			}
+			bid();
+		},
+	});
+
+	registerGame({
+		id: 'territory',
+		name: 'Territory',
+		icon: '🏁',
+		group: 'reflex',
+		duel: true,
+		splitOnly: true,
+		lowerIsBetter: false,
+		blurb: 'Race to claim the same 16 squares. First to nine wins.',
+		config: () => ({}),
+		intro: () =>
+			'Tap empty squares after GO.<br><small>Each numbered square belongs to the first player to tap it. Most squares after 12 seconds wins.</small>',
+		play(...cs) {
+			const cells = Array(16).fill(null),
+				scores = [0, 0];
+			let open = false;
+			const end = () => {
+				open = false;
+				cs.forEach((c) => c.done(scores[c.p], scores[c.p] + ' squares'));
+			};
+			function draw() {
+				drawBoth(
+					cs,
+					(p) =>
+						`<div class="dhead">${open ? 'GO' : 'Ready…'} · You ${scores[p]} – ${scores[1 - p]}</div><div class="claim-grid">${cells.map((v, i) => `<button type="button" data-i="${i}" ${v === null ? '' : 'disabled'} style="background:${v === null ? '#ffffff23' : 'var(--p' + v + ')'}">${v === null ? i + 1 : v === p ? '✓' : '×'}</button>`).join('')}</div>`,
+					(p, i) => {
+						if (!open || cells[i] !== null) return;
+						cells[i] = p;
+						scores[p]++;
+						sfx.key();
+						if (scores[p] === 9 || !cells.includes(null)) return end();
+						draw();
+					},
+				);
+			}
+			draw();
+			cs[0].after(1200, () => {
+				open = true;
+				sfx.go();
+				draw();
+			});
+			cs[0].after(13200, end);
+		},
+	});
+
+	registerGame({
+		id: 'fakeout',
+		name: 'Fake Out',
+		icon: '🎭',
+		group: 'reflex',
+		duel: true,
+		splitOnly: true,
+		rounds: 4,
+		lowerIsBetter: false,
+		blurb: 'Send decoys to bait a false start. Swap roles each round.',
+		config: (i) => ({ caller: i % 2 }),
+		intro: ({ caller }) =>
+			esc(nameOf(caller)) +
+			' calls the signal.<br><small>Caller gets two decoys before automatic GO at 6s. Rival taps only on GO, within 900 ms.</small>',
+		play(...cs) {
+			const caller = cs[0].cfg.caller,
+				other = 1 - caller;
+			let left = 2,
+				go = false,
+				locked = false;
+			const signal = (text) =>
+				($('.gname', cs[other].stage).textContent = text);
+			const end = (hit) =>
+				finish(cs, hit ? other : caller, () =>
+					hit ? 'On time' : go ? 'Too slow' : 'False start',
+				);
+			cs[caller].stage.innerHTML =
+				'<div class="lbl">Trick your rival</div><div class="btns"><button class="btn ghost">Decoy ×2</button><button class="btn">Send GO</button></div>';
+			cs[other].stage.innerHTML =
+				'<div class="gname">Wait…</div><button class="btn">React</button>';
+			const [fake, real] = $$('button', cs[caller].stage);
+			function send() {
+				if (go) return;
+				go = true;
+				fake.disabled = real.disabled = true;
+				signal('GO!');
+				sfx.tick();
+				cs[0].after(900, () => end(false));
+			}
+			fake.onclick = () => {
+				if (!left || go || locked) return;
+				locked = true;
+				fake.disabled = real.disabled = true;
+				fake.textContent = 'Decoy ×' + --left;
+				signal(left ? 'NO!' : 'G0?');
+				sfx.tick();
+				cs[0].after(450, () => {
+					if (go) return;
+					signal('Wait…');
+					locked = false;
+					fake.disabled = !left;
+					real.disabled = false;
+				});
+			};
+			real.onclick = () => {
+				if (!locked) send();
+			};
+			$('button', cs[other].stage).onclick = () => end(go);
+			cs[0].after(6000, send);
+		},
+	});
 })();
