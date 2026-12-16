@@ -58,3 +58,11 @@ npx prettier@latest --check "**/*.{html,css,js}" --use-tabs
 ## Deploy
 
 GitHub Pages publishes from `main`. The custom domain is `preetamhegde.in`, configured in [CNAME](CNAME). Once Pages finishes deploying, hard-refresh the [modern portfolio](https://preetamhegde.in/) and [classic portfolio](https://preetamhegde.in/index-classic.html), then open the changed app or asset from the live site.
+
+## App and website releases
+
+[Release history](apps/releases.html) reads [apps/releases.json](apps/releases.json). Add a new entry at the top when preparing a release. Use a unique `YYYY.MM.DD.N` ID and record the changes visitors can see. Put website changes in `site` and app changes in `apps`, keyed by the folder slug. Each app takes a `notes` array and can include its own `version` label. Record only affected apps. An app without recorded changes still opens normally.
+
+The Apps directory uses the most recent release that mentions an app as the version query on its entry URL. The release page revalidates the shared JSON with the server. GitHub Pages publishes these files with the rest of the site. External apps are deployed independently.
+
+The entry URL version refreshes the app document. If an app keeps long-lived asset URLs or uses an offline service worker, bump its affected asset versions using that app's existing scheme. For Faceoff, keep the manifest's `FACEOFF_VERSION` and the version queries in `index.html`, `styles.css` and `sw.js` in sync. The tracker records that version without taking over its offline cache.

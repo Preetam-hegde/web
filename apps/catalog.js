@@ -58,10 +58,26 @@ function createCard(project) {
 
 	// Name the link by its title; otherwise the whole card is read out as the name.
 	const slug = project.link.split("/")[1];
+	const releaseLabel = document.createElement("span");
+	releaseLabel.className = "card-release";
+	releaseLabel.hidden = true;
+	body.append(releaseLabel);
+	releaseTracker
+		.updateLink(card, slug)
+		.then((release) => {
+			if (!release) return;
+			const { version } = release.apps[slug];
+			releaseLabel.textContent = version
+				? `${version} · Updated ${release.date}`
+				: `Updated ${release.date}`;
+			releaseLabel.hidden = false;
+		})
+		.catch(() => {});
 	title.id = `title-${slug}`;
 	description.id = `description-${slug}`;
 	card.setAttribute("aria-labelledby", title.id);
-	card.setAttribute("aria-describedby", description.id);
+	releaseLabel.id = `release-${slug}`;
+	card.setAttribute("aria-describedby", `${description.id} ${releaseLabel.id}`);
 	card.append(visual, body);
 	item.append(card);
 	return item;
@@ -208,3 +224,11 @@ if (options.some(([key]) => key === initial.get("category")))
 	activeCategory = initial.get("category");
 document.getElementById("controls").hidden = false;
 render();
+
+releaseTracker
+	.load()
+	.then(({ releases }) => {
+		const link = document.querySelector(".release-link");
+		if (releases[0]) link.textContent = `Release history · ${releases[0].id}`;
+	})
+	.catch(() => {});

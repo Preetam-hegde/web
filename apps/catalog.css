@@ -457,3 +457,44 @@ footer a {
 		translate: none;
 	}
 }
+
+.release-link {
+	color: var(--lime);
+}
+.card-release,
+.release-meta {
+	color: var(--soft);
+	font-size: 0.85rem;
+}
+.release-page select {
+	display: block;
+	width: min(100%, 23rem);
+	min-height: 44px;
+	margin-block: 0.45rem 1.4rem;
+	padding-inline: 0.6rem;
+	font: inherit;
+	color: var(--cream);
+	background: var(--pine);
+	border: 1px solid var(--line);
+	border-radius: 0.4rem;
+}
+.release-history {
+	max-width: 50rem;
+	padding-bottom: 2rem;
+}
+.release-history article {
+	padding-block: 1rem 1.4rem;
+	border-block-start: 1px solid var(--line);
+}
+.release-history h3 {
+	margin-top: 0.8rem;
+}
+.release-history ul {
+	padding-inline-start: 1.25rem;
+	list-style: disc;
+}
+.release-history a {
+	color: var(--lime);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}

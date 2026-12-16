@@ -352,7 +352,7 @@ function setupInteractiveShell() {
     switch (command) {
     case 'help':
       printLine('Available commands:');
-      printLine('help, ls, pwd, cd <dir>, cat <file>, projects, games, open <name|index>, openall <window|tabs>, openmodern, resume, music <cmd>, lsapps, openapp <app>, ps, kill <pid>, systemctl <status|start|stop> <service>, services, history [-c], which <cmd>, man <cmd>, uptime, theme <name>, goto <section>, neofetch, sudo <cmd>, whoami, uname, date, echo <msg>, clear', 'shell-line-muted');
+      printLine('help, ls, pwd, cd <dir>, cat <file>, projects, games, releases, open <name|index>, openall <window|tabs>, openmodern, resume, music <cmd>, lsapps, openapp <app>, ps, kill <pid>, systemctl <status|start|stop> <service>, services, history [-c], which <cmd>, man <cmd>, uptime, theme <name>, goto <section>, neofetch, sudo <cmd>, whoami, uname, date, echo <msg>, clear', 'shell-line-muted');
       break;
     case 'ls': {
       const entries = PATH_ENTRIES[state.cwd] || [];
@@ -396,6 +396,9 @@ function setupInteractiveShell() {
       content.split('\\n').forEach(line => printLine(line, 'shell-line-muted'));
       break;
     }
+    case 'releases':
+      window.open('apps/releases.html', '_blank', 'noopener,noreferrer');
+      break;
     case 'projects':
       sharedProjects.forEach((project, index) => {
         printLine(`${index + 1}. ${project.name} (${project.category})`, 'shell-line-muted');

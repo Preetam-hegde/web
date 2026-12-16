@@ -177,6 +177,9 @@ function createProjectCard(project, spotlight) {
 	const card = document.createElement('a');
 	card.className = spotlight ? 'loom-card is-spotlight' : 'loom-card';
 	card.href = project.link;
+	if (project.link.startsWith('apps/')) {
+		releaseTracker.updateLink(card, project.link.split('/')[1]).catch(() => {});
+	}
 	card.dataset.category = project.category;
 	if (external) { card.target = '_blank'; card.rel = 'noopener noreferrer'; }
 	const visual = document.createElement('div');
