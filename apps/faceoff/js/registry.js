@@ -5,6 +5,12 @@ const gameCatalog = {
 	party: [],
 	categories: [
 		{
+			id: 'chaos',
+			name: 'Chaos',
+			icon: 'mayhem',
+			blurb: 'Loud, silly and over in seconds.',
+		},
+		{
 			id: 'reflex',
 			name: 'Reflex',
 			icon: 'frenzy',

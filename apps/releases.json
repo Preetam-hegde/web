@@ -1,6 +1,21 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.23.0",
+			"date": "2026-12-23",
+			"title": "Faceoff · Chaos shelf",
+			"apps": {
+				"faceoff": {
+					"version": "v3 · Turbo Pickle",
+					"notes": [
+						"Added a Chaos category with five quick, silly games.",
+						"Sumo Smash, Hot Potato and Monster Snap are two-player face-offs.",
+						"Cliff Chicken and Micro Mayhem also work solo and in rooms."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.16.3",
 			"date": "2026-12-16",
 			"title": "Faceoff · Disco Dumpling",

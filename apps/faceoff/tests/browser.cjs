@@ -352,6 +352,17 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 			} else if (id === 'size') {
 				await advance(2000);
 				await page.locator(`${st} button`).click();
+			} else if (id === 'chicken') {
+				await advance(1500);
+				await page.locator(`${st} .chaos-btn`).dispatchEvent('pointerdown');
+				for (let k = 0; k < 40; k++) await page.clock.runFor(100);
+				await advance(2000);
+			} else if (id === 'mayhem') {
+				await advance(600);
+				for (let n = 0; n < 8; n++) {
+					await advance(3300);
+					await advance(700);
+				}
 			} else if (id === 'sumdash' || id === 'reverse') {
 				for (let i = 0; i < 10; i++)
 					await page
@@ -476,6 +487,50 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 						});
 						await advance(300);
 					}
+				} else if (game.id === 'sumo') {
+					// Freeze the needle in the gold, then land enough spaced shoves to clear the ring.
+					for (let k = 0; k < 6 && !(await state()).final; k++) {
+						await page.evaluate(() => {
+							const now = performance.now();
+							m.cfg.phase = 325;
+							const e = new PointerEvent('pointerdown');
+							Object.defineProperty(e, 'timeStamp', { value: now });
+							$('.chaos-btn', stageOf(0)).dispatchEvent(e);
+						});
+						await advance(400);
+					}
+					await advance(25000);
+					await advance(1500);
+				} else if (game.id === 'potato') {
+					await page.evaluate(() => {
+						const bomb = $('.bomb', stageOf(m.cfg.first));
+						for (let k = 0; k < 3; k++)
+							bomb.dispatchEvent(new PointerEvent('pointerdown'));
+					});
+					assert(
+						await page.evaluate(
+							() => !$('.bomb', stageOf(1 - m.cfg.first)).hidden,
+						),
+						'three smacks pass the bomb',
+					);
+					await advance(15000);
+					await advance(1500);
+					assert.equal(await page.evaluate(() => m.res[m.cfg.first].score), 1);
+				} else if (game.id === 'snap') {
+					await page.evaluate(() => {
+						m.cfg.cards.fill(2);
+					});
+					await advance(800);
+					for (let k = 0; k < 4; k++) {
+						await advance(1100);
+						await page.evaluate(() =>
+							$('.card', stageOf(0)).dispatchEvent(
+								new PointerEvent('pointerdown'),
+							),
+						);
+					}
+					await advance(1500);
+					assert.equal(await page.evaluate(() => m.res[0].score), 1);
 				} else if (game.id === 'tug') {
 					await advance(1600);
 					await page.evaluate(() => {

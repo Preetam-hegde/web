@@ -42,6 +42,7 @@
 		<script src="js/games/after-dark.js"></script>
 		<script src="js/games/tabletop.js"></script>
 		<script src="js/games/arcade.js"></script>
+		<script src="js/games/chaos.js"></script>
 		<script>
 			'use strict';
 			(async () => {
@@ -252,7 +253,7 @@
 				const rather = deck('rather', 'q', 30),
 					quiz = deck('know', 'q', 40),
 					flags = deck('flags', 's', 32);
-				eq('all 63 games registered', GAMES.length, 63);
+				eq('all 68 games registered', GAMES.length, 68);
 				eq(
 					'game IDs are unique',
 					new Set(GAMES.map((g) => g.id)).size,

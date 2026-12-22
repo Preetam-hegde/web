@@ -102,3 +102,9 @@ The first public name is v1 · Wobbly Waffle. The cache keeps its own increasing
 
 - Replaced local photo upload controls with four face styles and four expressions. Choices save per player and show in the editor, lobby, and same-device match headers.
 - Verified independent editing, reload persistence, match display, reduced motion, and the 320px profile layout in Chrome. The app shell uses cache v43.
+
+## 2026-12-22 · Chaos shelf
+
+- Added Sumo Smash, Hot Potato, Monster Snap (split screen or two phones), Cliff Chicken and Micro Mayhem (also solo, pass and rooms) in `js/games/chaos.js` and `css/chaos.css`. New `chaos` category, listed first. 68 games.
+- DOM and CSS only, tap input. Motion is off under reduced motion.
+- Passed 43 unit tests, 290 Chrome checks and the format check; screenshots at 390×844 and 320×568. Physical touch, two-phone play of these five and game balance are unverified.

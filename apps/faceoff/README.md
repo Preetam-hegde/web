@@ -1,6 +1,6 @@
 # Faceoff
 
-63 solo/duel games (eleven of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
+68 solo/duel games (eleven of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
 
 ## Run and check
 

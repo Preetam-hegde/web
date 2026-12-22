@@ -1,0 +1,449 @@
+/* Chaos shelf: comic-book arenas. Thick ink outlines, sunbursts, squash and stretch. All motion is opt-in. */
+.stage.chaos-stage {
+	display: grid;
+	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	place-content: stretch;
+	place-items: stretch;
+	padding: 6px;
+	gap: 0;
+}
+.chaos {
+	--ink-line: #14104a;
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	min-height: 0;
+	padding: 8px;
+	overflow: hidden;
+	isolation: isolate;
+	border: 3px solid var(--ink-line);
+	border-radius: 20px;
+	color: #fff;
+	container-type: size;
+	touch-action: none;
+	user-select: none;
+}
+/* The sunburst sits behind everything and only turns when motion is welcome. */
+.chaos::before {
+	content: '';
+	position: absolute;
+	inset: -60%;
+	z-index: -1;
+	background: repeating-conic-gradient(
+		var(--ray, #ffffff17) 0 10deg,
+		transparent 10deg 22deg
+	);
+}
+.chaos-call {
+	font-weight: 800;
+	font-size: clamp(15px, 8cqmin, 30px);
+	line-height: 1.1;
+	text-shadow:
+		2px 2px 0 var(--ink-line),
+		-1px -1px 0 var(--ink-line);
+	rotate: -2deg;
+}
+.chaos-btn {
+	flex: none;
+	width: min(100%, 340px);
+	min-height: 44px;
+	padding: 6px 16px;
+	border: 3px solid var(--ink-line);
+	border-radius: 99px;
+	background: #ffd22e;
+	color: #14104a;
+	font: 800 clamp(18px, 8cqmin, 28px) var(--sans);
+	box-shadow: 0 5px 0 var(--ink-line);
+	touch-action: none;
+}
+.chaos-btn:active {
+	translate: 0 4px;
+	box-shadow: 0 1px 0 var(--ink-line);
+}
+.chaos-stamp {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	display: grid;
+	place-content: center;
+	background: #14104ab8;
+	text-align: center;
+}
+.chaos-stamp b {
+	font-size: clamp(38px, 22cqmin, 96px);
+	color: #ffd22e;
+	text-shadow:
+		4px 4px 0 #ff3d81,
+		8px 8px 0 var(--ink-line);
+	rotate: -8deg;
+}
+.chaos-stamp small {
+	margin-top: 10px;
+	font-weight: 800;
+}
+
+/* Sumo */
+.chaos.sumo {
+	background: #d6336c;
+}
+.sumo-ring {
+	--push: 0;
+	position: relative;
+	flex: 1;
+	aspect-ratio: 1;
+	max-width: 100%;
+	min-height: 0;
+	border: 6px solid #fff1c4;
+	border-radius: 50%;
+	background: radial-gradient(#e8a75d 55%, #c9813c);
+	box-shadow: 0 0 0 4px var(--ink-line);
+	container-type: size;
+}
+.wrestler {
+	position: absolute;
+	left: 50%;
+	display: grid;
+	place-items: center;
+	width: 27cqmin;
+	height: 27cqmin;
+	translate: -50% -50%;
+	border: 3px solid var(--ink-line);
+	border-radius: 46%;
+	font-style: normal;
+	font-size: 20cqmin;
+	/* Push +1 carries the pair to the rival's edge (top), -1 to your own. */
+	top: calc(50% - var(--push) * 38%);
+	transition: top 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.wrestler.me {
+	background: var(--c);
+	margin-top: 14cqmin;
+}
+.wrestler.foe {
+	background: #fff;
+	margin-top: -14cqmin;
+}
+.sumo[data-hit='mega'] .wrestler.me {
+	scale: 1.35 0.8;
+}
+.sumo[data-hit='slip'] .wrestler.me {
+	rotate: -35deg;
+}
+.meter {
+	position: relative;
+	flex: none;
+	width: min(100%, 340px);
+	height: 16px;
+	border: 3px solid var(--ink-line);
+	border-radius: 9px;
+	background: linear-gradient(
+		90deg,
+		#ff4d4d 20%,
+		#fff 20% 39%,
+		#ffd22e 39% 61%,
+		#fff 61% 80%,
+		#ff4d4d 80%
+	);
+}
+.meter i {
+	position: absolute;
+	top: -5px;
+	bottom: -5px;
+	left: 50%;
+	width: 7px;
+	translate: -50%;
+	border-radius: 4px;
+	background: var(--ink-line);
+	outline: 2px solid #fff;
+}
+
+/* Hot potato */
+.chaos.potato {
+	background: #126b5c;
+}
+.chaos.potato[data-holding='true'] {
+	background: #e8590c;
+}
+.chaos.potato[data-panic='true'] {
+	--ray: #ff1f1f66;
+}
+.yard {
+	position: relative;
+	flex: 1;
+	align-self: stretch;
+	min-height: 0;
+	container-type: size;
+}
+.bomb {
+	--x: 0.5;
+	--y: 0.5;
+	--size: clamp(64px, 42cqmin, 130px);
+	position: absolute;
+	left: calc(var(--x) * (100% - var(--size)));
+	top: calc(var(--y) * (100% - var(--size)));
+	width: var(--size);
+	height: var(--size);
+	border: 0;
+	background: none;
+	font-size: calc(var(--size) * 0.75);
+	line-height: 1;
+	touch-action: none;
+}
+.bomb[hidden],
+.incoming[hidden] {
+	display: none;
+}
+.bomb span {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 34px;
+	height: 34px;
+	border: 3px solid var(--ink-line);
+	border-radius: 50%;
+	background: #fff;
+	color: #14104a;
+	font: 800 18px/28px var(--sans);
+}
+.incoming {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	font-size: 34cqmin;
+	opacity: 0.85;
+}
+
+/* Monster snap */
+.chaos.snap {
+	background: #5f3dc4;
+}
+.card {
+	flex: 1;
+	min-height: 0;
+	aspect-ratio: 3/4;
+	max-width: 100%;
+	display: grid;
+	place-items: center;
+	border: 5px solid var(--ink-line);
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: 6px 7px 0 var(--ink-line);
+	font-size: 26cqmin;
+	line-height: 1;
+	touch-action: none;
+	rotate: -4deg;
+}
+.card[data-flip='1'] {
+	rotate: 4deg;
+}
+.card[data-tone='0'] {
+	background: #c5f6fa;
+}
+.card[data-tone='1'] {
+	background: #ffc9de;
+}
+.card[data-tone='2'] {
+	background: #d8f5a2;
+}
+.card[data-tone='3'] {
+	background: #e5dbff;
+}
+.card[data-tone='4'] {
+	background: #fff3bf;
+}
+.card[data-tone='5'] {
+	background: #ffd8a8;
+}
+.chaos-score {
+	font-weight: 800;
+	font-size: 14px;
+}
+
+/* Cliff chicken */
+.chaos.chicken {
+	background: linear-gradient(#4dabf7 55%, #a5d8ff);
+}
+.runway {
+	position: relative;
+	flex: 1;
+	align-self: stretch;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 16%;
+	align-items: end;
+	container-type: size;
+}
+.road {
+	position: relative;
+	margin-left: 56px;
+	height: 45%;
+	border-block: 4px solid var(--ink-line);
+	border-right: 6px solid #ff3d81;
+	background:
+		repeating-linear-gradient(90deg, #ffffff55 0 18px, transparent 18px 42px) 0
+			30% / 100% 6px no-repeat,
+		#8d5524;
+}
+.bird {
+	--x: 0;
+	position: absolute;
+	bottom: 100%;
+	/* The beak, at the sprite's left edge, is the measured point. */
+	left: calc(var(--x) * 100% - 1em);
+	font-size: clamp(30px, 34cqh, 52px);
+	font-style: normal;
+	line-height: 1;
+	scale: -1 1;
+}
+.chicken[data-braking='true'] .bird {
+	rotate: -20deg;
+}
+.chicken[data-fell='true'] .bird {
+	bottom: 0;
+	left: 100%;
+	rotate: 130deg;
+}
+.edge {
+	height: 45%;
+	background: repeating-linear-gradient(
+		160deg,
+		#1864ab 0 8px,
+		#1c7ed6 8px 16px
+	);
+}
+
+/* Micro mayhem */
+.chaos.mayhem {
+	background: #c2255c;
+}
+.mayhem[data-task='odd'] {
+	background: #1971c2;
+}
+.mayhem[data-task='freeze'] {
+	background: #343a40;
+}
+.mayhem[data-task='pop'] {
+	background: #2b8a3e;
+}
+.mayhem[data-task='biggest'] {
+	background: #7048e8;
+}
+.mayhem[data-verdict='ok'] {
+	background: #099268;
+}
+.mayhem[data-verdict='no'] {
+	background: #c92a2a;
+}
+.micro-dots {
+	display: flex;
+	gap: 5px;
+}
+.micro-dots i {
+	width: 11px;
+	height: 11px;
+	border: 2px solid var(--ink-line);
+	border-radius: 50%;
+	background: #fff;
+}
+.micro-dots i.ok {
+	background: #8df2a0;
+}
+.micro-dots i.no {
+	background: var(--ink-line);
+}
+.micro-play {
+	flex: 1;
+	align-self: stretch;
+	min-height: 0;
+	display: grid;
+	place-items: center;
+	container-type: size;
+}
+.micro-grid {
+	display: grid;
+	grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr));
+	gap: 6px;
+	width: min(100cqw, 340px);
+	height: min(100cqh, 320px);
+}
+.micro-grid.two {
+	grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+}
+.micro-grid button {
+	min-height: 0;
+	border: 3px solid var(--ink-line);
+	border-radius: 14px;
+	background: #fff;
+	color: #14104a;
+	font: 800 clamp(28px, 16cqmin, 52px) / 1 var(--sans);
+	touch-action: none;
+}
+.micro-face {
+	font-size: 34cqmin;
+}
+.micro-fuse {
+	flex: none;
+	align-self: stretch;
+	height: 10px;
+	border: 2px solid var(--ink-line);
+	border-radius: 6px;
+	overflow: hidden;
+}
+.micro-fuse i {
+	display: block;
+	width: 0;
+	height: 100%;
+	background: #ffd22e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.chaos::before {
+		animation: chaos-spin 18s linear infinite;
+	}
+	.chaos[data-panic='true']::before {
+		animation-duration: 3s;
+	}
+	.chaos-stamp b {
+		animation: chaos-slam 0.35s cubic-bezier(0.2, 2, 0.4, 1);
+	}
+	.chaos-call {
+		animation: chaos-wobble 0.9s ease-in-out infinite alternate;
+	}
+	.bomb:not([hidden]),
+	.incoming {
+		animation: chaos-wobble 0.35s ease-in-out infinite alternate;
+	}
+	.tempt {
+		animation: chaos-pulse 0.5s ease-in-out infinite alternate;
+	}
+	.chicken:not([data-braking]) .bird {
+		animation: chaos-wobble 0.12s linear infinite alternate;
+	}
+	@keyframes chaos-spin {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+	@keyframes chaos-slam {
+		from {
+			scale: 3;
+			opacity: 0;
+		}
+	}
+	@keyframes chaos-wobble {
+		from {
+			transform: rotate(-4deg);
+		}
+		to {
+			transform: rotate(4deg);
+		}
+	}
+	@keyframes chaos-pulse {
+		to {
+			scale: 1.08;
+		}
+	}
+}

@@ -109,6 +109,7 @@ test('the shared manifest preserves dependency order and lists every local shell
 		'css/match.css',
 		'css/arcade.css',
 		'css/cup.css',
+		'css/chaos.css',
 		'css/lobby.css',
 		'css/responsive.css',
 		'css/skin.css',
