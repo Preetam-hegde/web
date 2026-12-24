@@ -131,6 +131,8 @@ const pane = (p) => $(`#pane${p}`);
 const stageOf = (p) => $('.stage', pane(p));
 const both = (fn) => [0, 1].forEach(fn);
 
+let paints = 0; // numbers every screen, so a tap made on an old one can be told apart (net.js, replay)
+
 function paint(p, html, cls = '', phase = 'playing') {
 	const s = stageOf(p);
 	s.onpointerdown =
@@ -143,6 +145,7 @@ function paint(p, html, cls = '', phase = 'playing') {
 			null;
 	s.className = `stage ${cls}`.trim();
 	s.dataset.phase = phase;
+	s.dataset.paint = ++paints;
 	if (phase !== 'playing') delete pane(p).dataset.turn;
 	s.innerHTML = html;
 	return s;

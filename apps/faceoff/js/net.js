@@ -660,6 +660,9 @@ function netPlay() {
 
 /* Play a tap, key or typed value from the guest on the hidden copy as if it happened there. */
 function replay(msg, root = seat1()) {
+	// a tap made on a screen that has since been repainted must not land on this one: it could hit Hub or Rematch
+	if (msg.paint != null && msg.paint !== $('.stage', root).dataset.paint)
+		return;
 	let el = root;
 	for (const i of msg.path) el = el?.children[i];
 	if (!el) return; // the half changed since that tap was made
@@ -865,6 +868,7 @@ const pathOf = (el, root = seat1()) => {
 				t: 'ev',
 				type,
 				path,
+				paint: $('.stage', seat1()).dataset.paint,
 				value: e.target.value,
 				key: e.key,
 				x: r.width ? (e.clientX - r.left) / r.width : 0,

@@ -437,6 +437,7 @@ PAIR_EVENTS.forEach((type) =>
 					t: 'p-ev',
 					type,
 					path,
+					paint: $('.stage', pane(p)).dataset.paint,
 					value: e.target.value,
 					key: e.key,
 					// the host's clock, minus the delay the beat took to get here

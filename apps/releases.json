@@ -1,6 +1,20 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.25.1",
+			"date": "2026-12-25",
+			"title": "Faceoff · Team play fixes",
+			"apps": {
+				"faceoff": {
+					"version": "v8 · Kung Fu Kiwi",
+					"notes": [
+						"A late tap from another phone can no longer press a button on the next screen.",
+						"Inside a 3+ room the player tabs now show 3 or more, own phones."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.25.0",
 			"date": "2026-12-25",
 			"title": "Faceoff · Two teams",

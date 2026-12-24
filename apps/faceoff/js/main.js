@@ -96,14 +96,20 @@ function renderHub() {
 
 /* Who is playing, then on how many phones. Both switch in place, above the catalogue. */
 function renderModes() {
-	const who = step === 'party' ? 'three' : solo() ? 'solo' : 'two';
+	// someone in a 3+ room is on the hub too, and must not be told it is a 2-player one
+	const who =
+		step === 'party' || mode === 'group' ? 'three' : solo() ? 'solo' : 'two';
 	const choose = (id, label, on) =>
 		`<button type="button" data-mode="${id}" aria-pressed="${on}">${gameIcon(id)}<span>${label}</span></button>`;
+	const phones = (attr, id, label, on) =>
+		`<button type="button" data-${attr}="${id}" aria-pressed="${on}">${label}</button>`;
 	const device =
 		who === 'two'
-			? `<button type="button" data-mode="phone" aria-pressed="true">One phone</button><button type="button" data-room-setup="online" aria-pressed="false">Two phones</button>`
+			? phones('mode', 'phone', 'One phone', mode !== 'online') +
+				phones('room-setup', 'online', 'Two phones', mode === 'online')
 			: who === 'three'
-				? `<button type="button" data-mode="party" aria-pressed="true">One phone</button><button type="button" data-mode="group" aria-pressed="false">Own phones</button>`
+				? phones('mode', 'party', 'One phone', mode !== 'group') +
+					phones('mode', 'group', 'Own phones', mode === 'group')
 				: '';
 	$('#modes').innerHTML =
 		(lobby.note ? `<p class="oops">${esc(lobby.note)}</p>` : '') +

@@ -129,22 +129,21 @@ const act = (seat) => {
 				await host.waitForTimeout(130);
 			}
 		};
-		/* Every phone shows the finished match: players their result, anyone sitting out the winner. */
+		/* Every phone shows the finished match: players their result, anyone sitting out the same line as the host. */
 		const results = async (sides) => {
+			const line = await host.evaluate(() => pairView().line);
 			for (const [i, page] of all.entries())
 				await until(
 					page,
-					(sitting) =>
+					({ sitting, line }) =>
 						sitting
-							? /wins the match|drawn|sync|%|matched|played|together/i.test(
-									document.querySelector('#watch .stage').textContent,
-								) && !!document.querySelector('#watch .res')
+							? document.querySelector('#watch .res')?.textContent === line
 							: [...document.querySelectorAll('.pane:not(#watch) .stage')].some(
 									(stage) =>
 										stage.offsetParent !== null &&
 										stage.dataset.phase === 'result',
 								),
-					sides[i] < 0,
+					{ sitting: sides[i] < 0, line },
 				);
 		};
 
@@ -264,6 +263,19 @@ const act = (seat) => {
 		for (const page of [ben, cy, dev])
 			await until(page, () => store.history.some((x) => x.g === 'ttt'));
 		step('any teammate can move; both sides get the result and scoreboard');
+
+		// a tap made on the board, arriving after the result replaced it, must not press what is there now
+		const path = await cy.evaluate(() =>
+			pathOf($('#pane0 [data-act="hub"]'), pane(0)),
+		);
+		await cy.evaluate(
+			(path) => grTell({ t: 'p-ev', type: 'click', path, paint: '1' }),
+			path,
+		);
+		await host.waitForTimeout(500);
+		assert.equal(await screenOn(host), 'match');
+		assert.equal(await final(), true);
+		step('a late tap from an old screen is ignored');
 
 		await ben.locator('#pane1 [data-act="again"]').click();
 		for (const page of all)
@@ -430,6 +442,21 @@ const act = (seat) => {
 					`    ${id}: ${sides[0] < 0 ? 'host watching' : '2 v 2'}, ${Math.round((Date.now() - began) / 1000)}s`,
 				);
 			} catch (error) {
+				for (const [i, page] of [host, ben, cy, dev].entries())
+					if (process.env.FACEOFF_DEBUG)
+						console.log(
+							i,
+							await page.evaluate(() =>
+								[
+									document.body.dataset.screen,
+									document.body.dataset.seat,
+									...[0, 1].map(
+										(p) =>
+											`${p}:${$(`#pane${p} .stage`).dataset.phase} ${$(`#pane${p} .stage`).textContent.replace(/\s+/g, ' ').slice(0, 160)}`,
+									),
+								].join(' | '),
+							),
+						);
 				failed.push(`${id}: ${error.message.split('\n')[0]}`);
 				console.log(`    ✗ ${id}: ${error.message.split('\n')[0]}`);
 				errors.length = 0;
