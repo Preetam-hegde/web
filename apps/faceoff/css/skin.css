@@ -209,3 +209,104 @@ body[data-mode='split'] .pane .phead {
 		padding-block: 2px;
 	}
 }
+
+/* The bar that says what the connection is doing (link.js). */
+#linkbar {
+	position: fixed;
+	z-index: 60;
+	top: calc(8px + env(safe-area-inset-top));
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	width: min(440px, calc(100% - 16px));
+	padding: 10px 14px;
+	border-radius: 20px;
+	background: var(--sun);
+	color: var(--on-sun);
+	font: 800 13px/1.35 var(--sans);
+	box-shadow: 0 10px 28px rgb(0 0 0 / 0.3);
+}
+#linkbar span {
+	flex: 1 1 170px;
+}
+#linkbar span:has(~ button ~ button) {
+	flex-basis: 100%;
+}
+#linkbar button {
+	min-height: 36px;
+	padding: 6px 14px;
+	border: 2px solid var(--on-sun);
+	border-radius: 99px;
+	background: none;
+	color: var(--on-sun);
+	font: 800 12px var(--sans);
+}
+
+/* Hidden extras (eggs.js). */
+.egg-toast {
+	position: fixed;
+	z-index: 70;
+	bottom: calc(76px + env(safe-area-inset-bottom));
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: calc(100% - 32px);
+	padding: 10px 18px;
+	border-radius: 99px;
+	background: #fff;
+	color: var(--on-sun);
+	font: 800 14px var(--sans);
+	text-align: center;
+	pointer-events: none;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+	animation: egg-in 0.25s var(--ease-out);
+}
+.egg-bit {
+	position: fixed;
+	z-index: 65;
+	top: 0;
+	font-style: normal;
+	pointer-events: none;
+}
+body.winter #brand::after {
+	content: ' 🎄';
+	font-size: 0.6em;
+}
+body.disco #hub .toon .mascot {
+	animation: egg-dance 0.45s ease-in-out infinite alternate;
+}
+body.disco #hub .toon:nth-child(even) .mascot {
+	animation-delay: -0.45s;
+}
+body.disco #hub .toon-art {
+	animation: egg-hue 1.6s linear infinite;
+}
+@keyframes egg-dance {
+	from {
+		transform: translateY(3px) rotate(-12deg);
+	}
+	to {
+		transform: translateY(-6px) rotate(12deg);
+	}
+}
+@keyframes egg-hue {
+	to {
+		filter: hue-rotate(360deg);
+	}
+}
+@keyframes egg-in {
+	from {
+		opacity: 0;
+		translate: 0 12px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.egg-toast,
+	body.disco #hub .toon .mascot,
+	body.disco #hub .toon-art {
+		animation: none;
+	}
+}

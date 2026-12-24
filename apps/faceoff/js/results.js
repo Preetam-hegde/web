@@ -18,6 +18,7 @@ function reveal() {
 		m.pts[w]++;
 		sfx.win();
 	}
+	if (!m.privateMatch && !m.cfg?.skipped) eggScores(m.res, m.game);
 	(m.rlog ||= []).push({
 		w,
 		l: [m.res[0].label, m.res[1].label],
@@ -111,6 +112,7 @@ function reveal() {
 			? choice(allDares()).replace('{w}', nameOf(champ))
 			: '';
 	m.final = { champ, dare, coop: sum };
+	if (champ >= 0 && !m.privateMatch) eggWinner(nameOf(champ));
 	const insight = coop || m.privateMatch ? '' : insights(champ, h2h);
 	if (!m.privateMatch) m.final.card = renderCard(); // built now so the Share tap can hand it straight to the share sheet
 	$('#share').hidden = !!m.privateMatch;
@@ -178,6 +180,8 @@ function soloReveal() {
 		sfx.win();
 	}
 	m.run.push(r.label);
+	eggScores([r], g);
+	if (beats) eggWinner(nameOf(0));
 	save();
 	both(head);
 	const comparison =

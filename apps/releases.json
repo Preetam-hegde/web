@@ -1,6 +1,21 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.24.0",
+			"date": "2026-12-24",
+			"title": "Faceoff · Rooms that stick",
+			"apps": {
+				"faceoff": {
+					"version": "v4 · Sneaky Samosa",
+					"notes": [
+						"Rooms stay open when a phone locks, you switch apps, lose signal or reload. Everyone reconnects on their own.",
+						"Your room code stays the same, so friends only need to learn it once. The screen stays awake while you’re in a room.",
+						"We hid a few surprises. Poke around."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.23.0",
 			"date": "2026-12-23",
 			"title": "Faceoff · Chaos shelf",

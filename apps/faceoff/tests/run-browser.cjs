@@ -55,6 +55,7 @@ const run = (name, base) =>
 		const base = `http://127.0.0.1:${server.address().port}/apps/faceoff/`;
 		await run('browser.cjs', base);
 		await run('network.cjs', base);
+		await run('rooms.cjs', base);
 		await run('visuals.cjs', base);
 		await run('lobby.cjs', base);
 		await run('arcade.cjs', base);

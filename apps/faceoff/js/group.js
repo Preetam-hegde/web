@@ -3,20 +3,25 @@
 /* 3 to 10 players, each on their own phone, live. The host picks the game; every phone plays it at once on its own clock and
    sends back one score. The host ranks the round, sends the table to everyone and keeps the room scoreboard.
    Same PeerJS trick as net.js (a public broker only introduces the phones), one connection per guest, host in the middle.
+   A seat outlives its connection: a player whose phone locks or switches apps keeps their name and points, and is let back
+   in by the token their phone saved (link.js). Only Leave gives a seat up.
    Only plain games work here (one score each): the games in the 2-player list that have no turns or secrets.
    The player side reuses core.js: a local match object `m` and makeCtx(0), so every game runs exactly as it does on one phone. */
 
 const GR_STRAGGLE_MS = 20000; // with Timing on, this long for the others once the first player has locked in
+const GR_GRACE_MS = 45000; // a round waits this long for a player who has dropped before going on without them
 const grRoomId = (code) => `faceoff-grp-${code}`;
 const gl = {
 	state: 'idle',
 	code: '',
 	msg: '',
 	note: '',
-	peer: null,
 	invite: '',
 }; // what the menu shows while a room is set up
-let grp = null; // the live room: { role, peer, conn, code, me, names, gone, board, r (host: the game in progress), opened }
+let grp = null; // the live room: { role, code, me, names, gone, off, board, opened; host: players, r; guest: conn, peer, down }
+let grHosting = null, // host: { code, token, hold }
+	grSeeking = null, // guest: the dial in progress, or the wait before the next one
+	grBeat = null; // stops the once-a-second check
 const glSet = (state, extra = {}) => {
 	Object.assign(gl, { state, msg: '' }, extra);
 	renderHub();
@@ -24,64 +29,161 @@ const glSet = (state, extra = {}) => {
 const grSecs = GR_STRAGGLE_MS / 1000;
 
 /* ── joining and leaving ─────────────────────────────── */
-function grCancel() {
-	gl.peer?.destroy();
-	Object.assign(gl, { peer: null, code: '' });
+function grStopSeeking() {
+	clearTimeout(grSeeking?.timer);
+	grSeeking?.attempt?.cancel();
+	grSeeking = null;
 }
 
-async function grHost() {
-	grCancel();
-	glSet('starting');
+/* Gives up a room that is still being set up. keep: the saved room stays, because we are about to take it up again. */
+function grCancel(keep = false) {
+	grStopSeeking();
+	grHosting?.hold.release();
+	grHosting = null;
+	gl.code = '';
+	if (keep) return;
+	forgetRoom();
+	linkBar('');
+	keepAwake(false);
+}
+
+const grNewHost = (code, players, extra = {}) => ({
+	role: 'host',
+	code,
+	me: 0,
+	players,
+	names: [],
+	gone: [],
+	off: [],
+	board: { rows: [] },
+	r: null,
+	opened: false,
+	...extra,
+});
+const grNewGuest = (code, token) => ({
+	role: 'guest',
+	code,
+	token,
+	me: -1,
+	names: [],
+	gone: [],
+	off: [],
+	board: { rows: [] },
+	opened: false,
+	conn: null,
+	down: true,
+});
+
+/* Once a second while in a room: who has gone quiet, and a ping so the others can tell the same about this phone. */
+function grStartBeat() {
+	grBeat?.();
+	grBeat = heartbeat((slept, beats) => {
+		if (!grp) return;
+		const now = performance.now();
+		if (grp.role === 'host')
+			grp.players.forEach((p) => {
+				if (slept) p.seen = now - SILENT_MS + WAKE_MS;
+				else if (
+					p.conn &&
+					!p.away &&
+					!document.hidden &&
+					now - p.seen > SILENT_MS
+				)
+					grOff(p.conn);
+			});
+		else if (!grp.down) {
+			if (slept) grp.seen = now - SILENT_MS + WAKE_MS;
+			else if (
+				!document.hidden &&
+				now - grp.seen > (grp.hostAway ? AWAY_MS : SILENT_MS)
+			)
+				grDown();
+			else if (beats % 2 === 0) grTell({ t: 'ping' });
+		}
+		if (beats % 5 === 0) grRemember();
+	});
+}
+
+/* What it takes to get this room back after a reload. */
+function grRemember() {
+	if (grp?.role === 'guest')
+		saveRoom({
+			kind: 'group',
+			role: 'guest',
+			code: grp.code,
+			token: grp.token,
+		});
+	else if (grp && grHosting)
+		saveRoom({
+			kind: 'group',
+			role: 'host',
+			code: grp.code,
+			token: grHosting.token,
+			opened: grp.opened,
+			board: grp.board,
+			players: grp.players.map(({ name, token, gone }) => ({
+				name,
+				token,
+				gone,
+			})),
+		});
+}
+
+/* Opens this phone's room, or takes a saved one back up after a reload. */
+async function grHost(saved) {
+	grCancel(!!saved);
+	const spot = saved || myRoom();
+	const mine = (grHosting = {
+		code: spot.code,
+		token: spot.token,
+		hold: { release() {}, refresh() {} },
+	});
+	if (!saved) glSet('starting');
 	try {
 		await loadPeer();
 	} catch {
-		return glSet('error', {
-			msg: 'Couldn’t reach the connection service. Check your internet and try again.',
-		});
+		if (grHosting !== mine) return;
+		if (saved)
+			return void setTimeout(
+				() => grHosting === mine && grHost(saved),
+				RETRY_MS,
+			);
+		grHosting = null;
+		return glSet('error', { msg: NO_SERVICE });
 	}
+	if (grHosting !== mine) return; // cancelled while loading
 	const open = () => {
-		const code = Array.from({ length: 4 }, () => choice([...ROOM_ALPHA])).join(
-			'',
-		);
-		const peer = new Peer(grRoomId(code));
-		gl.peer = peer;
-		peer.on('open', () => {
-			grp = {
-				role: 'host',
-				peer,
-				code,
-				me: 0,
-				players: [{ name: myName() || 'Host', conn: null, gone: false }],
-				names: [],
-				gone: [],
-				board: { rows: [] },
-				r: null,
-				opened: false,
-			};
-			grRoster();
-			glSet('live', { code });
-		});
-		peer.on('connection', (conn) => {
-			conn.on('data', (msg) => grHostMsg(conn, msg));
-			conn.on('close', () => grGone(conn));
-			conn.on('error', () => grGone(conn));
-		});
-		// The broker link drops when the host switches apps to share the code; without it nobody new can find the room.
-		peer.on('disconnected', () => {
-			if (!peer.destroyed) peer.reconnect();
-		});
-		peer.on('error', (e) => {
-			if (grp) {
-				if (peer.disconnected && !peer.destroyed)
-					setTimeout(() => peer.reconnect(), 2000);
-				return;
-			} // the room carries on peer to peer
-			peer.destroy();
-			if (e.type === 'unavailable-id') open();
-			else
+		mine.hold = holdRoom({
+			id: grRoomId(mine.code),
+			token: mine.token,
+			resume: !!saved,
+			connect: (conn) => {
+				conn.on('data', (msg) => grHostMsg(conn, msg));
+				conn.on('close', () => grOff(conn));
+				conn.on('error', () => grOff(conn));
+			},
+			open: () => {
+				if (!grp) {
+					grp = grNewHost(mine.code, [
+						{ name: myName() || 'Host', conn: null, gone: false },
+					]);
+					grStartBeat();
+					grRoster();
+					glSet('live', { code: mine.code });
+				}
+				keepAwake(true);
+				grRemember();
+			},
+			fail: (type) => {
+				if (type === 'unavailable-id') {
+					Object.assign(mine, newRoomCode()); // that code is taken: roll another
+					return open();
+				}
+				grCancel();
 				glSet('error', {
 					msg: 'Couldn’t open a room. Check your internet and try again.',
 				});
+			},
 		});
 	};
 	open();
@@ -91,102 +193,170 @@ async function grJoin(raw) {
 	const code = String(raw)
 		.toUpperCase()
 		.replace(/[^A-Z0-9]/g, '');
+	const before = loadRoom('sessionStorage') || loadRoom('localStorage');
 	grCancel();
 	if (code.length !== 4)
 		return glSet('error', { msg: 'The room code has 4 letters or digits.' });
 	glSet('joining', { code });
+	// the same phone coming back to the same room keeps its seat
+	const token =
+		before?.kind === 'group' && before.role === 'guest' && before.code === code
+			? before.token
+			: newToken();
+	const mine = (grSeeking = {});
 	try {
 		await loadPeer();
 	} catch {
-		return glSet('error', {
-			msg: 'Couldn’t reach the connection service. Check your internet and try again.',
-		});
+		if (grSeeking !== mine) return;
+		grSeeking = null;
+		return glSet('error', { msg: NO_SERVICE });
 	}
-	const peer = new Peer();
-	gl.peer = peer;
-	let timer = 0;
-	const bail = (msg) => {
-		clearTimeout(timer);
-		peer.destroy();
-		grp = null;
-		glSet('error', { msg });
-	};
-	timer = setTimeout(
-		() => bail('Couldn’t reach that room. Check the code and your connection.'),
-		20000,
-	);
-	let tries = 0,
-		conn = null;
-	const dial = () => {
-		conn = peer.connect(grRoomId(code), {
-			reliable: true,
-			serialization: 'json',
-		});
-		conn.on('open', () => {
-			clearTimeout(timer);
-			grp = {
-				role: 'guest',
-				peer,
-				conn,
-				code,
-				me: -1,
-				names: [],
-				gone: [],
-				board: { rows: [] },
-				opened: false,
-			};
-			conn.send({ t: 'hello', name: myName() });
-		});
-		conn.on('data', (msg) => grGuestMsg(msg, bail));
-		conn.on('close', () =>
-			grp
-				? grDrop('The host left the room.')
-				: bail('Couldn’t connect. Try again.'),
-		);
-		conn.on('error', () =>
-			grp
-				? grDrop('The connection dropped.')
-				: bail('Couldn’t connect. Try again.'),
-		);
-	};
+	if (grSeeking !== mine) return;
+	let tries = 0;
 	// "No such room" can be the host a moment away from reconnecting, so ask a few times before giving up.
-	peer.on('error', (e) => {
-		if (e.type === 'peer-unavailable' && !grp && ++tries < 4)
-			return void setTimeout(dial, 2500);
-		bail(
-			e.type === 'peer-unavailable'
-				? 'No room with that code. Check it, and that the host still has the room screen open.'
-				: `Couldn’t connect (${e.type}). Try again.`,
+	const dial = () => {
+		const attempt = dialRoom(
+			grRoomId(code),
+			(conn) => grGreet(conn, attempt, code, token),
+			(reason) => {
+				if (++tries < 4)
+					return void (grSeeking = { timer: setTimeout(dial, RETRY_MS) });
+				grSeeking = null;
+				glSet('error', {
+					msg:
+						reason === 'peer-unavailable'
+							? 'No room with that code. Check it, and that the host still has Faceoff open.'
+							: 'Couldn’t reach that room. Check the code and your connection.',
+				});
+			},
 		);
-	});
-	peer.on('open', dial);
+		grSeeking = { attempt };
+	};
+	dial();
 }
 
-function grDrop(why) {
-	const was = grp;
+/* Guest: a connection is open. The host's roster makes it the room's connection. */
+function grGreet(conn, attempt, code, token) {
+	conn.on('data', (msg) => {
+		if (grp?.conn === conn) return grReceive(msg);
+		if (msg?.t === 'full') {
+			attempt.cancel();
+			grSeeking = null;
+			const why = 'That room is full or already playing.';
+			return grp ? grEnd(why) : glSet('error', { msg: why });
+		}
+		if (msg?.t !== 'roster' || !attempt.keep()) return;
+		grSeeking = null;
+		if (!grp) {
+			grp = grNewGuest(code, token);
+			grStartBeat();
+		}
+		Object.assign(grp, {
+			conn,
+			peer: attempt.peer,
+			down: false,
+			hostAway: false,
+			seen: performance.now(),
+		});
+		store.lastGroup = code;
+		save();
+		grBar();
+		grReceive(msg);
+		grRemember();
+		keepAwake(true);
+	});
+	conn.on('close', () => grp?.conn === conn && grDown());
+	conn.on('error', () => grp?.conn === conn && grDown());
+	conn.send({ t: 'hello', name: myName(), token });
+}
+
+const grTell = (msg) => grp?.conn?.open && grp.conn.send(msg);
+
+/* Guest: the connection went; the room has not. */
+function grDown() {
+	if (grp?.role !== 'guest' || grp.down) return;
+	const { conn, peer } = grp;
+	Object.assign(grp, { down: true, conn: null, peer: null });
+	conn?.close?.();
+	peer?.destroy();
+	grBar();
+	grSeek();
+}
+
+/* Guest: dial the host until it answers. */
+function grSeek() {
+	if (grSeeking || grp?.role !== 'guest' || !grp.down) return;
+	const room = grp;
+	const attempt = dialRoom(
+		grRoomId(room.code),
+		(conn) => grGreet(conn, attempt, room.code, room.token),
+		() => {
+			grSeeking = {
+				timer: setTimeout(() => {
+					grSeeking = null;
+					grSeek();
+				}, RETRY_MS),
+			};
+		},
+	);
+	grSeeking = { attempt };
+}
+
+/* The page was reloaded, or the app reopened, while a room was up. */
+function grResume(room) {
+	if (room.role === 'guest') {
+		grp = grNewGuest(room.code, room.token);
+		const mine = grp;
+		grStartBeat();
+		go('room', { mode: 'group' });
+		grBar();
+		const reach = () =>
+			grp === mine &&
+			loadPeer().then(grSeek, () => setTimeout(reach, RETRY_MS));
+		return reach();
+	}
+	grp = grNewHost(
+		room.code,
+		room.players.map((p, i) => ({ ...p, conn: null, off: i > 0 && !p.gone })),
+		{ board: room.board, opened: room.opened },
+	);
+	grp.players.forEach((p, i) => p.off && grExpect(i));
+	grStartBeat();
+	grRoster();
+	go(room.opened ? 'session' : 'room', { mode: 'group' });
+	grHost(room);
+}
+
+/* Ends the room for this phone. */
+function grEnd(why, everywhere = true) {
+	const was = grp,
+		hold = grHosting?.hold;
 	grp = null;
-	grCancel();
-	if (was && document.body.dataset.screen === 'match') toHub();
+	grHosting = null;
+	grBeat?.();
+	grBeat = null;
+	grStopSeeking();
+	clearTimeout(was?.strag);
+	was?.players?.forEach((p) => clearTimeout(p.timer));
+	setTimeout(() => {
+		hold?.release();
+		was?.conn?.close?.();
+		was?.peer?.destroy();
+	}, 400); // long enough for a goodbye to get out
+	gl.code = '';
+	forgetRoom(everywhere);
+	linkBar('');
+	keepAwake(false);
+	if (document.body.dataset.screen === 'match') toHub();
+	if (why) lobby.note = why;
 	glSet('idle', { note: why });
 }
 
 function grLeave() {
-	clearTimeout(grp?.strag);
-	if (grp?.role === 'guest') {
-		try {
-			grp.conn.send({ t: 'leave' });
-		} catch {
-			/* already gone */
-		}
-	}
+	if (grp?.role === 'guest') grTell({ t: 'leave' });
 	if (grp?.role === 'host') grSend({ t: 'g-bye' });
-	grp?.peer?.destroy();
-	grp = null;
-	grCancel();
-	if (document.body.dataset.screen === 'match') toHub();
-	glSet('idle', { note: '' });
+	grEnd('');
 }
-addEventListener('pagehide', () => grp && grLeave());
 
 /* Called when the host quits a match from the pill: everyone goes back to the menu. A guest's Quit leaves the room. */
 function grQuit() {
@@ -210,23 +380,43 @@ const grAll = (msg) => {
 
 function grRoster() {
 	const names = grp.players.map((p) => p.name),
-		gone = grp.players.map((p) => p.gone);
+		gone = grp.players.map((p) => p.gone),
+		off = grp.players.map((p) => !p.gone && !!p.off);
 	grp.players.forEach(
 		(p, i) =>
 			p.conn &&
 			!p.gone &&
 			p.conn.open &&
-			p.conn.send({ t: 'roster', names, gone, you: i, opened: grp.opened }),
+			p.conn.send({
+				t: 'roster',
+				names,
+				gone,
+				off,
+				you: i,
+				opened: grp.opened,
+			}),
 	);
-	Object.assign(grp, { names, gone });
+	Object.assign(grp, { names, gone, off });
 	renderHub();
 }
 
 function grHostMsg(conn, msg) {
+	if (grp?.role !== 'host') return;
 	const i = grp.players.findIndex((p) => p.conn === conn);
+	const player = grp.players[i];
+	if (player) {
+		player.seen = performance.now();
+		if (player.away && !['ping', 'away'].includes(msg.t)) {
+			player.away = player.skip = false;
+			grBar();
+		}
+	}
 	switch (msg.t) {
 		case 'hello': {
-			if (i >= 0) break;
+			if (player) break;
+			const token = String(msg.token || '');
+			const seat = token ? grp.players.findIndex((p) => p.token === token) : -1;
+			if (seat > 0) return grReturn(seat, conn);
 			if (grp.r || grActive().length >= MAX_P) {
 				conn.send({ t: 'full' });
 				setTimeout(() => conn.close(), 300);
@@ -237,12 +427,33 @@ function grHostMsg(conn, msg) {
 				`Player ${grp.players.length + 1}`;
 			for (let k = 2; grp.players.some((p) => !p.gone && p.name === name); k++)
 				name = `${String(msg.name || 'Player').slice(0, 11)} ${k}`;
-			grp.players.push({ name, conn, gone: false });
+			grp.players.push({
+				name,
+				token,
+				conn,
+				gone: false,
+				seen: performance.now(),
+			});
 			grRoster();
+			conn.send({ t: 'board', b: grp.board });
+			grRemember();
 			break;
 		}
+		case 'ping':
+			conn.send({ t: 'pong' });
+			break;
+		case 'away':
+			if (player) {
+				player.away = true;
+				grBar();
+			}
+			break;
 		case 'ready':
-			if (i >= 0 && grp.r?.phase === 'ready') {
+			if (
+				i >= 0 &&
+				grp.r?.phase === 'ready' &&
+				(msg.tok ?? grp.r.tok) === grp.r.tok
+			) {
 				grp.r.ready[i] = true;
 				grCheck();
 			}
@@ -265,13 +476,82 @@ function grHostMsg(conn, msg) {
 	}
 }
 
+/* A known token: the same player on a new connection. They get their seat back and whatever the room is doing now. */
+function grReturn(i, conn) {
+	const player = grp.players[i],
+		old = player.conn;
+	clearTimeout(player.timer);
+	Object.assign(player, {
+		conn,
+		gone: false,
+		off: false,
+		away: false,
+		skip: false,
+		seen: performance.now(),
+	});
+	if (old && old !== conn) {
+		if (old.open) old.send({ t: 'replaced' });
+		setTimeout(() => old.close?.(), 500);
+	}
+	grRoster();
+	cupGroupRoster();
+	conn.send({ t: 'board', b: grp.board });
+	const state = cup && JSON.parse(JSON.stringify(cup));
+	if (state) conn.send({ t: 'g-cup', state });
+	const r = grp.r;
+	if (!r) conn.send({ t: 'g-hub' });
+	else {
+		// the round is still open, so a place filled in while they were away is theirs to play after all
+		if (r.phase === 'play' && r.res[i]?.label === 'away') r.res[i] = null;
+		conn.send({ ...r.intro, names: grp.names, pts: r.pts, you: i });
+		if (r.phase === 'play')
+			conn.send({ t: r.res[i] ? 'g-locked' : 'g-count', tok: r.tok });
+		if (r.phase === 'ready' || r.phase === 'play') grLocks();
+		if (r.phase === 'reveal' && r.shown) conn.send(r.shown);
+		if (r.phase === 'cup' && state) conn.send({ t: 'g-cup', state });
+	}
+	grBar();
+	grRemember();
+}
+
+/* Their connection went: a locked phone, another app, a dead spot. The seat stays theirs. */
+function grOff(conn) {
+	const i =
+		grp?.role === 'host' ? grp.players.findIndex((p) => p.conn === conn) : -1;
+	if (i < 1 || grp.players[i].gone) return;
+	Object.assign(grp.players[i], { conn: null, off: true, away: false });
+	conn.close?.();
+	grExpect(i);
+	grRoster();
+	grBar();
+}
+
+function grExpect(i) {
+	const player = grp.players[i];
+	clearTimeout(player.timer);
+	player.timer = setTimeout(grSkip, GR_GRACE_MS, i);
+}
+
+/* Stop waiting for someone who is not there. They keep the seat and play the next round. */
+function grSkip(i) {
+	const player = grp?.players?.[i];
+	if (!player || !(player.off || player.away)) return;
+	player.skip = true;
+	if (grp.r) grCheck();
+	grBar();
+}
+
+/* They left on purpose. */
 function grGone(conn) {
 	const p = grp?.players.find((x) => x.conn === conn);
 	if (!p || p.gone) return;
-	p.gone = true;
+	clearTimeout(p.timer);
+	Object.assign(p, { gone: true, conn: null });
 	grRoster();
 	cupGroupRoster();
 	if (grp.r) grCheck();
+	grBar();
+	grRemember();
 }
 
 function grStart(game, cupId = null) {
@@ -296,10 +576,10 @@ function grNext() {
 	r.cfg = r.game.config(r.round);
 	r.tok = ++epoch;
 	r.phase = 'ready';
-	r.ready = grp.players.map((p) => p.gone);
+	r.ready = grp.players.map(() => false);
 	r.res = grp.players.map(() => null);
-	r.opened = r.ready.map(() => false);
-	grAll({
+	r.shown = null;
+	r.intro = {
 		t: 'g-intro',
 		gid: r.game.id,
 		cupId: r.cupId,
@@ -310,7 +590,8 @@ function grNext() {
 		pts: r.pts,
 		names: grp.names,
 		you: 0,
-	});
+	};
+	grAll(r.intro);
 	grLocks();
 }
 
@@ -319,27 +600,28 @@ function grLocks() {
 	const r = grp.r,
 		flags =
 			r.phase === 'ready'
-				? r.ready
+				? grp.players.map((p, i) => r.ready[i] || p.gone || !!p.skip)
 				: r.res.map((x, i) => !!x || grp.players[i].gone);
 	grAll({ t: 'g-lock', tok: r.tok, flags, kind: r.phase });
+	grBar();
 }
 
 function grCheck() {
 	const r = grp.r;
 	if (!r) return;
+	const out = (p) => p.gone || p.skip;
 	if (r.phase === 'ready') {
-		r.ready = r.ready.map((x, i) => x || grp.players[i].gone);
 		grLocks();
-		if (r.ready.every(Boolean)) {
+		if (grp.players.every((p, i) => r.ready[i] || out(p))) {
 			r.phase = 'play';
 			grAll({ t: 'g-count', tok: r.tok });
 		}
 	} else if (r.phase === 'play') {
 		grp.players.forEach((p, i) => {
-			if (p.gone && !r.res[i])
+			if (out(p) && !r.res[i])
 				r.res[i] = {
 					score: r.game.lowerIsBetter ? Infinity : -Infinity,
-					label: 'left',
+					label: p.gone ? 'left' : 'away',
 				};
 		});
 		grLocks();
@@ -347,15 +629,46 @@ function grCheck() {
 	}
 }
 
+/* Host: says who the round is stuck on, with the way past them. Guest: says what its own connection is doing. */
+function grBar() {
+	if (!grp) return;
+	if (grp.role === 'guest')
+		return linkBar(
+			grp.down
+				? `Reconnecting to room ${grp.code}…`
+				: grp.hostAway
+					? 'The host is in another app. Holding on.'
+					: '',
+			[['Leave room', grLeave]],
+		);
+	const r = grp.r;
+	const waiting = grp.players
+		.map((p, i) => i)
+		.filter((i) => {
+			const p = grp.players[i];
+			if (!r || p.gone || p.skip || !(p.off || p.away)) return false;
+			return r.phase === 'ready'
+				? !r.ready[i]
+				: r.phase === 'play' && !r.res[i];
+		});
+	linkBar(
+		waiting.length
+			? `Waiting for ${waiting.map((i) => grp.players[i].name).join(', ')}. Their seat is saved.`
+			: '',
+		[['Go on without them', () => waiting.forEach(grSkip)]],
+	);
+}
+
 function grResult(i, score, label) {
 	const r = grp.r;
 	if (r.res[i]) return;
 	r.res[i] = { score, label };
 	if (store.timed && !grp.strag)
-		grp.strag = setTimeout(
-			() => grAll({ t: 'g-timeout', tok: r.tok }),
-			GR_STRAGGLE_MS,
-		); // the stragglers' phones fail their own turn
+		grp.strag = setTimeout(() => {
+			grp.players.forEach((p) => p.off && (p.skip = true)); // a phone that is gone cannot time itself out
+			grAll({ t: 'g-timeout', tok: r.tok });
+			grCheck();
+		}, GR_STRAGGLE_MS); // the stragglers' phones fail their own turn
 	grCheck();
 }
 
@@ -402,19 +715,42 @@ function grReveal() {
 		});
 		grp.lastGame = r.game;
 	}
+	r.shown = msg;
 	grAll(msg);
 	if (last) grAll({ t: 'board', b: grp.board });
 }
 
 /* ── guest: messages from the host ───────────────────── */
-function grGuestMsg(msg, bail) {
+function grReceive(msg) {
+	grp.seen = performance.now();
+	if (grp.hostAway && !['pong', 'g-away'].includes(msg.t)) {
+		grp.hostAway = false;
+		grBar();
+	}
 	switch (msg.t) {
-		case 'full':
-			bail('That room is full or already playing.');
-			break;
+		case 'pong':
+		case 'g-back':
+			return;
+		case 'g-away':
+			grp.hostAway = true;
+			return grBar();
+		case 'replaced':
+			return grEnd('This room is now open in another tab.', false);
+		default:
+			grGuestMsg(msg);
+	}
+}
+
+function grGuestMsg(msg) {
+	switch (msg.t) {
 		case 'roster': {
 			const first = grp.me < 0;
-			Object.assign(grp, { me: msg.you, names: msg.names, gone: msg.gone });
+			Object.assign(grp, {
+				me: msg.you,
+				names: msg.names,
+				gone: msg.gone,
+				off: msg.off || [],
+			});
 			if (first) glSet('live', { code: grp.code });
 			if (msg.opened && !grp.opened) {
 				grp.opened = true;
@@ -424,7 +760,7 @@ function grGuestMsg(msg, bail) {
 			break;
 		}
 		case 'g-bye':
-			grDrop('The host closed the room.');
+			grEnd('The host closed the room.');
 			break;
 		default:
 			grPlayer(msg);
@@ -469,6 +805,11 @@ function grPlayer(msg) {
 		case 'g-open':
 			break;
 		case 'g-intro': {
+			// sent again to a phone that dropped and came back: keep its screen, and repeat a Ready that may be lost
+			if (m?.group && m.tok === msg.tok) {
+				if (grp.readied === msg.tok) grTell({ t: 'ready', tok: msg.tok });
+				break;
+			}
 			if (m) bump();
 			if (!msg.cupId) cancelCup();
 			const game = GAMES.find((g) => g.id === msg.gid);
@@ -507,7 +848,10 @@ function grPlayer(msg) {
 				if (grp.role === 'host') {
 					grp.r.ready[0] = true;
 					grCheck();
-				} else grp.conn.send({ t: 'ready' });
+				} else {
+					grp.readied = msg.tok;
+					grTell({ t: 'ready', tok: msg.tok });
+				}
 			};
 			break;
 		}
@@ -519,12 +863,23 @@ function grPlayer(msg) {
 		}
 		case 'g-count': {
 			if (!m?.group || msg.tok !== m.tok) break;
-			countdown(() => {
-				paint(0, '');
-				m.game.play(makeCtx(0));
-			}, [0]);
+			if (grp.sent?.tok === msg.tok)
+				grTell(grp.sent); // finished while cut off
+			else if (!m.counted) {
+				m.counted = true;
+				countdown(() => {
+					paint(0, '');
+					m.game.play(makeCtx(0));
+				}, [0]);
+			}
 			break;
 		}
+		case 'g-locked':
+			if (m?.group && msg.tok === m.tok && !m.res[0]) {
+				m.counted = true;
+				grPaintLocked();
+			}
+			break;
 		case 'g-timeout':
 			if (m?.group && msg.tok === m.tok && !m.res[0])
 				makeCtx(0).fail('Timed out');
@@ -539,31 +894,37 @@ function grPlayer(msg) {
 		case 'g-hub':
 			if (m) bump();
 			m = null;
-			toHub();
+			if (document.body.dataset.screen === 'match') toHub();
+			else renderHub();
 			break;
 	}
 }
 
-/* This player finished their turn: lock it in and tell the host. */
-function grDone(score, label) {
+function grPaintLocked() {
 	paint(
 		0,
 		`<div class="res tie">Locked in ✓</div><div class="hint">${store.timed ? `Others have ${grSecs}s once the first one finishes.` : 'No time limit: waiting for everyone.'}</div><div class="locks" id="locks"></div>`,
 		'scroll',
 		'locked',
 	);
-	if (grp.role === 'host') grResult(0, score, label);
-	else
-		grp.conn.send({
-			t: 'res',
-			tok: m.tok,
-			score: score === Infinity ? 'inf' : score === -Infinity ? '-inf' : score,
-			label,
-		});
+}
+
+/* This player finished their turn: lock it in and tell the host. */
+function grDone(score, label) {
+	grPaintLocked();
+	if (grp.role === 'host') return grResult(0, score, label);
+	grp.sent = {
+		t: 'res',
+		tok: m.tok,
+		score: score === Infinity ? 'inf' : score === -Infinity ? '-inf' : score,
+		label,
+	}; // kept, in case the connection is down as we send it
+	grTell(grp.sent);
 }
 
 function grShow(msg) {
-	if (!m?.group || msg.tok !== m.tok) return;
+	if (!m?.group || msg.tok !== m.tok || grp.shown === msg.tok) return;
+	grp.shown = msg.tok;
 	const me = grMe(),
 		names = msg.names,
 		host = grp.role === 'host';
@@ -615,6 +976,7 @@ function grShow(msg) {
 	if (state === 'win') {
 		sfx.win();
 		confetti(['#35d6c8', '#ffd24d', '#fff']);
+		eggWinner(names[me]);
 	}
 	const standings = [...names.keys()]
 		.sort((a, b) => place[a] - place[b])
@@ -626,15 +988,19 @@ function grShow(msg) {
 		)
 		.join('');
 	const champs = place.map((p, i) => (p === 1 ? names[i] : '')).filter(Boolean);
-	logHistory({
-		g: msg.gid,
-		n: [...names],
-		p: [...msg.pts],
-		c: -4,
-		s: `${champs.join(' & ')} won · ${names.length} phones`,
-	});
-	store.plays[msg.gid] = (store.plays[msg.gid] || 0) + 1;
-	save();
+	const rk = `${grp.code}:${msg.tok}`; // a result shown again after a reload is not recorded again
+	if (!store.history.some((x) => x.rk === rk)) {
+		logHistory({
+			g: msg.gid,
+			n: [...names],
+			p: [...msg.pts],
+			c: -4,
+			s: `${champs.join(' & ')} won · ${names.length} phones`,
+			rk,
+		});
+		store.plays[msg.gid] = (store.plays[msg.gid] || 0) + 1;
+		save();
+	}
 	const btns = host
 		? '<div class="btns"><button class="btn" type="button" data-act="again">Rematch</button><button class="btn ghost" type="button" data-act="hub">Hub</button></div>'
 		: '<div class="hint">Waiting for the host…</div>';
@@ -700,7 +1066,7 @@ function grBoardHtml() {
 function renderGroupRoom() {
 	const room = $('#room'),
 		L = gl;
-	const key = `${L.state}|${L.code}|${L.msg}|${L.invite}|${grp ? grp.names.join(',') + grp.opened : ''}`;
+	const key = `group|${L.state}|${L.code}|${L.msg}|${L.invite}|${grp ? [grp.code, grp.names, grp.opened, grp.off] : ''}`;
 	if (room.dataset.key === key) return;
 	room.dataset.key = key;
 	const name = `<label class="who" style="--c: var(--p0)"><i></i><input id="myName" maxlength="14" placeholder="Your name" autocomplete="off" value="${esc(store.names[0])}" aria-label="Your name"></label>`;
@@ -708,10 +1074,10 @@ function renderGroupRoom() {
 	const wait = (txt) =>
 		`<h2 class="stepttl">${txt}</h2><button class="btn ghost" type="button" data-a="gcancel">Cancel</button>`;
 	const list = () =>
-		`<div class="plist seats">${grp.names.map((n, i) => (grp.gone[i] ? '' : `<span class="gpill${i === grp.me ? ' me' : ''}">${esc(n)}${i === 0 ? ' · host' : ''}</span>`)).join('')}</div>`;
+		`<div class="plist seats">${grp.names.map((n, i) => (grp.gone[i] ? '' : `<span class="gpill${i === grp.me ? ' me' : ''}">${esc(n)}${i === 0 ? ' · host' : grp.off?.[i] ? ' · reconnecting' : ''}</span>`)).join('')}</div>`;
 	if (grp?.role === 'host') {
 		const n = grp.names.filter((_, i) => !grp.gone[i]).length;
-		room.innerHTML = `<h2 class="stepttl">Your room</h2><p class="stepsub">Friends scan this, or open Faceoff, pick <b>3 + players → Own phones</b> and type the code.</p><div class="qr" id="qr"></div><div class="tcode">${grp.code}</div><button class="btn ghost" type="button" data-a="gshare">Share invite link</button><h3 class="stepttl">${n} in the room</h3>${list()}<button class="btn" type="button" data-a="gstart"${n < 3 ? ' disabled' : ''}>${n < 3 ? 'Need 3 or more players' : 'Start'}</button><button class="btn ghost" type="button" data-a="gcancel">Close room</button>`;
+		room.innerHTML = `<h2 class="stepttl">Your room</h2><p class="stepsub">Friends scan this, or open Faceoff, pick <b>3 + players → Own phones</b> and type the code.</p><div class="qr" id="qr"></div><div class="tcode">${grp.code}</div><button class="btn ghost" type="button" data-a="gshare">Share invite link</button><p class="stepsub">Switch apps to send it: the room stays open, and your code is the same next time.</p>${n === 1 ? '<button class="btn ghost" type="button" data-a="gnew">Get a new code</button>' : ''}<h3 class="stepttl">${n} in the room</h3>${list()}<button class="btn" type="button" data-a="gstart"${n < 3 ? ' disabled' : ''}>${n < 3 ? 'Need 3 or more players' : 'Start'}</button><button class="btn ghost" type="button" data-a="gcancel">Close room</button>`;
 		loadQr()
 			.then(() => {
 				if (grp?.role === 'host' && $('#qr'))
@@ -729,10 +1095,10 @@ function renderGroupRoom() {
 	else if (L.invite)
 		room.innerHTML = `<h2 class="stepttl">Join room ${esc(L.invite)}</h2><p class="stepsub">What should everyone call you?</p>${err}${name}<button class="btn" type="button" data-a="gaccept">Join</button><button class="btn ghost" type="button" data-a="gdecline">Not now</button>`;
 	else
-		room.innerHTML = `<h2 class="stepttl">Own phones, 3 +</h2><p class="stepsub">One of you makes a room, the rest join it with the code. Everyone plays on their own phone at the same time.</p>${err}${name}<button class="btn" type="button" data-a="gcreate">Create a room</button><div class="or">or join a friend</div><input class="tinput" id="joinCode" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code"><button class="btn ghost" type="button" data-a="gjoin">Join</button></div>`;
+		room.innerHTML = `<h2 class="stepttl">Own phones, 3 +</h2><p class="stepsub">One of you makes a room, the rest join it with the code. Everyone plays on their own phone at the same time.</p>${err}${name}<button class="btn" type="button" data-a="gcreate">Create a room</button><div class="or">or join a friend</div><input class="tinput" id="joinCode" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" value="${esc(store.lastGroup || '')}"><button class="btn ghost" type="button" data-a="gjoin">Join</button></div>`;
 }
 
-$('#room').addEventListener('click', async (e) => {
+$('#room').addEventListener('click', (e) => {
 	const act = e.target.closest('[data-a]')?.dataset.a;
 	if (!act || act[0] !== 'g') return;
 	const named = () => {
@@ -744,6 +1110,11 @@ $('#room').addEventListener('click', async (e) => {
 		return false;
 	};
 	if (act === 'gcreate' && named()) grHost();
+	if (act === 'gnew') {
+		newRoomCode();
+		grLeave();
+		grHost();
+	}
 	if (act === 'gjoin' && named()) grJoin($('#joinCode').value);
 	if (act === 'gaccept' && named()) {
 		const c = gl.invite;
@@ -762,24 +1133,33 @@ $('#room').addEventListener('click', async (e) => {
 	if (act === 'gstart') {
 		grp.opened = true;
 		grRoster();
+		grRemember();
 		go('session', { mode: 'group' });
 	}
-	if (act === 'gshare') {
-		const url = `${inviteUrl('').replace('?join=', '?room=')}${grp.code}`;
-		try {
-			await navigator.share({
-				title: 'Faceoff',
-				text: `Join my Faceoff room: ${grp.code}`,
-				url,
-			});
-		} catch {
-			navigator.clipboard?.writeText(url);
-			e.target.textContent = 'Link copied ✓';
-		}
-	}
+	if (act === 'gshare')
+		shareInvite(
+			`${inviteUrl('').replace('?join=', '?room=')}${grp.code}`,
+			grp.code,
+			e.target,
+		);
 });
 
-addEventListener('visibilitychange', () => {
-	if (!document.hidden && gl.peer?.disconnected && !gl.peer.destroyed)
-		gl.peer.reconnect();
-}); // back from sharing the code
+onSleep(() => {
+	if (!grp) return;
+	if (grp.role === 'host') grSend({ t: 'g-away' });
+	else grTell({ t: 'away' });
+	grRemember();
+});
+onWake(() => {
+	grHosting?.hold.refresh();
+	if (!grp) return;
+	const back = performance.now() - SILENT_MS + WAKE_MS;
+	if (grp.role === 'host') {
+		grp.players.forEach((p) => (p.seen = back));
+		return grSend({ t: 'g-back' });
+	}
+	grp.seen = back;
+	if (!grp.down) return grTell({ t: 'back' });
+	grStopSeeking();
+	grSeek();
+});

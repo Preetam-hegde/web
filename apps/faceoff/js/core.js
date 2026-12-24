@@ -116,7 +116,7 @@ let m = null; // the match in progress, or null on the hub
 
 /* Every round, reveal and quit takes a fresh global token, so timers left over from an earlier
    round or match can never mistake themselves for the current one. */
-let epoch = 0;
+let epoch = Math.floor(Math.random() * 1e9); // so a reloaded host never reuses a token the other phone has seen
 const bump = () => {
 	m.scopes?.forEach((scope) => scope.dispose());
 	m.deadlines?.forEach(clearTimeout);
@@ -449,13 +449,15 @@ function makeCtx(p) {
 			// Timing on: the other phone gets a few seconds once one has locked in
 			const mine = m,
 				other = 1 - p;
-			(m.deadlines ||= []).push(
+			const deadline = () =>
 				setTimeout(() => {
 					if (m !== mine || mine.token !== tok || mine.res[other]) return;
+					// a phone that is locked or reconnecting is not there to be hurried
+					if (net?.down || net?.away) return mine.deadlines.push(deadline());
 					if (other === 0) makeCtx(0).fail('Timed out');
 					else net.send({ t: 'timeout' });
-				}, STRAGGLE_MS),
-			);
+				}, STRAGGLE_MS);
+			(m.deadlines ||= []).push(deadline());
 		}
 		if (net?.role === 'guest') netReport(score, label); // the host owns the scoreboard
 		if (m.res[1 - p]) reveal();

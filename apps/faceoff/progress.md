@@ -108,3 +108,9 @@ The first public name is v1 · Wobbly Waffle. The cache keeps its own increasing
 - Added Sumo Smash, Hot Potato, Monster Snap (split screen or two phones), Cliff Chicken and Micro Mayhem (also solo, pass and rooms) in `js/games/chaos.js` and `css/chaos.css`. New `chaos` category, listed first. 68 games.
 - DOM and CSS only, tap input. Motion is off under reduced motion.
 - Passed 43 unit tests, 290 Chrome checks and the format check; screenshots at 390×844 and 320×568. Physical touch, two-phone play of these five and game balance are unverified.
+
+## 2026-12-24 · Rooms that stick, and Easter eggs
+
+- Rooms survive locks, app switches, lost signal and reloads (two-phone and 3+). Each phone keeps its room code; the screen stays awake in a room. A host reload loses the round in progress, not the room.
+- Hidden extras in `js/eggs.js`: seven taps on the wordmark (disco), tickling the Ready-screen character, triple tap on a name in a two-phone room (poke), twins/777/1337/404/0 results, secret winner names, snow around new year.
+- Passed 43 unit tests, 290 Chrome matrix checks, the two-phone, reconnect (16 scenarios), visual, lobby, arcade, Cup and offline checks. Connect, drop, reload and rejoin also checked against the public PeerJS broker between two desktop tabs. Real phones, iOS lock behaviour and mobile networks are unverified.

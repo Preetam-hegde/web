@@ -338,7 +338,7 @@ function renderParty() {
 
 /* Two phones: make a room or join one. Everything after that is in net.js. */
 function renderRoom() {
-	const key = `${lobby.state}|${lobby.code}|${lobby.msg}|${lobby.invite || ''}`;
+	const key = `duo|${lobby.state}|${lobby.code}|${lobby.msg}|${lobby.note}|${lobby.invite || ''}`;
 	const room = $('#room');
 	if (room.dataset.key === key) return;
 	room.dataset.key = key;
@@ -348,14 +348,14 @@ function renderRoom() {
 		`<h2 class="stepttl">${txt}</h2><button class="btn ghost" type="button" data-a="cancel">Cancel</button>`;
 	room.innerHTML =
 		L.state === 'hosting'
-			? `<h2 class="stepttl">Your room</h2><p class="stepsub">Your friend scans this with their camera, or opens Faceoff, picks <b>Two phones</b> and types the code.</p><div class="qr" id="qr"></div><div class="tcode">${L.code}</div><button class="btn" type="button" data-a="share">Send invite link</button><p class="stepsub">Waiting for your friend…</p><button class="btn ghost" type="button" data-a="cancel">Cancel</button>`
+			? `<h2 class="stepttl">Your room</h2>${L.note ? `<p class="oops">${esc(L.note)}</p>` : ''}<p class="stepsub">Your friend scans this with their camera, or opens Faceoff, picks <b>Two phones</b> and types the code.</p><div class="qr" id="qr"></div><div class="tcode">${L.code}</div><button class="btn" type="button" data-a="share">Send invite link</button><p class="stepsub">Waiting for your friend… Switch apps to send it: the room stays open, and your code is the same next time.</p><button class="btn ghost" type="button" data-a="newcode">Get a new code</button><button class="btn ghost" type="button" data-a="cancel">Cancel</button>`
 			: L.state === 'starting'
 				? wait('Opening a room…')
 				: L.state === 'joining'
 					? wait(`Joining ${L.code}…`)
 					: L.invite
 						? `<h2 class="stepttl">Join room ${esc(L.invite)}</h2><p class="stepsub">Your friend invited you. What should they call you?</p>${L.state === 'error' ? `<p class="oops">${esc(L.msg)}</p>` : ''}${name}<button class="btn" type="button" data-a="accept">Join</button><button class="btn ghost" type="button" data-a="decline">Not now</button>`
-						: `<h2 class="stepttl">Two phones</h2><p class="stepsub">One of you makes a room, the other joins it with the code. You each play on your own phone.</p>${L.state === 'error' ? `<p class="oops">${esc(L.msg)}</p>` : ''}${name}<button class="btn" type="button" data-a="create">Make a room</button><div class="or">or join a friend</div><input class="tinput" id="joinCode" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code"><button class="btn ghost" type="button" data-a="join">Join</button>`;
+						: `<h2 class="stepttl">Two phones</h2><p class="stepsub">One of you makes a room, the other joins it with the code. You each play on your own phone.</p>${L.state === 'error' ? `<p class="oops">${esc(L.msg)}</p>` : ''}${name}<button class="btn" type="button" data-a="create">Make a room</button><div class="or">or join a friend</div><input class="tinput" id="joinCode" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" value="${esc(store.lastJoin || '')}"><button class="btn ghost" type="button" data-a="join">Join</button>`;
 	if (L.state === 'hosting')
 		loadQr()
 			.then(() => {
@@ -400,7 +400,7 @@ $('#room').oninput = (e) => {
 	}
 	if (e.target.id === 'joinCode') e.target.value = e.target.value.toUpperCase();
 };
-$('#room').onclick = async (e) => {
+$('#room').onclick = (e) => {
 	const act = e.target.closest('[data-a]')?.dataset.a;
 	const named = () => {
 		if ((store.names[0] || '').trim()) return true;
@@ -411,6 +411,11 @@ $('#room').onclick = async (e) => {
 		return false;
 	};
 	if (act === 'create' && named()) netHost();
+	if (act === 'newcode') {
+		newRoomCode();
+		lobby.note = '';
+		netHost();
+	}
 	if (act === 'join' && named()) netJoin($('#joinCode').value);
 	if (act === 'accept' && named()) {
 		const c = lobby.invite;
@@ -422,22 +427,11 @@ $('#room').onclick = async (e) => {
 		lobbySet('idle');
 	}
 	if (act === 'cancel') {
+		lobby.note = '';
 		netCancel();
 		lobbySet('idle');
 	}
-	if (act === 'share') {
-		const url = inviteUrl(lobby.code);
-		try {
-			await navigator.share({
-				title: 'Faceoff',
-				text: `Join my Faceoff room: ${lobby.code}`,
-				url,
-			});
-		} catch {
-			navigator.clipboard?.writeText(url);
-			e.target.textContent = 'Link copied ✓';
-		}
-	}
+	if (act === 'share') shareInvite(inviteUrl(lobby.code), lobby.code, e.target);
 };
 lobby.onchange = renderHub;
 
@@ -603,13 +597,23 @@ renderHub();
 // A friend's invite link opens straight into joining their room.
 const invite = new URLSearchParams(location.search).get('join');
 const groupInvite = new URLSearchParams(location.search).get('room');
-if (groupInvite) {
-	gl.invite = groupInvite.toUpperCase().slice(0, 4);
+const wanted = (invite || groupInvite || '').toUpperCase().slice(0, 4);
+const here = loadRoom('sessionStorage'),
+	last = loadRoom('localStorage');
+// A reload goes straight back into its room; so does following the link of the room you were last in.
+const fits = (room) =>
+	room &&
+	(!wanted ||
+		(room.code === wanted && room.kind === (invite ? 'duo' : 'group')));
+const back = fits(here) ? here : wanted && fits(last) ? last : null;
+if (back) resumeRoom(back);
+else if (groupInvite) {
+	gl.invite = wanted;
 	go('room', { mode: 'group' });
-}
-if (invite) {
-	lobby.invite = invite.toUpperCase().slice(0, 4);
+} else if (invite) {
+	lobby.invite = wanted;
 	go('room', { mode: 'online' });
 } // ask for a name before joining
+else if (last) offerRejoin(last);
 
-if (!groupInvite && !invite && location.hash) openChallenge();
+if (!back && !wanted && location.hash) openChallenge();

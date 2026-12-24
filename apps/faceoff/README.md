@@ -10,7 +10,7 @@ From this folder, with Node.js 20 or newer:
 npm ci
 npx playwright install chromium
 npm test                 # DOM-free rules, registry, lifecycle, loader and cache tests
-npm run test:browser     # starts its own local server; game matrix and two-phone sync
+npm run test:browser     # starts its own local server; game matrix, two-phone sync and room reconnects
 npm run check            # unit tests + browser tests
 npm run format:check
 ```
@@ -54,11 +54,19 @@ For manual play, serve the repository root with `python3 -m http.server 4173` an
 | `js/mascot.js`                             | The character drawn for each game, derived from its id                                                |
 | `js/party.js`, `spy.js`, `table.js`        | Party engine, hidden-role games and saved own-phone tables                                            |
 | `js/net.js`, `group.js`                    | Two-phone mirroring/local scoring and 3–10-player rooms                                               |
+| `js/link.js`                               | Keeping rooms alive: saved room, reconnect dialling, sleep/wake, screen wake lock and the status bar  |
+| `js/eggs.js`                               | Hidden extras; they never change a score or block a tap                                               |
 | `css/`                                     | Shell, party/theme rules, timer/rhythm instruments, boards, precision controls and responsive layouts |
 
 `npm run check` includes the complete game matrix, two-phone Cup synchronization, focused lobby/arcade/Cup flows and a fresh service-worker offline reload. The Cup tests cover solo/split/pass/group progression, one final record, replay, stale callbacks and host-only advancement. Arcade tests exercise real controls, rotated drag, cancellation, keyboard, scoring and no-input deadlines. Offline checks derive the asset list from the manifest so registering a game does not require updating a second cache fixture.
 
 Game packs use private function scopes so local names cannot collide with another game. Shared rules and rendering helpers belong in shared modules, not another game's file. Colour Recall intentionally reuses the registered Colour Match definition, so the manifest loads `more.js` before `match.js`.
+
+## Rooms
+
+A room outlives its connections. Only **Leave** ends one. A phone that locks, switches apps, loses signal or reloads dials back in by itself; the host replays where the match had got to and hands a returning player their seat, using the token their phone saved. Every message a host replays must therefore be safe to receive twice. Each phone keeps its own room code. A host who reloads keeps the room, seats and scoreboard, but the round in progress is lost.
+
+`tests/rooms.cjs` runs each phone in its own browser context against a stand-in PeerJS and locks, cuts off and reloads them.
 
 ## Add a scored game
 

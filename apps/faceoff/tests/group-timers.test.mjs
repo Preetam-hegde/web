@@ -22,6 +22,12 @@ function hostRoom() {
 		renderHub() {},
 		toHub() {},
 		cancelCup() {},
+		// link.js has its own browser test; here the room only needs it to stay out of the way
+		onSleep() {},
+		onWake() {},
+		forgetRoom() {},
+		linkBar() {},
+		keepAwake() {},
 		setTimeout: (fn) => {
 			timers.set(++nextTimer, fn);
 			return nextTimer;
