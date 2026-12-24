@@ -1,6 +1,6 @@
 # Faceoff
 
-68 solo/duel games (eleven of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
+73 solo/duel games (eleven of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
 
 ## Run and check
 
@@ -28,6 +28,8 @@ Blind Auction uses the shared secret-turn flow. Each player has ten coins for fi
 Mirror Me accepts swipes or arrow buttons in sequences of two through six moves. Gravity Switch uses a fixed 5 ms physics step, with survival time as the score. Both use the ordinary solo, duel and room lifecycle.
 
 Stack ends after 12 layers, a miss or 24 seconds; most layers wins and retained width breaks ties. Pocket Golf supports pulling back from the ball or using the Aim/Power controls; it ends after a hole, five shots or 35 seconds. A holed ball always beats an unfinished course, and the same course is supplied to competitors.
+
+Trick Eye, Ricochet, Flash Spots, Twin Shape and How Full are in `js/games/senses.js`. Their scoring and shape generation are pure functions in `js/rules.js`. Perception games keep their in-play instruction in `.lbl`, because short split screens hide `.hint`.
 
 The browser checks default to Playwright's Chromium. To use installed Chrome, run `FACEOFF_BROWSER_CHANNEL=chrome npm run check`. `FACEOFF_OUTPUT` optionally changes the screenshot/report folder (default `/tmp/faceoff-qa`). Tests never contact the public room broker; two-phone tests connect the real message handlers with an in-memory transport.
 

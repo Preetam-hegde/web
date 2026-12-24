@@ -205,6 +205,118 @@ function fiveLine(board, i, size) {
 	return null;
 }
 
+/* Where a ball between mirror walls at 0 and 1 really is, given where it would be with no walls. */
+const foldWall = (y) => {
+	const t = ((y % 2) + 2) % 2;
+	return t <= 1 ? t : 2 - t;
+};
+
+/* Mean distance from each flashed spot to its tap, pairing them the kindest way; a tap that never came costs SPOT_MISS.
+   Points are 0..1 on a square and the result is a % of its side. */
+const SPOT_MISS = 0.5;
+function spotErr(spots, taps) {
+	const cost = ([x, y], k) =>
+		k < taps.length ? Math.hypot(x - taps[k][0], y - taps[k][1]) : SPOT_MISS;
+	const best = (i, used) => {
+		if (i === spots.length) return 0;
+		let low = Infinity;
+		for (let k = 0; k < spots.length; k++)
+			if (!(used & (1 << k)))
+				low = Math.min(low, cost(spots[i], k) + best(i + 1, used | (1 << k)));
+		return low;
+	};
+	return (best(0, 0) / spots.length) * 100;
+}
+
+/* How much of a vessel's area lies below the surface line y = h (y runs downwards), and the line that fills it to share p. */
+const fillShare = (poly, h) =>
+	polyArea(clipHalf(poly, [0, h], [1, h])) / polyArea(poly);
+function fillLine(poly, p) {
+	let full = 0,
+		empty = 1;
+	for (let i = 0; i < 30; i++) {
+		const mid = (full + empty) / 2;
+		if (fillShare(poly, mid) > p) full = mid;
+		else empty = mid;
+	}
+	return (full + empty) / 2;
+}
+
+/* Block shapes are lists of [x, y] cells. shapeKey is the same for two lists that are one shape slid about. */
+function shapeKey(cells) {
+	const x0 = Math.min(...cells.map((c) => c[0])),
+		y0 = Math.min(...cells.map((c) => c[1]));
+	return cells
+		.map(([x, y]) => `${x - x0},${y - y0}`)
+		.sort()
+		.join(' ');
+}
+function shapeTurn(cells, quarters) {
+	for (let i = 0; i < quarters; i++) cells = cells.map(([x, y]) => [-y, x]);
+	return cells;
+}
+const shapeFlip = (cells) => cells.map(([x, y]) => [-x, y]);
+const turnKeys = (cells) =>
+	[0, 1, 2, 3].map((n) => shapeKey(shapeTurn(cells, n)));
+const nextTo = ([x, y]) => [
+	[x + 1, y],
+	[x - 1, y],
+	[x, y + 1],
+	[x, y - 1],
+];
+
+/* Adds random neighbouring blocks until the shape is `size` big, never using the `banned` cell. */
+function growShape(cells, size, random, banned = '') {
+	const taken = new Set(cells.map(String)).add(banned);
+	while (cells.length < size) {
+		const from = cells[Math.floor(random() * cells.length)],
+			to = nextTo(from)[Math.floor(random() * 4)];
+		if (taken.has(String(to))) continue;
+		taken.add(String(to));
+		cells.push(to);
+	}
+	return cells;
+}
+function inOnePiece(cells) {
+	const left = new Set(cells.slice(1).map(String)),
+		stack = [cells[0]];
+	while (stack.length)
+		for (const n of nextTo(stack.pop()))
+			if (left.delete(String(n))) stack.push(n);
+	return !left.size;
+}
+
+/* A shape whose four turns all differ and whose mirror image is none of them. options holds it turned (never the way up
+   it is shown) among three decoys: its mirror image and two copies with one block moved. answer is its index. */
+function twinPuzzle(size, random = Math.random) {
+	const at = (list) => Math.floor(random() * list.length);
+	for (;;) {
+		const shape = growShape([[0, 0]], size, random),
+			mirror = shapeFlip(shape),
+			turns = new Set(turnKeys(shape));
+		if (turns.size < 4 || turns.has(shapeKey(mirror))) continue;
+		const seen = new Set([...turns, ...turnKeys(mirror)]);
+		const decoys = [mirror];
+		for (let tries = 0; decoys.length < 3 && tries < 60; tries++) {
+			const rest = [...shape];
+			const [gone] = rest.splice(at(rest), 1);
+			if (!inOnePiece(rest)) continue;
+			const moved = growShape(rest, size, random, String(gone)),
+				keys = turnKeys(moved);
+			if (keys.some((k) => seen.has(k))) continue;
+			keys.forEach((k) => seen.add(k));
+			decoys.push(moved);
+		}
+		if (decoys.length < 3) continue;
+		const options = [shape, ...decoys].map((s) =>
+			shapeTurn(s, 1 + Math.floor(random() * 3)),
+		);
+		const answer = at(options);
+		[options[0], options[answer]] = [options[answer], options[0]];
+		return { shape, options, answer };
+	}
+}
+
 if (typeof module !== 'undefined' && module.exports) {
 	module.exports = {
 		REVERSI_SIZE,
@@ -228,5 +340,14 @@ if (typeof module !== 'undefined' && module.exports) {
 		C4_ROWS,
 		TEMPO_TAPS,
 		TEMPO_MISS_MS,
+		foldWall,
+		spotErr,
+		fillShare,
+		fillLine,
+		shapeKey,
+		shapeTurn,
+		shapeFlip,
+		twinPuzzle,
+		SPOT_MISS,
 	};
 }

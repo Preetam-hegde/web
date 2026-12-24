@@ -21,6 +21,10 @@ const CUP_PRESETS = [
 			'split',
 			'count',
 			'cut',
+			'illusion',
+			'ricochet',
+			'spots',
+			'howfull',
 		],
 	},
 	{
@@ -33,7 +37,18 @@ const CUP_PRESETS = [
 		id: 'precision',
 		name: 'Precision Cup',
 		blurb: 'Small margins make the difference.',
-		pool: ['golf', 'size', 'hue', 'angle', 'split', 'cut', 'centre'],
+		pool: [
+			'golf',
+			'size',
+			'hue',
+			'angle',
+			'split',
+			'cut',
+			'centre',
+			'illusion',
+			'ricochet',
+			'howfull',
+		],
 	},
 ];
 

@@ -22,6 +22,15 @@ const {
 	C4_ROWS,
 	TEMPO_TAPS,
 	TEMPO_MISS_MS,
+	foldWall,
+	spotErr,
+	fillShare,
+	fillLine,
+	shapeKey,
+	shapeTurn,
+	shapeFlip,
+	twinPuzzle,
+	SPOT_MISS,
 } = require('../js/rules.js');
 
 const near = (got, want) =>
@@ -170,4 +179,67 @@ test('HSL conversion and RGB distance keep colour-match scores consistent', () =
 	assert.equal(rgbDist([10, 20, 30], [10, 20, 30]), 0);
 	assert.equal(Math.round(rgbDist([0, 0, 0], [255, 255, 255])), 100);
 	assert.equal(rgbDist([2, 3, 4], [5, 6, 7]), rgbDist([5, 6, 7], [2, 3, 4]));
+});
+
+test('a ball between mirror walls folds back into the box', () => {
+	for (const [straight, real] of [
+		[0.3, 0.3],
+		[1.25, 0.75],
+		[2.25, 0.25],
+		[3.4, 0.6],
+		[-0.25, 0.25],
+		[-1.25, 0.75],
+	])
+		near(foldWall(straight), real);
+});
+
+test('flashed spots pair with their nearest taps in any order', () => {
+	const spots = [
+		[0.2, 0.2],
+		[0.8, 0.2],
+		[0.5, 0.8],
+	];
+	near(spotErr(spots, [...spots].reverse()), 0);
+	near(spotErr(spots, spots.slice(0, 2)), (SPOT_MISS / 3) * 100);
+	near(
+		spotErr(spots, [
+			[0.5, 0.9],
+			[0.2, 0.2],
+			[0.8, 0.2],
+		]),
+		10 / 3,
+	);
+});
+
+test('the fill line leaves the asked share of a shape below it', () => {
+	const cone = [
+		[0.1, 0.1],
+		[0.9, 0.1],
+		[0.5, 0.9],
+	];
+	for (const p of [0.08, 0.25, 0.5, 0.92])
+		assert.ok(Math.abs(fillShare(cone, fillLine(cone, p)) - p) < 1e-6);
+	// a quarter of a cone by area reaches half its height
+	assert.ok(Math.abs(fillLine(cone, 0.25) - 0.5) < 1e-6);
+});
+
+test('a twin puzzle has exactly one turned copy of its shape', () => {
+	let state = 7;
+	const random = () => (state = (state * 48271) % 2147483647) / 2147483647;
+	for (const size of [4, 5, 6]) {
+		for (let run = 0; run < 60; run++) {
+			const { shape, options, answer } = twinPuzzle(size, random);
+			const turns = [0, 1, 2, 3].map((n) => shapeKey(shapeTurn(shape, n)));
+			assert.equal(new Set(turns).size, 4);
+			assert.ok(!turns.includes(shapeKey(shapeFlip(shape))));
+			const keys = options.map(shapeKey);
+			assert.equal(new Set(keys).size, 4);
+			assert.deepEqual(
+				keys.map((key) => turns.includes(key)),
+				keys.map((_, i) => i === answer),
+			);
+			assert.notEqual(keys[answer], turns[0], 'never shown the same way up');
+			for (const cells of options) assert.equal(cells.length, size);
+		}
+	}
 });

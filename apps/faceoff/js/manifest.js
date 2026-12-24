@@ -1,8 +1,8 @@
 'use strict';
 
 /* Both boot.js and the service worker use this order. Add a new pack after its shared helpers. */
-const FACEOFF_VERSION = 44;
-const FACEOFF_RELEASE = 'v4 · Sneaky Samosa';
+const FACEOFF_VERSION = 45;
+const FACEOFF_RELEASE = 'v5 · Chaotic Croissant';
 const FACEOFF_SCRIPTS = [
 	'js/registry.js',
 	'js/rules.js',
@@ -26,6 +26,7 @@ const FACEOFF_SCRIPTS = [
 	'js/games/reaction.js',
 	'js/games/cut.js',
 	'js/games/perceive.js',
+	'js/games/senses.js',
 	'js/games/more.js',
 	'js/games/match.js',
 	'js/games/hangman.js',

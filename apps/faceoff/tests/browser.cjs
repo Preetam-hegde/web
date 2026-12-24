@@ -298,6 +298,26 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 			} else if (id === 'track') {
 				await advance(2000);
 				await pointer(`${st} canvas`);
+			} else if (id === 'illusion' || id === 'howfull') {
+				await page.locator(`${st} input[type="range"]`).press('ArrowRight');
+				await page.locator(`${st} button`).click();
+			} else if (id === 'ricochet') {
+				await advance(1000);
+				await pointer(`${st} canvas`);
+			} else if (id === 'spots') {
+				await advance(1500);
+				const spots = await page.evaluate(() => m.cfg.spots);
+				for (const [x, y] of spots) await pointer(`${st} canvas`, x, y);
+				await advance(500);
+				assert(
+					await page.evaluate(() => m.res[0].score < 1),
+					'tapping the spots themselves scores next to nothing',
+				);
+			} else if (id === 'twin') {
+				for (let i = 0; i < 5; i++) {
+					const answer = await page.evaluate((i) => m.cfg.boards[i].answer, i);
+					await pointer(`${st} .twin-options [data-i="${answer}"]`);
+				}
 			} else if (id === 'angle') {
 				await pointer(`${st} canvas`, 0.8, 0.2);
 				await page.locator(`${st} button`).click();

@@ -1,6 +1,21 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.24.1",
+			"date": "2026-12-24",
+			"title": "Faceoff · Sharper eyes",
+			"apps": {
+				"faceoff": {
+					"version": "v5 · Chaotic Croissant",
+					"notes": [
+						"Five new perception games: Trick Eye, Ricochet, Flash Spots, Twin Shape and How Full?",
+						"Trick Eye uses optical illusions, so what looks equal usually is not.",
+						"All five work solo, two-player and in rooms."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.24.0",
 			"date": "2026-12-24",
 			"title": "Faceoff · Rooms that stick",
