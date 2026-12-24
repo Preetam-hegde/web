@@ -5,8 +5,9 @@
    Same PeerJS trick as net.js (a public broker only introduces the phones), one connection per guest, host in the middle.
    A seat outlives its connection: a player whose phone locks or switches apps keeps their name and points, and is let back
    in by the token their phone saved (link.js). Only Leave gives a seat up.
-   Only plain games work here (one score each): the games in the 2-player list that have no turns or secrets.
-   The player side reuses core.js: a local match object `m` and makeCtx(0), so every game runs exactly as it does on one phone. */
+   Plain games (one score each, no turns or secrets) are played by everyone at once. The player side reuses core.js: a
+   local match object `m` and makeCtx(0), so every game runs exactly as it does on one phone.
+   Two-player games are played by the room split into two teams: pair.js. */
 
 const GR_STRAGGLE_MS = 20000; // with Timing on, this long for the others once the first player has locked in
 const GR_GRACE_MS = 45000; // a round waits this long for a player who has dropped before going on without them
@@ -98,7 +99,7 @@ function grStartBeat() {
 				now - grp.seen > (grp.hostAway ? AWAY_MS : SILENT_MS)
 			)
 				grDown();
-			else if (beats % 2 === 0) grTell({ t: 'ping' });
+			else if (beats % 2 === 0) grTell({ t: 'ping', c: performance.now() });
 		}
 		if (beats % 5 === 0) grRemember();
 	});
@@ -257,6 +258,9 @@ function grGreet(conn, attempt, code, token) {
 			down: false,
 			hostAway: false,
 			seen: performance.now(),
+			rtt: Infinity, // the host's clock is learned again on every connection
+			offset: undefined,
+			lat: 0,
 		});
 		store.lastGroup = code;
 		save();
@@ -331,6 +335,8 @@ function grResume(room) {
 function grEnd(why, everywhere = true) {
 	const was = grp,
 		hold = grHosting?.hold;
+	pairStop();
+	pairViewStop();
 	grp = null;
 	grHosting = null;
 	grBeat?.();
@@ -364,7 +370,9 @@ function grQuit() {
 	clearTimeout(grp.strag);
 	grp.strag = 0;
 	grp.r = null;
+	pairStop();
 	grAll({ t: 'g-hub' });
+	grBar();
 }
 
 /* ── host: players, messages, rounds ─────────────────── */
@@ -436,11 +444,15 @@ function grHostMsg(conn, msg) {
 			});
 			grRoster();
 			conn.send({ t: 'board', b: grp.board });
+			pairJoin(grp.players.length - 1); // a match is on: the newcomer watches it
 			grRemember();
 			break;
 		}
 		case 'ping':
-			conn.send({ t: 'pong' });
+			conn.send({ t: 'pong', c: msg.c, h: performance.now() });
+			break;
+		case 'p-ev':
+			if (i > 0) pairEvent(i, msg);
 			break;
 		case 'away':
 			if (player) {
@@ -499,7 +511,8 @@ function grReturn(i, conn) {
 	const state = cup && JSON.parse(JSON.stringify(cup));
 	if (state) conn.send({ t: 'g-cup', state });
 	const r = grp.r;
-	if (!r) conn.send({ t: 'g-hub' });
+	if (pairOn()) pairJoin(i);
+	else if (!r) conn.send({ t: 'g-hub' });
 	else {
 		// the round is still open, so a place filled in while they were away is theirs to play after all
 		if (r.phase === 'play' && r.res[i]?.label === 'away') r.res[i] = null;
@@ -549,13 +562,17 @@ function grGone(conn) {
 	Object.assign(p, { gone: true, conn: null });
 	grRoster();
 	cupGroupRoster();
+	if (pairLeft(grp.players.indexOf(p))) {
+		grQuit();
+		eggToast(`${p.name} left, so the match ended.`);
+	}
 	if (grp.r) grCheck();
 	grBar();
 	grRemember();
 }
 
 function grStart(game, cupId = null) {
-	if (!grp || grp.role !== 'host' || grp.r) return;
+	if (!grp || grp.role !== 'host' || grp.r || pairOn()) return;
 	if (!cupId) cancelCup();
 	grp.r = {
 		game,
@@ -641,6 +658,8 @@ function grBar() {
 					: '',
 			[['Leave room', grLeave]],
 		);
+	if (pairOn()) return grPairBar();
+	if (grp.wait) grSend({ t: 'g-wait', text: (grp.wait = '') });
 	const r = grp.r;
 	const waiting = grp.players
 		.map((p, i) => i)
@@ -657,6 +676,17 @@ function grBar() {
 			: '',
 		[['Go on without them', () => waiting.forEach(grSkip)]],
 	);
+}
+
+/* Two teams are playing: everyone is told when a whole team is missing. */
+function grPairBar() {
+	const missing = m?.final ? [] : pairMissing();
+	const text = missing.length
+		? `Waiting for ${missing.map((i) => grp.players[i].name).join(', ')}. Their seat is saved.`
+		: '';
+	grp.wait = text;
+	grSend({ t: 'g-wait', text });
+	linkBar(text, [['End match', grQuit]]);
 }
 
 function grResult(i, score, label) {
@@ -728,7 +758,17 @@ function grReceive(msg) {
 		grBar();
 	}
 	switch (msg.t) {
-		case 'pong':
+		case 'pong': {
+			// NTP in miniature: the quickest round trip gives the best estimate of the host's clock
+			const rtt = performance.now() - msg.c;
+			if (rtt < grp.rtt)
+				Object.assign(grp, {
+					rtt,
+					lat: rtt / 2,
+					offset: msg.h - (msg.c + rtt / 2),
+				});
+			return;
+		}
 		case 'g-back':
 			return;
 		case 'g-away':
@@ -761,6 +801,18 @@ function grGuestMsg(msg) {
 		}
 		case 'g-bye':
 			grEnd('The host closed the room.');
+			break;
+		case 'g-wait':
+			linkBar(String(msg.text), [['Leave room', grLeave]]);
+			break;
+		case 'p-open':
+		case 'p-ui':
+		case 'p-watch':
+		case 'p-rules':
+		case 'p-record':
+		case 'sound':
+		case 'egg':
+			pairReceive(msg);
 			break;
 		default:
 			grPlayer(msg);
@@ -811,6 +863,7 @@ function grPlayer(msg) {
 				break;
 			}
 			if (m) bump();
+			pairViewStop();
 			if (!msg.cupId) cancelCup();
 			const game = GAMES.find((g) => g.id === msg.gid);
 			if (!game) break;
@@ -894,6 +947,7 @@ function grPlayer(msg) {
 		case 'g-hub':
 			if (m) bump();
 			m = null;
+			pairViewStop();
 			if (document.body.dataset.screen === 'match') toHub();
 			else renderHub();
 			break;
@@ -1035,23 +1089,42 @@ function grBoardHtml() {
 	const rows = grp.board.rows,
 		me = grp.me,
 		names = grp.names;
-	const wins = names.map(
-		(_, i) =>
-			rows.filter(
-				(r) => r.place[i] === 1 && r.place.filter((p) => p === 1).length === 1,
-			).length,
-	);
+	// a solo first place, or being on the team that won
+	const won = (r, i) =>
+		r.teams
+			? !!r.teams[r.champ]?.includes(i)
+			: r.place[i] === 1 && r.place.filter((p) => p === 1).length === 1;
+	const wins = names.map((_, i) => rows.filter((r) => won(r, i)).length);
 	const tot = [...names.keys()]
 		.filter((i) => !grp.gone[i])
 		.sort((a, b) => wins[b] - wins[a]);
 	const players = `<div class="rb-who">${tot.map((i) => `<span${i === me ? ' class="me"' : ''}>${esc(names[i])} <b>${wins[i]}</b></span>`).join('')}</div>`;
 	if (!rows.length)
 		return `${players}<div class="rb-empty">No games played in this room yet</div>`;
+	const teamLine = (r) => {
+		const [a, b] = r.sides.map(esc),
+			mine = r.teams.findIndex((team) => team.includes(me)),
+			together = r.champ === -2,
+			res = together
+				? '<b>TEAM</b>'
+				: r.champ === -1
+					? '<b>DRAW</b>'
+					: mine < 0
+						? ''
+						: r.champ === mine
+							? '<b class="win">WIN</b>'
+							: '<b class="lose">LOSS</b>';
+		const who = together
+			? `${a} + ${b}`
+			: `${a} ${r.score[0]}–${r.score[1]} ${b}`;
+		return `<div class="rb-row"><span>${gameIcon(r.g)}${esc(r.n)}</span><span>${who}</span>${res}</div>`;
+	};
 	const line = (r) => {
+		if (r.teams) return teamLine(r);
 		const p = r.place[me],
 			tied = r.place.filter((x) => x === 1).length > 1;
 		const res =
-			p === undefined
+			p == null
 				? ''
 				: p === 1
 					? tied
@@ -1095,7 +1168,7 @@ function renderGroupRoom() {
 	else if (L.invite)
 		room.innerHTML = `<h2 class="stepttl">Join room ${esc(L.invite)}</h2><p class="stepsub">What should everyone call you?</p>${err}${name}<button class="btn" type="button" data-a="gaccept">Join</button><button class="btn ghost" type="button" data-a="gdecline">Not now</button>`;
 	else
-		room.innerHTML = `<h2 class="stepttl">Own phones, 3 +</h2><p class="stepsub">One of you makes a room, the rest join it with the code. Everyone plays on their own phone at the same time.</p>${err}${name}<button class="btn" type="button" data-a="gcreate">Create a room</button><div class="or">or join a friend</div><input class="tinput" id="joinCode" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" value="${esc(store.lastGroup || '')}"><button class="btn ghost" type="button" data-a="gjoin">Join</button></div>`;
+		room.innerHTML = `<h2 class="stepttl">Own phones, 3 +</h2><p class="stepsub">One of you makes a room, the rest join it with the code. Most games have everyone playing at once. Two-player games split the room into two teams, and any teammate’s tap counts.</p>${err}${name}<button class="btn" type="button" data-a="gcreate">Create a room</button><div class="or">or join a friend</div><input class="tinput" id="joinCode" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" value="${esc(store.lastGroup || '')}"><button class="btn ghost" type="button" data-a="gjoin">Join</button></div>`;
 }
 
 $('#room').addEventListener('click', (e) => {

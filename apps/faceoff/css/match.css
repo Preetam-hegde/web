@@ -464,3 +464,67 @@ body[data-mode='split'] .twin-options {
 		animation: none;
 	}
 }
+
+/* 3+ rooms, two-player games: the choice of teams, and the screen of someone who is sitting out. */
+#watch {
+	--c: var(--ink);
+}
+body:not([data-seat='watch']) #watch {
+	display: none;
+}
+/* a host who is watching still runs the match in the two halves, out of sight but laid out */
+body[data-mode='online'][data-seat='watch'] :is(#pane0, #pane1) {
+	position: absolute;
+	inset: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+body[data-seat='watch'] #share {
+	display: none;
+}
+.watch-tag {
+	font: 600 0.8rem var(--mono);
+	color: var(--mute);
+}
+.watch-board {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	pointer-events: none;
+}
+.watch-board .btns {
+	display: none;
+}
+.pairpick {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin: 12px 0;
+}
+.pairpick .gpill {
+	color: var(--ink);
+	min-height: 44px;
+}
+.pairpick .gpill b {
+	margin-left: 6px;
+	font-family: var(--mono);
+}
+.pairpick .gpill[data-side='0'] {
+	border-color: var(--p0);
+}
+.pairpick .gpill[data-side='0'] b {
+	color: var(--p0);
+}
+.pairpick .gpill[data-side='1'] {
+	border-color: var(--p1);
+}
+.pairpick .gpill[data-side='1'] b {
+	color: var(--p1);
+}
+.pairpick .gpill[data-side='-1'] {
+	border-style: dashed;
+	color: var(--mute);
+}

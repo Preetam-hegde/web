@@ -56,6 +56,7 @@ const run = (name, base) =>
 		await run('browser.cjs', base);
 		await run('network.cjs', base);
 		await run('rooms.cjs', base);
+		await run('teams.cjs', base);
 		await run('visuals.cjs', base);
 		await run('lobby.cjs', base);
 		await run('arcade.cjs', base);

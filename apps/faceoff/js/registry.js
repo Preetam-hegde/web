@@ -138,6 +138,9 @@ const groupOk = (game) =>
 	!game.passOnly &&
 	!game.splitOnly &&
 	!game.words;
+/* 3+ rooms: a two-player game is played by two teams (pair.js). After Dark stays a couple's thing, so it is never played
+   in front of a room. */
+const pairOk = (game) => !!game.duel && game.group !== 'dark';
 
 if (typeof module !== 'undefined' && module.exports)
 	module.exports = {
@@ -148,4 +151,5 @@ if (typeof module !== 'undefined' && module.exports)
 		registerPartyGame,
 		canSolo,
 		groupOk,
+		pairOk,
 	};

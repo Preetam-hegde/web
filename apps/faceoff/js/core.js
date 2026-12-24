@@ -100,8 +100,10 @@ const save = () => {
 	}
 };
 let net = null; // the live link to the other phone (net.js), or null when both play on this one
-/* After Dark and the 18+ moods exist only when the host has switched them on. Two phones: the guest follows the host. */
-const adultOn = () => (net?.role === 'guest' ? !!net.adult : !!store.adult);
+/* After Dark and the 18+ moods exist only when the host has switched them on. Two phones: the guest follows the host.
+   A 3+ room has people watching, so they stay off there. */
+const adultOn = () =>
+	net?.role === 'guest' ? !!net.adult : !net?.pair && !!store.adult;
 const rawName = (p) => (net ? net.names[p] : store.names[p]) || ''; // online, the names come from the two phones, never from this phone's saved ones
 const nameOf = (p) => rawName(p).trim() || `Player ${p + 1}`;
 const initialOf = (p) => (rawName(p).trim()[0] || String(p + 1)).toUpperCase();
@@ -253,7 +255,7 @@ function startMatch(
 	});
 	document.body.dataset.screen = 'match';
 	document.body.dataset.mode = net ? 'online' : mine.pass ? 'pass' : 'split'; // phone-keyboard games are always pass-and-play, sync games always split. Two phones: split rules, one half each
-	document.body.dataset.seat = 0;
+	document.body.dataset.seat = net?.seat ?? 0; // a 3+ room host who is not playing watches
 	$('#match').dataset.cat = game.group;
 	net?.send({ t: 'match', cat: game.group, gid: game.id, cupId });
 	$('#share').hidden = true;
@@ -454,7 +456,8 @@ function makeCtx(p) {
 					if (m !== mine || mine.token !== tok || mine.res[other]) return;
 					// a phone that is locked or reconnecting is not there to be hurried
 					if (net?.down || net?.away) return mine.deadlines.push(deadline());
-					if (other === 0) makeCtx(0).fail('Timed out');
+					// a two-player game runs both halves here; a plain one runs seat 1 on the other phone
+					if (other === 0 || mine.game.duel) makeCtx(other).fail('Timed out');
 					else net.send({ t: 'timeout' });
 				}, STRAGGLE_MS);
 			(m.deadlines ||= []).push(deadline());

@@ -28,6 +28,10 @@ function hostRoom() {
 		forgetRoom() {},
 		linkBar() {},
 		keepAwake() {},
+		// pair.js (two-player games in a room): no such match here
+		pairOn: () => false,
+		pairStop() {},
+		pairViewStop() {},
 		setTimeout: (fn) => {
 			timers.set(++nextTimer, fn);
 			return nextTimer;

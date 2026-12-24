@@ -598,14 +598,17 @@ let observer = null,
 	mirrorAt = 0;
 const seat1 = () => $('#pane1');
 
+const stampInputs = (root) =>
+	$$('input', root).forEach((i) => {
+		if (i.getAttribute('value') !== i.value) i.setAttribute('value', i.value);
+	}); // so typed text travels with the HTML
+
 /* force: also while the guest is playing its own turn, to redraw a phone that has just come back */
 function mirrorNow(force = false) {
 	clearTimeout(mirrorTimer);
 	mirrorTimer = 0;
 	if (net?.role !== 'host' || (net.remote && !force)) return;
-	$$('input', seat1()).forEach((i) => {
-		if (i.getAttribute('value') !== i.value) i.setAttribute('value', i.value);
-	}); // so typed text travels with the HTML
+	stampInputs(seat1());
 	observer?.takeRecords();
 	mirrorAt = performance.now();
 	net.send({
@@ -656,8 +659,8 @@ function netPlay() {
 }
 
 /* Play a tap, key or typed value from the guest on the hidden copy as if it happened there. */
-function replay(msg) {
-	let el = seat1();
+function replay(msg, root = seat1()) {
+	let el = root;
 	for (const i of msg.path) el = el?.children[i];
 	if (!el) return; // the half changed since that tap was made
 	let ev;
@@ -842,9 +845,9 @@ function morph(dst, src) {
 }
 
 /* Taps on the mirrored half go to the host, addressed by position in the half (the mirror has the same shape as the original). */
-const pathOf = (el) => {
+const pathOf = (el, root = seat1()) => {
 	const path = [];
-	for (; el && el !== seat1(); el = el.parentElement)
+	for (; el && el !== root; el = el.parentElement)
 		path.unshift([...el.parentElement.children].indexOf(el));
 	return el ? path : null;
 };

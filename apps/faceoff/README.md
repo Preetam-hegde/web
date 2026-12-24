@@ -58,6 +58,7 @@ For manual play, serve the repository root with `python3 -m http.server 4173` an
 | `js/mascot.js`                             | The character drawn for each game, derived from its id                                                |
 | `js/party.js`, `spy.js`, `table.js`        | Party engine, hidden-role games and saved own-phone tables                                            |
 | `js/net.js`, `group.js`                    | Two-phone mirroring/local scoring and 3–10-player rooms                                               |
+| `js/pair.js`                               | Two-player games in a 3+ room: team picker, mirroring to each team, watchers and the room scoreboard  |
 | `js/link.js`                               | Keeping rooms alive: saved room, reconnect dialling, sleep/wake, screen wake lock and the status bar  |
 | `js/eggs.js`                               | Hidden extras; they never change a score or block a tap                                               |
 | `css/`                                     | Shell, party/theme rules, timer/rhythm instruments, boards, precision controls and responsive layouts |
@@ -70,7 +71,11 @@ Game packs use private function scopes so local names cannot collide with anothe
 
 A room outlives its connections. Only **Leave** ends one. A phone that locks, switches apps, loses signal or reloads dials back in by itself; the host replays where the match had got to and hands a returning player their seat, using the token their phone saved. Every message a host replays must therefore be safe to receive twice. Each phone keeps its own room code. A host who reloads keeps the room, seats and scoreboard, but the round in progress is lost.
 
-`tests/rooms.cjs` runs each phone in its own browser context against a stand-in PeerJS and locks, cuts off and reloads them.
+In a room of 3 to 10, one-score games are played by everyone at once. Two-player games (`pairOk`, everything with `duel` outside After Dark) are played by two teams: the host picks the sides, any teammate's tap is their side's move, and anyone sitting out or joining mid-match watches. `js/pair.js` does this by giving `core.js` a stand-in for the second phone, so the games themselves do not know about teams.
+
+Connections use PeerJS's default serialization. Its JSON mode drops any message over 16 KB, which a scoreboard or a mirrored board can exceed.
+
+`tests/rooms.cjs` locks, cuts off and reloads phones. `tests/teams.cjs` plays every two-player game across five phones and runs every one-score game through a room (`FACEOFF_GAMES=ttt,snap` narrows it). Both use `tests/phones.cjs`: each phone is its own browser context against a stand-in PeerJS.
 
 ## Add a scored game
 
@@ -105,7 +110,7 @@ The engine supplies the same config to both players. `ctx.done(number, labelHtml
 
 Use `ctx.after(ms, fn)`, `ctx.loop(fn)`, and `ctx.on(element, event, handler, options)` so timers, animation frames, and listeners stop when a turn ends. Returning `false` stops a loop. Register other resources with `ctx.onCleanup(fn)`. Avoid unowned timers or document listeners.
 
-A plain game automatically supports solo, split-screen, pass-and-play, two-phone local scoring, and eligible group rooms. Add flags only when needed:
+A plain game automatically supports solo, split-screen, pass-and-play, two-phone local scoring, and eligible group rooms. A `duel` game is played in group rooms by two teams, so it must take any number of thumbs per side: act on the first valid tap and ignore repeats. Add flags only when needed:
 
 - `duel: true`: engine calls `play(ctx0, ctx1)` once for shared/secret state. Use `turns()`, `focus()` and `handoff()` for player flow.
 - `coop: true`: also provide `verdict(score)` and `summary(total, rounds)`; the pair scores together.

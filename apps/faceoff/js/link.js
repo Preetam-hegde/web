@@ -143,10 +143,8 @@ function dialRoom(id, open, fail) {
 	peer.on('error', (e) => abandon(e.type));
 	peer.on('open', () => {
 		if (over) return;
-		const conn = peer.connect(id, {
-			reliable: true,
-			serialization: 'json', // plain JSON: nothing we send needs binary
-		});
+		// PeerJS's default format, not 'json': it sends a large message in pieces, and the JSON one drops anything over 16 KB
+		const conn = peer.connect(id, { reliable: true });
 		conn.on('open', () => open(conn));
 		conn.on('close', () => abandon('closed'));
 		conn.on('error', () => abandon('error'));

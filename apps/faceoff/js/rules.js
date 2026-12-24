@@ -8,6 +8,16 @@ function judge(a, b, lowerIsBetter) {
 	return (lowerIsBetter ? a < b : a > b) ? 0 : 1;
 }
 
+/* 3+ rooms, two-player games: everyone is on a side. sides[seat] is 0, 1 or -1 (sits out) as last chosen; a seat in
+   present that has none yet joins the smaller team. */
+function splitSides(present, chosen = []) {
+	const sides = [...chosen];
+	const size = (side) => present.filter((seat) => sides[seat] === side).length;
+	for (const seat of present)
+		if (sides[seat] === undefined) sides[seat] = size(1) < size(0) ? 1 : 0;
+	return sides;
+}
+
 const TTT_LINES = [
 	[0, 1, 2],
 	[3, 4, 5],
@@ -383,6 +393,7 @@ if (typeof module !== 'undefined' && module.exports) {
 		reversiMoves,
 		fiveLine,
 		judge,
+		splitSides,
 		tttWinner,
 		c4Winner,
 		polyArea,

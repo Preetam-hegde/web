@@ -39,7 +39,7 @@ const gamesIn = (id) =>
 			g.group === id &&
 			(id !== 'dark' || adultOn()) &&
 			(!solo() || canSolo(g)) &&
-			(mode !== 'group' || groupOk(g)),
+			(mode !== 'group' || groupOk(g) || pairOk(g)),
 	);
 const isGuest = () => net?.role === 'guest' || grp?.role === 'guest';
 const isRoom = () => mode === 'online' || mode === 'group';
@@ -171,7 +171,7 @@ function renderSession() {
 function launchGame(g) {
 	if (!g) return;
 	if (isGuest()) return showGameRules(g);
-	if (mode === 'group') return grStart(g);
+	if (mode === 'group') return groupOk(g) ? grStart(g) : pairPick(g);
 	startMatch(g, undefined, solo());
 }
 
@@ -285,7 +285,8 @@ function status(g) {
 		return 'Sound required';
 	if (mode === 'phone' && g.splitOnly && store.mode === 'pass')
 		return 'Split screen';
-	if (mode === 'group' || mode === 'online') return '';
+	if (mode === 'group') return pairOk(g) ? '2 teams' : '';
+	if (mode === 'online') return '';
 	if (solo()) return bestOf(g) ? `Best ${bestOf(g)}` : '';
 	return store.plays[g.id] ? `Played ${store.plays[g.id]}×` : '';
 }
@@ -548,7 +549,12 @@ document.addEventListener('contextmenu', (e) => e.preventDefault()); // long-pre
 
 /* Rules sheet: what a game is and how it is scored. Guests in a room see this instead of starting the game. */
 $('#matchRules').onclick = () => {
-	const game = net?.role === 'guest' ? net.rulesGame : m?.game;
+	const game =
+		net?.role === 'guest'
+			? net.rulesGame
+			: grp?.view
+				? GAMES.find((g) => g.id === grp.view.gid)
+				: m?.game;
 	if (game) showGameRules(game, true);
 };
 function showGameRules(g, inMatch = false) {
@@ -556,6 +562,7 @@ function showGameRules(g, inMatch = false) {
 	try {
 		if (!inMatch) how = g.intro(g.config(0));
 		else if (net?.role === 'guest') how = esc(net.how || g.blurb);
+		else if (grp?.view) how = esc(grp.view.how || g.blurb);
 		else if (m?.game === g && m.cfg) how = g.intro(m.cfg);
 	} catch {
 		/* a game whose intro needs a live config: the blurb will do */

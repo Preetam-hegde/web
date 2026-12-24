@@ -350,6 +350,8 @@
 					if (!open || taps[c.p].length >= SYNC_TAPS) return;
 					const t = tsOf(e),
 						k = taps[c.p].length;
+					// one tap a beat: teammates sharing a side in a 3+ room land together
+					if (k && t - taps[c.p][k - 1] < T / 2) return;
 					taps[c.p].push(t);
 					pulse(c);
 					ui[c.p].pip(k, t - (start + SYNC_LEAD_MS + (4 + k) * T)); // against the beat itself; the score below is against each other

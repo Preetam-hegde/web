@@ -7,6 +7,7 @@ import test from 'node:test';
 const require = createRequire(import.meta.url);
 const {
 	judge,
+	splitSides,
 	tttWinner,
 	c4Winner,
 	polyArea,
@@ -280,4 +281,12 @@ test('swimmers loop from one side to the other', () => {
 	near(swimX(30, 10, 0), 10);
 	near(swimX(30, 10, 14), 10);
 	near(swimX(30, -10, 4), 110);
+});
+
+test('a room splits into two level teams and keeps the choices already made', () => {
+	assert.deepEqual(splitSides([0, 1, 2, 3, 4]), [0, 1, 0, 1, 0]);
+	// seat 1 sits out and seat 0 moved over: the newcomer joins the empty side
+	assert.deepEqual(splitSides([0, 1, 2], [1, -1]), [1, -1, 0]);
+	// someone who has left no longer counts towards a team
+	assert.deepEqual(splitSides([0, 2], [0, 0]), [0, 0, 1]);
 });

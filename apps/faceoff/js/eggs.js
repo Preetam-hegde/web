@@ -155,7 +155,12 @@ let pokes = 0,
 document.addEventListener(
 	'pointerdown',
 	(e) => {
-		if (!e.isTrusted || !net || !e.target.closest?.('#onbar span, .phead'))
+		if (
+			!e.isTrusted ||
+			!net ||
+			net.pair ||
+			!e.target.closest?.('#onbar span, .phead')
+		)
 			return;
 		const now = Date.now();
 		pokes = now - pokeTapAt < 600 ? pokes + 1 : 1;

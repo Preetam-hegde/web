@@ -1,6 +1,21 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.25.0",
+			"date": "2026-12-25",
+			"title": "Faceoff · Two teams",
+			"apps": {
+				"faceoff": {
+					"version": "v7 · Dizzy Dosa",
+					"notes": [
+						"Two-player games now work in rooms of 3 to 10. The room splits into two teams and any teammate’s tap counts.",
+						"Anyone sitting out, or joining mid-match, watches the board and the score.",
+						"Fixed long matches and busy rooms losing updates because a message was too big."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.24.2",
 			"date": "2026-12-24",
 			"title": "Faceoff · Arcade shelf",
