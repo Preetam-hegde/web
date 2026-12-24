@@ -1,7 +1,7 @@
 'use strict';
 
 /* The same ordered manifest powers startup and the offline shell. The dictionary is cached on demand. */
-importScripts('./js/manifest.js?v=45');
+importScripts('./js/manifest.js?v=46');
 const CACHE = `faceoff-v${FACEOFF_VERSION}`;
 const ROOT = new URL(self.registration.scope);
 const INDEX = new URL('index.html', ROOT);
@@ -17,7 +17,7 @@ const SHELL = [
 const ASSETS = new Set([
 	...SHELL.slice(1),
 	new URL('data/words.txt', ROOT).href,
-	new URL('js/vendor/qrcode.js?v=45', ROOT).href,
+	new URL('js/vendor/qrcode.js?v=46', ROOT).href,
 ]);
 
 self.addEventListener('install', (e) => {

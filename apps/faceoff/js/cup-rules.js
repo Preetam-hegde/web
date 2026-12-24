@@ -25,13 +25,18 @@ const CUP_PRESETS = [
 			'ricochet',
 			'spots',
 			'howfull',
+			'balloon',
+			'candles',
+			'leap',
+			'lander',
+			'fishing',
 		],
 	},
 	{
 		id: 'reflex',
 		name: 'Reflex Cup',
 		blurb: 'Fast reads, quick hands, steady nerves.',
-		pool: ['stack', 'green', 'whack', 'clash', 'order', 'centre'],
+		pool: ['stack', 'green', 'whack', 'clash', 'order', 'centre', 'candles'],
 	},
 	{
 		id: 'precision',
@@ -48,6 +53,8 @@ const CUP_PRESETS = [
 			'illusion',
 			'ricochet',
 			'howfull',
+			'leap',
+			'lander',
 		],
 	},
 ];

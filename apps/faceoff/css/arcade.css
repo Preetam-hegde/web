@@ -119,3 +119,14 @@ body[data-big='1'] .stage.arcade-game .btn,
 	padding: 6px;
 	width: 100%;
 }
+
+/* Arcade shelf: the canvas is the whole game. */
+.stage.toy-stage {
+	padding: 4px;
+}
+canvas.toy {
+	display: block;
+	border-radius: 16px;
+	box-shadow: 0 0 0 3px #14104a; /* not a border: taps are measured against the canvas box */
+	touch-action: none;
+}

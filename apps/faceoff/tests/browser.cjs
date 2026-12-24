@@ -298,6 +298,42 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 			} else if (id === 'track') {
 				await advance(2000);
 				await pointer(`${st} canvas`);
+			} else if (
+				['balloon', 'candles', 'leap', 'lander', 'fishing'].includes(id)
+			) {
+				// run every frame, so holds and flights behave as they do on a phone
+				const hold = async (ms) => {
+					const r = await page.locator(`${st} canvas`).boundingBox();
+					await page.mouse.move(r.x + r.width / 2, r.y + r.height * 0.6);
+					await page.mouse.down();
+					await page.clock.runFor(ms);
+					await page.mouse.up();
+				};
+				if (id === 'balloon') {
+					for (let i = 0; i < 3; i++) {
+						await hold(500);
+						await page.clock.runFor(900);
+					}
+				} else if (id === 'candles') {
+					for (let i = 0; i < 3; i++) {
+						await hold(30);
+						await page.clock.runFor(500);
+					}
+					await advance(20000);
+				} else if (id === 'leap') {
+					await hold(400);
+					await page.clock.runFor(800);
+					await advance(31000);
+				} else if (id === 'lander') {
+					await hold(1200);
+					await page.clock.runFor(14000);
+					await advance(45000);
+				} else {
+					await hold(30);
+					await page.clock.runFor(4000);
+					await advance(25000);
+				}
+				await page.clock.runFor(1500);
 			} else if (id === 'illusion' || id === 'howfull') {
 				await page.locator(`${st} input[type="range"]`).press('ArrowRight');
 				await page.locator(`${st} button`).click();

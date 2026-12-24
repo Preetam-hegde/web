@@ -1,6 +1,21 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.24.2",
+			"date": "2026-12-24",
+			"title": "Faceoff · Arcade shelf",
+			"apps": {
+				"faceoff": {
+					"version": "v6 · Bouncy Biryani",
+					"notes": [
+						"A new Arcade shelf with five animated games.",
+						"Pop Point, Candle Cake, Lily Leap, Soft Landing and Gone Fishing.",
+						"All five work solo, two-player and in rooms."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.24.1",
 			"date": "2026-12-24",
 			"title": "Faceoff · Sharper eyes",

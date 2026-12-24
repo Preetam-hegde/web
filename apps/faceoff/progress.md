@@ -119,3 +119,8 @@ The first public name is v1 · Wobbly Waffle. The cache keeps its own increasing
 
 - Added Trick Eye, Ricochet, Flash Spots, Twin Shape and How Full? in `js/games/senses.js`, with scoring and shape generation in `js/rules.js` (73 games). Ricochet, Flash Spots, How Full? and Trick Eye joined Cup pools.
 - 47 unit tests and 315 browser checks passed; fit checked at 320 × 568, 390 × 844 and 844 × 390. Not yet played on a real phone.
+
+2026-12-24, Arcade shelf:
+
+- Added Pop Point, Candle Cake, Lily Leap, Soft Landing and Gone Fishing (78 games) in `js/games/funfair.js`, on a new Arcade category, and added them to Cup pools.
+- 51 unit tests and 340 browser checks passed; fit checked at 320 × 568, 390 × 844 and 844 × 390, and each was played once across two simulated phones. Difficulty has not been tuned by real players, and nothing was tried on a real phone.

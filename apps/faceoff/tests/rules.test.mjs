@@ -31,6 +31,12 @@ const {
 	shapeFlip,
 	twinPuzzle,
 	SPOT_MISS,
+	cakeTurn,
+	angleBetween,
+	LANDER,
+	landerStep,
+	landingPoints,
+	swimX,
 } = require('../js/rules.js');
 
 const near = (got, want) =>
@@ -242,4 +248,36 @@ test('a twin puzzle has exactly one turned copy of its shape', () => {
 			for (const cells of options) assert.equal(cells.length, size);
 		}
 	}
+});
+
+test('the cake starts square and gaps wrap round the circle', () => {
+	const spin = { speed: 1.5, sway: 1.2, beat: 1.4, phase: 2, way: -1 };
+	near(cakeTurn(spin, 0), 0);
+	near(cakeTurn({ ...spin, way: 1 }, 2), -cakeTurn(spin, 2));
+	near(angleBetween(0.1, 2 * Math.PI - 0.1), 0.2);
+	near(angleBetween(-Math.PI / 2, (3 * Math.PI) / 2), 0);
+});
+
+test('a rocket falls, the thruster slows it and fuel runs out', () => {
+	const ship = () => ({ x: 50, y: 30, vx: 0, vy: 10, fuel: 1 });
+	assert.ok(landerStep(ship(), null, 0.1).vy > 10);
+	const fired = landerStep(ship(), 80, 0.1);
+	assert.ok(fired.vy < 10 && fired.vx > 0 && fired.fuel < 1);
+	const dry = landerStep({ ...ship(), fuel: 0 }, 80, 0.1);
+	assert.ok(dry.vy > 10 && dry.vx === 0);
+});
+
+test('touchdowns score by speed and aim, and hard ones crash', () => {
+	const pad = { x: 50, half: 10 };
+	assert.equal(landingPoints({ x: 50, vx: 0, vy: 0 }, pad), 100);
+	assert.equal(landingPoints({ x: 60, vx: 0, vy: LANDER.safeVy }, pad), 40);
+	assert.equal(landingPoints({ x: 70, vx: 0, vy: 5 }, pad), 10);
+	assert.equal(landingPoints({ x: 50, vx: 0, vy: LANDER.safeVy + 1 }, pad), 0);
+	assert.equal(landingPoints({ x: 50, vx: LANDER.safeVx + 1, vy: 0 }, pad), 0);
+});
+
+test('swimmers loop from one side to the other', () => {
+	near(swimX(30, 10, 0), 10);
+	near(swimX(30, 10, 14), 10);
+	near(swimX(30, -10, 4), 110);
 });

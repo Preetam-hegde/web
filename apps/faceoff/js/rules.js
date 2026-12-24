@@ -317,6 +317,64 @@ function twinPuzzle(size, random = Math.random) {
 	}
 }
 
+/* Arcade shelf. The cake's turn in radians after `seconds`: a steady spin with a sway that can stall or reverse it. */
+const cakeTurn = ({ speed, sway, beat, phase, way }, seconds) =>
+	way *
+	(speed * seconds +
+		sway * (Math.sin(beat * seconds + phase) - Math.sin(phase)));
+/* The smaller angle between two directions, in radians. */
+const angleBetween = (a, b) =>
+	Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+/* A rocket in a 100-unit-wide sky, y downwards. aim is the x of the finger holding the thruster, or null. */
+const LANDER = {
+	gravity: 14,
+	thrust: 30,
+	steer: 22,
+	fuel: 3.5,
+	safeVy: 16,
+	safeVx: 9,
+};
+function landerStep(ship, aim, dt) {
+	const burning = aim !== null && ship.fuel > 0;
+	ship.vy += (LANDER.gravity - (burning ? LANDER.thrust : 0)) * dt;
+	if (burning) {
+		const lean = Math.max(
+			-LANDER.steer,
+			Math.min(LANDER.steer, (aim - ship.x) * 1.4),
+		);
+		ship.vx += lean * dt;
+		ship.fuel = Math.max(0, ship.fuel - dt);
+	}
+	ship.vx *= 1 - 0.4 * dt;
+	ship.x += ship.vx * dt;
+	ship.y += ship.vy * dt;
+	if (ship.x < 6 || ship.x > 94) {
+		ship.x = Math.max(6, Math.min(94, ship.x));
+		ship.vx = 0;
+	}
+	if (ship.y < 18) {
+		ship.y = 18;
+		ship.vy = Math.max(0, ship.vy);
+	}
+	return ship;
+}
+/* A touchdown: 0 for a crash, 10 for a gentle landing off the pad, 40 to 100 on it (slower and nearer the middle). */
+function landingPoints(ship, pad) {
+	if (ship.vy > LANDER.safeVy || Math.abs(ship.vx) > LANDER.safeVx) return 0;
+	const off = Math.abs(ship.x - pad.x);
+	if (off > pad.half) return 10;
+	return Math.round(
+		40 +
+			40 * (1 - Math.max(0, ship.vy) / LANDER.safeVy) +
+			20 * (1 - off / pad.half),
+	);
+}
+
+/* Where something swimming at `speed` is: it loops from just off one side (-20) to just off the other (120). */
+const swimX = (x0, speed, seconds) =>
+	((((x0 + speed * seconds) % 140) + 140) % 140) - 20;
+
 if (typeof module !== 'undefined' && module.exports) {
 	module.exports = {
 		REVERSI_SIZE,
@@ -349,5 +407,11 @@ if (typeof module !== 'undefined' && module.exports) {
 		shapeFlip,
 		twinPuzzle,
 		SPOT_MISS,
+		cakeTurn,
+		angleBetween,
+		LANDER,
+		landerStep,
+		landingPoints,
+		swimX,
 	};
 }

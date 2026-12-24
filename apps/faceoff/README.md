@@ -1,6 +1,6 @@
 # Faceoff
 
-73 solo/duel games (eleven of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
+78 solo/duel games (eleven of them in the 18+ After Dark category, hidden until switched on in Settings) and 10 party games, served as plain HTML/CSS/JavaScript on GitHub Pages. There is no production build or runtime npm dependency. Keep assets relative to this folder.
 
 ## Run and check
 
@@ -30,6 +30,8 @@ Mirror Me accepts swipes or arrow buttons in sequences of two through six moves.
 Stack ends after 12 layers, a miss or 24 seconds; most layers wins and retained width breaks ties. Pocket Golf supports pulling back from the ball or using the Aim/Power controls; it ends after a hole, five shots or 35 seconds. A holed ball always beats an unfinished course, and the same course is supplied to competitors.
 
 Trick Eye, Ricochet, Flash Spots, Twin Shape and How Full are in `js/games/senses.js`. Their scoring and shape generation are pure functions in `js/rules.js`. Perception games keep their in-play instruction in `.lbl`, because short split screens hide `.hint`.
+
+The Arcade shelf (Pop Point, Candle Cake, Lily Leap, Soft Landing, Gone Fishing) is in `js/games/funfair.js`. Each draws on a canvas 100 world units wide, so every screen size plays the same game; physics and timing rules are pure functions in `js/rules.js`. Confetti is skipped under reduced motion.
 
 The browser checks default to Playwright's Chromium. To use installed Chrome, run `FACEOFF_BROWSER_CHANNEL=chrome npm run check`. `FACEOFF_OUTPUT` optionally changes the screenshot/report folder (default `/tmp/faceoff-qa`). Tests never contact the public room broker; two-phone tests connect the real message handlers with an in-memory transport.
 

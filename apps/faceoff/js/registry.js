@@ -5,6 +5,12 @@ const gameCatalog = {
 	party: [],
 	categories: [
 		{
+			id: 'arcade',
+			name: 'Arcade',
+			icon: 'balloon',
+			blurb: 'Animated one-finger games. Pop, hop, land and fish.',
+		},
+		{
 			id: 'chaos',
 			name: 'Chaos',
 			icon: 'mayhem',
