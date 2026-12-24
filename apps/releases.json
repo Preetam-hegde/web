@@ -1,6 +1,19 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.25.2",
+			"date": "2026-12-25",
+			"title": "Faceoff · Room tabs",
+			"apps": {
+				"faceoff": {
+					"version": "v9 · Wobbly Waffle",
+					"notes": [
+						"Inside a room, the player tabs now show how you are actually playing."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.25.1",
 			"date": "2026-12-25",
 			"title": "Faceoff · Team play fixes",
@@ -8,8 +21,7 @@
 				"faceoff": {
 					"version": "v8 · Kung Fu Kiwi",
 					"notes": [
-						"A late tap from another phone can no longer press a button on the next screen.",
-						"Inside a 3+ room the player tabs now show 3 or more, own phones."
+						"A late tap from another phone can no longer press a button on the next screen."
 					]
 				}
 			}

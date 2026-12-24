@@ -165,6 +165,15 @@ const act = (seat) => {
 		}
 		await until(host, () => grp.names.length === 4);
 		await host.locator('[data-a="gstart"]').click();
+		for (const page of all) {
+			await until(page, () => !!$('#roomboard .rb-who'));
+			assert.deepEqual(
+				await page.evaluate(() =>
+					$$('#modes [aria-pressed="true"]').map((el) => el.textContent.trim()),
+				),
+				['3 or more', 'Own phones'],
+			);
+		}
 
 		const listed = await host.evaluate(() => {
 			catId = 'all';

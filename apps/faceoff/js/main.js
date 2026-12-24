@@ -84,7 +84,7 @@ function renderHub() {
 
 	renderSettings();
 
-	if (step === 'home' || step === 'party') renderModes();
+	renderModes(); // its own display style keeps it on screen in a room too
 	if (step === 'room') mode === 'group' ? renderGroupRoom() : renderRoom();
 	if (step === 'session') renderSetup();
 	if (step === 'home' || step === 'session') {
@@ -112,7 +112,10 @@ function renderModes() {
 					phones('mode', 'group', 'Own phones', mode === 'group')
 				: '';
 	$('#modes').innerHTML =
-		(lobby.note ? `<p class="oops">${esc(lobby.note)}</p>` : '') +
+		// the room screen shows its own note
+		(lobby.note && (step === 'home' || step === 'party')
+			? `<p class="oops">${esc(lobby.note)}</p>`
+			: '') +
 		`<div class="player-choice" role="group" aria-label="Players">${choose('solo', 'Solo', who === 'solo')}${choose('two', '2 players', who === 'two')}${choose('three', '3 or more', who === 'three')}</div>` +
 		(device
 			? `<div class="device-choice" role="group" aria-label="Phones">${device}</div>`
