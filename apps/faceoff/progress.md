@@ -131,3 +131,9 @@ The first public name is v1 · Wobbly Waffle. The cache keeps its own increasing
 - Rooms now use PeerJS's default serialization: the JSON mode silently dropped messages over 16 KB.
 - Phones send the number of the screen they tapped, so a late tap cannot press a button on the next screen.
 - Verified in Chrome across separate contexts and on the live site over the public broker. Real phones and iOS are unverified.
+
+## 2026-12-27 · Ten more perception games
+
+- Added Tunnel, Balance Point, Vanishing Point, Average Size, Spin Match, Spirit Level, Drift, Keep Tabs, Cube Count and Dim to Bright in `js/games/sight.js` (88 games). Tunnel, Balance Point, Vanishing Point, Average Size, Spin Match and Spirit Level joined the Mixed and Precision Cup pools.
+- 56 unit tests, 390 browser checks and the other browser scripts passed; fit checked at 320 × 568, 390 × 844 and 844 × 390. Difficulty has not been tuned by real players, and nothing was tried on a real phone.
+- `tests/rooms.cjs` failed once while another browser job ran beside it (two result buttons matched the guest's Ready locator) and passed when run alone.
