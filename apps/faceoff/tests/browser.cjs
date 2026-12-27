@@ -354,6 +354,69 @@ const output = process.env.FACEOFF_OUTPUT || '/tmp/faceoff-qa';
 					const answer = await page.evaluate((i) => m.cfg.boards[i].answer, i);
 					await pointer(`${st} .twin-options [data-i="${answer}"]`);
 				}
+			} else if (id === 'tunnel') {
+				const due = await page.evaluate(() => m.cfg.exit * m.cfg.ms);
+				// the countdown helper has already run 700 ms past the start
+				await page.clock.runFor(Math.round(due) - 700);
+				await pointer(st);
+				assert(
+					await page.evaluate(() => m.res[0].score < 100),
+					'tapping on arrival scores next to nothing',
+				);
+			} else if (id === 'balance' || id === 'vanish') {
+				const [x, y] = await page.evaluate(() =>
+					m.cfg.at ? m.cfg.at : balancePoint(m.cfg.dots),
+				);
+				await pointer(`${st} canvas`, x, y);
+				assert(
+					await page.evaluate(() => m.res[0].score < 1),
+					'tapping the answer scores next to nothing',
+				);
+			} else if (id === 'average' || id === 'spin') {
+				await advance(3100);
+				await page.locator(`${st} input[type="range"]`).press('ArrowRight');
+				await page.locator(`${st} button`).click();
+			} else if (id === 'level') {
+				await page.locator(`${st} input[type="range"]`).press('ArrowRight');
+				await page.locator(`${st} button`).click();
+			} else if (id === 'drift') {
+				for (let i = 0; i < 6; i++) {
+					const dir = await page.evaluate((i) => m.cfg.trials[i].dir, i);
+					await pointer(`${st} .quad [data-d="${dir}"]`);
+				}
+				assert.match(await page.evaluate(() => m.res[0].label), /0 wrong/);
+			} else if (id === 'tabs') {
+				await advance(1700);
+				await page.clock.runFor(4300);
+				const spots = await page.evaluate(() =>
+					m.cfg.dots
+						.slice(0, m.cfg.marked)
+						.map((dot) => tabAt(dot, 4).map((v) => 0.05 + v * 0.9)),
+				);
+				for (const [x, y] of spots) await pointer(`${st} canvas`, x, y);
+				await advance(500);
+				assert.match(await page.evaluate(() => m.res[0].label), /^3\/3 /);
+			} else if (id === 'cubes') {
+				for (let i = 0; i < 3; i++) {
+					const answer = await page.evaluate((i) => m.cfg.boards[i].answer, i);
+					await page
+						.locator(`${st} .quad button`)
+						.filter({ hasText: new RegExp(`^${answer}$`) })
+						.click();
+				}
+				assert.match(await page.evaluate(() => m.res[0].label), /0 wrong/);
+			} else if (id === 'shadesort') {
+				for (let i = 0; i < 3; i++) {
+					const order = await page.evaluate((i) => {
+						const { tones } = m.cfg.boards[i];
+						return tones
+							.map((tone, k) => [tone, k])
+							.sort((a, b) => a[0] - b[0])
+							.map(([, k]) => k);
+					}, i);
+					for (const k of order) await pointer(`${st} .lum [data-i="${k}"]`);
+				}
+				assert.match(await page.evaluate(() => m.res[0].label), /0 wrong/);
 			} else if (id === 'angle') {
 				await pointer(`${st} canvas`, 0.8, 0.2);
 				await page.locator(`${st} button`).click();

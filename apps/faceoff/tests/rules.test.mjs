@@ -32,6 +32,13 @@ const {
 	shapeFlip,
 	twinPuzzle,
 	SPOT_MISS,
+	vanishPuzzle,
+	balancePoint,
+	tabAt,
+	TAB_GAP,
+	tabsPuzzle,
+	cubePile,
+	cubeCount,
 	cakeTurn,
 	angleBetween,
 	LANDER,
@@ -289,4 +296,71 @@ test('a room splits into two level teams and keeps the choices already made', ()
 	assert.deepEqual(splitSides([0, 1, 2], [1, -1]), [1, -1, 0]);
 	// someone who has left no longer counts towards a team
 	assert.deepEqual(splitSides([0, 2], [0, 0]), [0, 0, 1]);
+});
+
+/* A repeatable stand-in for Math.random, so a failing puzzle can be built again. */
+const sequence = (seed) => () =>
+	(seed = (Math.imul(seed, 48271) >>> 0) % 2147483647) / 2147483647;
+
+test('vanishing point strokes all aim at the target and are never parallel', () => {
+	for (let seed = 1; seed <= 200; seed++) {
+		const count = 2 + (seed % 2);
+		const { at, lines } = vanishPuzzle(count, 0.3, sequence(seed));
+		assert.equal(lines.length, count);
+		const headings = lines.map(([[x0, y0], [x1, y1]]) => {
+			near((x1 - x0) * (at[1] - y0), (y1 - y0) * (at[0] - x0));
+			assert.ok(y1 < y0 && y1 > at[1], 'the stroke stops short of the target');
+			return Math.atan2(y1 - y0, x1 - x0);
+		});
+		for (let i = 1; i < headings.length; i++)
+			assert.ok(Math.abs(headings[i] - headings[i - 1]) > 0.25);
+	}
+});
+
+test('the balance point is the mean of the dots', () => {
+	const [x, y] = balancePoint([
+		[0, 0],
+		[1, 0],
+		[0.5, 0.9],
+	]);
+	near(x, 0.5);
+	near(y, 0.3);
+});
+
+test('tracked dots stay in the box and finish far enough apart to tap', () => {
+	for (let seed = 1; seed <= 40; seed++) {
+		const dots = tabsPuzzle(8, 4, sequence(seed));
+		assert.equal(dots.length, 8);
+		for (const s of [0, 1.3, 4]) {
+			const spots = dots.map((d) => tabAt(d, s));
+			assert.ok(spots.flat().every((v) => v >= 0 && v <= 1));
+			if (s === 1.3) continue;
+			for (let i = 0; i < spots.length; i++)
+				for (let j = i + 1; j < spots.length; j++)
+					assert.ok(
+						Math.hypot(spots[i][0] - spots[j][0], spots[i][1] - spots[j][1]) >=
+							TAB_GAP,
+					);
+		}
+	}
+});
+
+test('cube piles never rise towards the front, so every cube can be inferred', () => {
+	for (let seed = 1; seed <= 100; seed++) {
+		const pile = cubePile(4, 4, sequence(seed));
+		assert.equal(pile[0][0], 4);
+		for (let r = 0; r < 4; r++)
+			for (let c = 0; c < 4; c++) {
+				assert.ok(Number.isInteger(pile[r][c]) && pile[r][c] >= 0);
+				if (r) assert.ok(pile[r][c] <= pile[r - 1][c]);
+				if (c) assert.ok(pile[r][c] <= pile[r][c - 1]);
+			}
+	}
+	assert.equal(
+		cubeCount([
+			[3, 2],
+			[1, 0],
+		]),
+		6,
+	);
 });

@@ -327,6 +327,70 @@ function twinPuzzle(size, random = Math.random) {
 	}
 }
 
+/* Short strokes that all aim at one hidden spot. Each starts low in the square and runs `reach` of the way there;
+   the starts are spread out, so no two strokes are close to parallel. */
+function vanishPuzzle(count, reach, random = Math.random) {
+	const between = (a, b) => a + random() * (b - a);
+	const at = [between(0.25, 0.75), between(0.12, 0.4)];
+	const lines = Array.from({ length: count }, (_, i) => {
+		const x = 0.06 + (0.88 * i) / (count - 1) + between(-0.05, 0.05),
+			y = between(0.86, 0.95);
+		return [
+			[x, y],
+			[x + (at[0] - x) * reach, y + (at[1] - y) * reach],
+		];
+	});
+	return { at, lines };
+}
+
+/* The point the dots would balance on: their mean. */
+const balancePoint = (dots) =>
+	[0, 1].map((k) => dots.reduce((sum, d) => sum + d[k], 0) / dots.length);
+
+/* A dot [x, y, vx, vy] moving in a square with mirror walls: where it is after s seconds. */
+const tabAt = ([x, y, vx, vy], s) => [
+	foldWall(x + vx * s),
+	foldWall(y + vy * s),
+];
+const TAB_GAP = 0.16;
+/* n moving dots that start apart and, after `seconds`, finish apart, so each one can be tapped on its own. */
+function tabsPuzzle(n, seconds, random = Math.random) {
+	const apart = (spots) =>
+		spots.every((p, i) =>
+			spots
+				.slice(i + 1)
+				.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) >= TAB_GAP),
+		);
+	for (;;) {
+		const dots = Array.from({ length: n }, () => {
+			const a = random() * 2 * Math.PI,
+				v = 0.22 + random() * 0.12;
+			return [random(), random(), Math.cos(a) * v, Math.sin(a) * v];
+		});
+		if ([0, seconds].every((s) => apart(dots.map((d) => tabAt(d, s)))))
+			return dots;
+	}
+}
+
+/* Heights of an n×n pile of cubes as [row][column], row 0 and column 0 at the back. No column is taller than the one
+   behind it, so every top shows from the front and the count is never a guess. */
+function cubePile(n, tallest, random = Math.random) {
+	const pile = [];
+	for (let r = 0; r < n; r++) {
+		pile.push([]);
+		for (let c = 0; c < n; c++) {
+			const most = Math.min(
+				r ? pile[r - 1][c] : tallest,
+				c ? pile[r][c - 1] : tallest,
+			);
+			pile[r][c] =
+				r || c ? Math.max(0, most - Math.floor(random() * 3)) : tallest;
+		}
+	}
+	return pile;
+}
+const cubeCount = (pile) => pile.flat().reduce((a, b) => a + b, 0);
+
 /* Arcade shelf. The cake's turn in radians after `seconds`: a steady spin with a sway that can stall or reverse it. */
 const cakeTurn = ({ speed, sway, beat, phase, way }, seconds) =>
 	way *
@@ -418,6 +482,13 @@ if (typeof module !== 'undefined' && module.exports) {
 		shapeFlip,
 		twinPuzzle,
 		SPOT_MISS,
+		vanishPuzzle,
+		balancePoint,
+		tabAt,
+		TAB_GAP,
+		tabsPuzzle,
+		cubePile,
+		cubeCount,
 		cakeTurn,
 		angleBetween,
 		LANDER,

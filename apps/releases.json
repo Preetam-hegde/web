@@ -1,6 +1,21 @@
 {
 	"releases": [
 		{
+			"id": "2026.12.27.0",
+			"date": "2026-12-27",
+			"title": "Faceoff · Ten more for the eyes",
+			"apps": {
+				"faceoff": {
+					"version": "v10 · Disco Dumpling",
+					"notes": [
+						"Ten new perception games: Tunnel, Balance Point, Vanishing Point, Average Size, Spin Match, Spirit Level, Drift, Keep Tabs, Cube Count and Dim to Bright.",
+						"All ten work solo, two-player and in rooms.",
+						"Six of them can now come up in Faceoff Cup."
+					]
+				}
+			}
+		},
+		{
 			"id": "2026.12.25.2",
 			"date": "2026-12-25",
 			"title": "Faceoff · Room tabs",

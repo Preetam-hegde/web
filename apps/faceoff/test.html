@@ -33,6 +33,7 @@
 		<script src="js/games/cut.js"></script>
 		<script src="js/games/perceive.js"></script>
 		<script src="js/games/senses.js"></script>
+		<script src="js/games/sight.js"></script>
 		<script src="js/games/funfair.js"></script>
 		<script src="js/games/more.js"></script>
 		<script src="js/games/match.js"></script>
@@ -255,7 +256,7 @@
 				const rather = deck('rather', 'q', 30),
 					quiz = deck('know', 'q', 40),
 					flags = deck('flags', 's', 32);
-				eq('all 78 games registered', GAMES.length, 78);
+				eq('all 88 games registered', GAMES.length, 88);
 				eq(
 					'game IDs are unique',
 					new Set(GAMES.map((g) => g.id)).size,

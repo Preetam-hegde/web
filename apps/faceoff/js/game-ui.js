@@ -55,6 +55,44 @@ function limit(ctx, ms, onEnd) {
 	});
 }
 
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const dotAt = (g, x, y, r) => {
+	g.beginPath();
+	g.arc(x, y, r, 0, 6.2832);
+	g.fill();
+};
+const strokePath = (g, ...points) => {
+	g.beginPath();
+	points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+	g.stroke();
+};
+
+/* Sizes the stage's canvas into whatever the text and controls around it leave free, so Lock stays on screen
+   in short and landscape split screens. Returns [width, height, context]. */
+function fitCanvas(stage, aspect, maxW) {
+	const cv = $('canvas', stage),
+		css = getComputedStyle(stage);
+	const free = [...stage.children]
+		.filter((el) => el !== cv)
+		.reduce(
+			(left, el) => left - el.offsetHeight - (parseFloat(css.rowGap) || 0),
+			stage.clientHeight -
+				parseFloat(css.paddingTop) -
+				parseFloat(css.paddingBottom),
+		);
+	const W = Math.round(
+			Math.max(88, Math.min(stage.clientWidth - 24, maxW, free / aspect)),
+		),
+		H = Math.round(W * aspect),
+		dpr = Math.min(devicePixelRatio || 1, 2);
+	cv.width = W * dpr;
+	cv.height = H * dpr;
+	cv.style.cssText = `width:${W}px;height:${H}px`;
+	const g = cv.getContext('2d');
+	g.scale(dpr, dpr);
+	return [W, H, g];
+}
+
 /* A fixed beat marker and numbered tap record. off = tap time minus the beat, in ms. */
 const orbHtml = (pips) =>
 	`<div class="beat-instrument" data-phase="guide"><div class="beat-head"><span class="beat-mode">Guide beats</span><span class="beat-count">Listen</span></div><div class="orb"><i class="core beat-marker" aria-hidden="true"></i><span class="beat-number" aria-hidden="true">—</span></div><div class="pips" aria-label="Your taps">${Array.from({ length: pips }, (_, i) => `<span aria-label="Tap ${i + 1}: waiting">${i + 1}</span>`).join('')}</div><div class="fb" aria-label="Timing feedback" aria-live="polite">— ms</div></div>`;

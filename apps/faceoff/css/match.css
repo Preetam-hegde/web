@@ -404,6 +404,52 @@ body[data-mode='split'] .twin-options {
 	opacity: 0.45;
 }
 
+/* Drift and Cube Count: four answers in a row. */
+.quad {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	width: min(100%, 300px);
+}
+.quad button {
+	min-height: 44px;
+	background: #21218b;
+	border: 1px solid #2929af;
+	border-radius: 7px;
+	font: 700 22px var(--mono);
+	touch-action: manipulation;
+}
+.quad button.bad {
+	opacity: 0.3;
+}
+
+/* Dim to Bright: tiles to tap from darkest to lightest. */
+.lum {
+	--tile: clamp(44px, 8vh, 62px);
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	width: min(100%, calc(var(--cols) * (var(--tile) + 8px)));
+}
+.lum button {
+	width: var(--tile);
+	aspect-ratio: 1;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 10px;
+	color: #fff;
+	font: 800 18px var(--mono);
+	text-shadow: 0 0 4px #000;
+	touch-action: manipulation;
+}
+.lum button:disabled {
+	border-color: #fff;
+}
+.lum button.bad {
+	border: 2px dashed var(--sun);
+}
+
 @media (max-height: 700px) and (max-aspect-ratio: 11/10) {
 	.colour-game {
 		gap: 5px;

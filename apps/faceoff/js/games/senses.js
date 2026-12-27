@@ -15,44 +15,6 @@
 		howfull: '<path d="M5 3h14l-2 18H7z"/><path d="M6 12h12"/>',
 	});
 
-	const clamp01 = (v) => Math.min(1, Math.max(0, v));
-	const circle = (g, x, y, r) => {
-		g.beginPath();
-		g.arc(x, y, r, 0, 6.2832);
-		g.fill();
-	};
-	const line = (g, ...points) => {
-		g.beginPath();
-		points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-		g.stroke();
-	};
-
-	/* Sizes the stage's canvas into whatever the text and controls around it leave free, so Lock stays on screen
-   in short and landscape split screens. Returns [width, height, context]. */
-	function fitCanvas(stage, aspect, maxW) {
-		const cv = $('canvas', stage),
-			css = getComputedStyle(stage);
-		const free = [...stage.children]
-			.filter((el) => el !== cv)
-			.reduce(
-				(left, el) => left - el.offsetHeight - (parseFloat(css.rowGap) || 0),
-				stage.clientHeight -
-					parseFloat(css.paddingTop) -
-					parseFloat(css.paddingBottom),
-			);
-		const W = Math.round(
-				Math.max(88, Math.min(stage.clientWidth - 24, maxW, free / aspect)),
-			),
-			H = Math.round(W * aspect),
-			dpr = Math.min(devicePixelRatio || 1, 2);
-		cv.width = W * dpr;
-		cv.height = H * dpr;
-		cv.style.cssText = `width:${W}px;height:${H}px`;
-		const g = cv.getContext('2d');
-		g.scale(dpr, dpr);
-		return [W, H, g];
-	}
-
 	/* ── Trick Eye: make two things match while an illusion argues ─ */
 	// ref and mine are [smallest, largest] as a share of the canvas width; mine is the one the slider sets
 	const ILLUSIONS = [
@@ -64,11 +26,11 @@
 				// fins pointing out make a line look longer, fins pointing in shorter
 				const finned = (y, len, mid, out) => {
 					const fin = W * 0.065;
-					line(g, [mid - len / 2, y], [mid + len / 2, y]);
+					strokePath(g, [mid - len / 2, y], [mid + len / 2, y]);
 					for (const end of [-1, 1]) {
 						const x = mid + (end * len) / 2,
 							dx = x + end * (out ? fin : -fin);
-						line(g, [dx, y - fin], [x, y], [dx, y + fin]);
+						strokePath(g, [dx, y - fin], [x, y], [dx, y + fin]);
 					}
 				};
 				finned(H * 0.3, ref * W, W * (0.5 - cfg.shift), cfg.flip);
@@ -86,7 +48,7 @@
 					g.fillStyle = '#6a63a0';
 					for (let k = 0; k < count; k++) {
 						const a = (k / count) * 6.2832;
-						circle(
+						dotAt(
 							g,
 							x + Math.cos(a) * (r + gap),
 							H / 2 + Math.sin(a) * (r + gap),
@@ -96,10 +58,10 @@
 				};
 				ringed(W * 0.27, ref * W, 6, W * 0.08, W * 0.1);
 				g.fillStyle = '#fff';
-				circle(g, W * 0.27, H / 2, ref * W);
+				dotAt(g, W * 0.27, H / 2, ref * W);
 				ringed(W * 0.77, mine * W, 9, W * 0.022, W * 0.036);
 				g.fillStyle = color;
-				circle(g, W * 0.77, H / 2, mine * W);
+				dotAt(g, W * 0.77, H / 2, mine * W);
 			},
 		},
 		{
@@ -109,9 +71,9 @@
 			draw(g, W, H, ref, mine, cfg, color) {
 				const base = H * 0.9,
 					x = W * (0.5 + cfg.shift);
-				line(g, [x - (ref * W) / 2, base], [x + (ref * W) / 2, base]);
+				strokePath(g, [x - (ref * W) / 2, base], [x + (ref * W) / 2, base]);
 				g.strokeStyle = color;
-				line(g, [x, base - 3], [x, base - 3 - mine * W]);
+				strokePath(g, [x, base - 3], [x, base - 3 - mine * W]);
 			},
 		},
 		{
@@ -121,13 +83,21 @@
 			draw(g, W, H, ref, mine, cfg, color) {
 				// converging rails make the far bar look longer
 				g.strokeStyle = '#6a63a0';
-				line(g, [W * 0.1, H], [W * 0.43, 0]);
-				line(g, [W * 0.9, H], [W * 0.57, 0]);
+				strokePath(g, [W * 0.1, H], [W * 0.43, 0]);
+				strokePath(g, [W * 0.9, H], [W * 0.57, 0]);
 				g.lineWidth = 6;
 				g.strokeStyle = '#fff';
-				line(g, [(W - ref * W) / 2, H * 0.28], [(W + ref * W) / 2, H * 0.28]);
+				strokePath(
+					g,
+					[(W - ref * W) / 2, H * 0.28],
+					[(W + ref * W) / 2, H * 0.28],
+				);
 				g.strokeStyle = color;
-				line(g, [(W - mine * W) / 2, H * 0.76], [(W + mine * W) / 2, H * 0.76]);
+				strokePath(
+					g,
+					[(W - mine * W) / 2, H * 0.76],
+					[(W + mine * W) / 2, H * 0.76],
+				);
 			},
 		},
 	];
@@ -236,9 +206,9 @@
 				g.fillStyle = color;
 				g.fillRect(W - 4, pad, 4, H - 2 * pad); // the side to tap
 				g.globalAlpha = 0.45;
-				for (let k = 0; k < s; k += 0.012) circle(g, ...at(k), 2.5);
+				for (let k = 0; k < s; k += 0.012) dotAt(g, ...at(k), 2.5);
 				g.globalAlpha = 1;
-				if (s < cfg.seen) return circle(g, ...at(s), 7);
+				if (s < cfg.seen) return dotAt(g, ...at(s), 7);
 				armed = true;
 				lbl.innerHTML = 'Tap where it <b>ends up</b>';
 				return false;
@@ -292,7 +262,7 @@
 				g.lineWidth = 2;
 				g.strokeRect(1, 1, S - 2, S - 2);
 				g.fillStyle = fill;
-				dots.forEach(([x, y]) => circle(g, x * S, y * S, S * 0.035));
+				dots.forEach(([x, y]) => dotAt(g, x * S, y * S, S * 0.035));
 			};
 			const finish = () => {
 				if (!taps.length) return ctx.fail('No taps');
